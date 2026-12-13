@@ -2,11 +2,15 @@ import { z } from 'zod';
 import {
   AnalyseResponse,
   AnalysisResponse,
+  AttemptResponse,
+  type AttemptRequest,
   ErrorResponse,
   GameDetail,
   GameList,
+  HistoryResponse,
   HealthResponse,
   ImportResponse,
+  NextExerciseResponse,
   ReadinessResponse,
   Settings,
 } from '@chesslab/api-contracts';
@@ -55,6 +59,10 @@ export const api = {
   game: (id: string) => request(`/games/${id}`, GameDetail),
   analyse: (id: string) => request(`/games/${id}/analyse`, AnalyseResponse, { method: 'POST' }),
   analysis: (id: string) => request(`/games/${id}/analysis`, AnalysisResponse),
+  trainingNext: () => request('/training/next', NextExerciseResponse),
+  submitAttempt: (a: AttemptRequest) =>
+    request('/training/attempts', AttemptResponse, json('POST', a)),
+  trainingHistory: (limit = 50) => request(`/training/history?limit=${limit}`, HistoryResponse),
   settings: () => request('/settings', Settings),
   saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
 };

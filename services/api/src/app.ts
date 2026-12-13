@@ -7,6 +7,7 @@ import { analysisRoutes } from './modules/analysis/routes.js';
 import type { JobQueue } from './modules/analysis/queue.js';
 import { gamesRoutes } from './modules/games/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
+import { trainingRoutes } from './modules/training/routes.js';
 
 export interface AppDeps {
   db?: DB;
@@ -54,6 +55,7 @@ export async function buildApp(deps: AppDeps) {
       if (deps.db) {
         await v1.register(gamesRoutes, { db: deps.db });
         await v1.register(settingsRoutes, { db: deps.db });
+        await v1.register(trainingRoutes, { db: deps.db });
         if (deps.queue) {
           await v1.register(analysisRoutes, {
             db: deps.db,

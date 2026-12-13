@@ -7,6 +7,7 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 import { GamePage } from './features/games/GamePage';
 import { GamesPage } from './features/games/GamesPage';
 import { SettingsPage } from './features/settings/SettingsPage';
+import { TrainingPage } from './features/training/TrainingPage';
 import './styles.css';
 
 const router = createBrowserRouter([
@@ -17,7 +18,7 @@ const router = createBrowserRouter([
       { path: '/games', element: <GamesPage /> },
       { path: '/games/:id', element: <GamePage /> },
       { path: '/settings', element: <SettingsPage /> },
-      { path: '/training', element: <Placeholder title="Training" /> },
+      { path: '/training', element: <TrainingPage /> },
       { path: '/progress', element: <Placeholder title="Progress" /> },
     ],
   },

@@ -14,6 +14,8 @@
     "@chesslab/api-contracts": "*",
     "@chesslab/chess-domain": "*",
     "@tanstack/react-query": "^5.108.7",
+    "chessground": "^9.2.1",
+    "chessops": "^0.15.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4",

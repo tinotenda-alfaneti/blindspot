@@ -183,3 +183,52 @@ textarea {
   font-family: ui-monospace, monospace;
   font-size: 0.9rem;
 }
+.board-wrap {
+  width: min(480px, 92vw);
+}
+.board {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.training {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .training {
+    grid-template-columns: 1fr;
+  }
+}
+.chip {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  margin-right: 0.4rem;
+}
+.feedback-best,
+.feedback-acceptable {
+  border-left: 4px solid var(--accent);
+}
+.feedback-incorrect {
+  border-left: 4px solid var(--bad);
+}
+.line {
+  font-family: ui-monospace, monospace;
+}
+.line button {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
+.line button.active {
+  font-weight: 700;
+  text-decoration: underline;
+}

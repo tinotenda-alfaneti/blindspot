@@ -140,6 +140,18 @@ export interface TrainingCardsTable {
   lastReviewedAt: Date | null;
 }
 
+export interface ExerciseAttemptsTable {
+  id: Generated<string>;
+  userId: string;
+  exerciseId: string;
+  moveUci: string;
+  moveSan: string;
+  grade: 'best' | 'acceptable' | 'incorrect';
+  timeMs: number;
+  attemptNumber: number;
+  createdAt: Generated<Date>;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
@@ -149,6 +161,7 @@ export interface Database {
   mistakes: MistakesTable;
   exercises: ExercisesTable;
   trainingCards: TrainingCardsTable;
+  exerciseAttempts: ExerciseAttemptsTable;
 }
 
 export type GameRow = Selectable<GamesTable>;

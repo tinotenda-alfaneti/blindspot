@@ -1,0 +1,110 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { sql } from 'kysely';
+import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
+import { buildApp } from '../src/app.js';
+
+const url = process.env.TEST_DATABASE_URL;
+const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 2 3';
+
+describe.skipIf(!url)('training API (postgres)', () => {
+  const db = createDb(url ?? '');
+  let app: Awaited<ReturnType<typeof buildApp>>;
+  let exerciseId: string;
+
+  beforeEach(async () => {
+    await migrateToLatest(db as never);
+    await sql`truncate games cascade`.execute(db);
+    app = await buildApp({ db });
+    const imp = await app.inject({
+      method: 'POST',
+      url: '/api/v1/games/import',
+      payload: { pgn: '[White "th3atarist"]\n[Black "rival"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 *' },
+    });
+    const gameId = imp.json().results[0].gameId;
+    const ex = await db
+      .insertInto('exercises')
+      .values({
+        userId: LOCAL_USER_ID,
+        gameId,
+        mistakeId: null,
+        ply: 6,
+        sideToMove: 'white',
+        fen: FEN,
+        positionKey: FEN,
+        category: 'missed_mate',
+        prompt: 'There is a forced checkmate. Find the first move.',
+        bestUci: 'h5f7',
+        bestSan: 'Qxf7#',
+        acceptableUci: JSON.stringify(['h5f7']),
+        solutionLine: JSON.stringify(['Qxf7#']),
+        explanation: 'You had a forced mate in one: Qxf7#.',
+        difficulty: 1,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    exerciseId = ex.id;
+    await db.insertInto('trainingCards').values({ exerciseId, userId: LOCAL_USER_ID }).execute();
+  });
+  afterAll(() => db.destroy());
+
+  const attempt = (moveUci: string, timeMs = 4000) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId, moveUci, timeMs },
+    });
+
+  it('serves the due exercise without its solution', async () => {
+    const body = (await app.inject('/api/v1/training/next')).json();
+    expect(body.dueCount).toBe(1);
+    expect(body.exercise).toMatchObject({
+      id: exerciseId,
+      fen: FEN,
+      opponent: 'rival',
+      seenBefore: false,
+    });
+    expect(JSON.stringify(body)).not.toContain('h5f7');
+    expect(JSON.stringify(body)).not.toContain('Qxf7');
+  });
+
+  it('grades a correct answer and schedules it a week out', async () => {
+    const res = (await attempt('h5f7')).json();
+    expect(res).toMatchObject({
+      grade: 'best',
+      playedSan: 'Qxf7#',
+      intervalDays: 7,
+      gameMoveSan: 'Nf6',
+    });
+    const next = (await app.inject('/api/v1/training/next')).json();
+    expect(next.exercise).toBeNull();
+    expect(next.nextDueAt).toBeTruthy();
+  });
+
+  it('grades a wrong answer, schedules tomorrow, and records history', async () => {
+    const res = (await attempt('d2d3')).json();
+    expect(res).toMatchObject({ grade: 'incorrect', bestSan: 'Qxf7#', intervalDays: 1 });
+    await attempt('h5f7');
+    const hist = (await app.inject('/api/v1/training/history')).json();
+    expect(
+      hist.attempts.map((a: { attemptNumber: number; grade: string }) => [
+        a.attemptNumber,
+        a.grade,
+      ]),
+    ).toEqual([
+      [2, 'best'],
+      [1, 'incorrect'],
+    ]);
+  });
+
+  it('rejects illegal moves and unknown exercises', async () => {
+    const illegal = await attempt('h5h8');
+    expect(illegal.statusCode).toBe(400);
+    expect(illegal.json().error.code).toBe('ILLEGAL_MOVE');
+    const unknown = await app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId: '00000000-0000-0000-0000-00000000dead', moveUci: 'e2e4', timeMs: 1 },
+    });
+    expect(unknown.statusCode).toBe(404);
+  });
+});

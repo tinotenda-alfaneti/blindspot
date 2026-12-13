@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 7: Training
-**Next step:** Stage 7. chess-domain: gradeAttempt (best/acceptable/incorrect) + schedule (spec heuristic: miss 1d, acceptable 2d, slow >60s 3d, correct 7d then doubling to 30d). Migration for exercise_attempts. API: GET /training/next, POST /training/attempts, GET /training/history. Web: Training page with chessground board (install chessground + chessops in web), feedback, solution replay.
+**Current stage:** 8: Analysis UI, Dashboard & Analytics
+**Next step:** Stage 8. Game page: Board + move list nav (keys), eval bar/graph (SVG), PV lines, mistakes with explanations, Analyse button + progress polling. Dashboard (recent games, pending analyses, due count, recent mistakes, one insight). Progress page + /analytics/overview & /analytics/trends (spec §3.7).
 
 ## Stage checklist
 
@@ -11,7 +11,7 @@
 - [x] 4 Stockfish worker
 - [x] 5 Mistake classification
 - [x] 6 Exercises
-- [ ] 7 Training
+- [x] 7 Training
 - [ ] 8 Analysis UI, Dashboard & Analytics
 - [ ] 9 Game sync
 - [ ] 10 Chess CCTV
@@ -21,6 +21,8 @@
 
 ## Open issues
 
+- **User rule:** never call the Chess.com/Lichess APIs or run analysis unasked (risk of looking like cheating during live games). Stage 9 sync must be manual, finished games only, auto-sync off.
+
 - npm 11 blocks esbuild's postinstall script (harmless).
 - `docs/product/spec.md` is a condensed copy of the spec.
 - Analysis speed: about 2.5 s per position at depth 18 with 1 thread in Docker on Windows (~3 min for a 40-move game). Tune with ANALYSIS_DEPTH / ENGINE_THREADS if it's too slow.
@@ -29,6 +31,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 6)
+## Last verification (stage 7)
 
-All checks green. Worker e2e (Postgres + Stockfish): blunder → exercise + due card; re-review is idempotent.
+All checks green. Training API integration tests (grading, scheduling, history, illegal moves) and Training page tests pass. Docker: re-analysed real games produced exercises, and /training/next serves them.

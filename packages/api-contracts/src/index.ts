@@ -1,3 +1,4 @@
 export * from './health.js';
 export * from './games.js';
 export * from './jobs.js';
+export * from './training.js';
