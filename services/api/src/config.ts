@@ -4,6 +4,9 @@ const Env = z.object({
   DATABASE_URL: z.string().url(),
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().default('0.0.0.0'),
+  /** Stockfish search depth per position for new analyses. */
+  ANALYSIS_DEPTH: z.coerce.number().int().min(8).max(40).default(18),
+  ANALYSIS_MULTIPV: z.coerce.number().int().min(1).max(5).default(3),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

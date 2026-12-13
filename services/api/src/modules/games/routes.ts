@@ -6,11 +6,11 @@ import {
   type GameList,
   type GameSummary,
 } from '@chesslab/api-contracts';
-import type { DB } from '../../db/database.js';
-import { LOCAL_USER_ID, type GameRow } from '../../db/schema.js';
+import type { DB } from '@chesslab/db';
+import { LOCAL_USER_ID } from '@chesslab/db';
 import { notFound, validate } from '../../http.js';
 import { getSettings } from '../settings/repository.js';
-import { getGame, getPositions, listGames } from './repository.js';
+import { getGame, getPositions, listGames, type GameWithStatus } from './repository.js';
 import { importPgn } from './service.js';
 
 const ListQuery = z.object({
@@ -19,7 +19,7 @@ const ListQuery = z.object({
 });
 const IdParams = z.object({ id: z.guid('Invalid game id') });
 
-export function toSummary(g: GameRow): GameSummary {
+export function toSummary(g: GameWithStatus): GameSummary {
   return {
     id: g.id,
     white: g.white,
@@ -33,7 +33,7 @@ export function toSummary(g: GameRow): GameSummary {
     timeControl: g.timeControl,
     playerColor: g.playerColor,
     plies: g.plies,
-    analysisStatus: null,
+    analysisStatus: g.analysisStatus,
   };
 }
 

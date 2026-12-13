@@ -45,10 +45,52 @@ export interface PositionsTable {
   clockMs: number | null;
 }
 
+export type AnalysisStatus = 'queued' | 'running' | 'done' | 'failed';
+
+export interface AnalysisLimits {
+  depth: number;
+  multipv: number;
+}
+
+export interface AnalysesTable {
+  id: Generated<string>;
+  userId: string;
+  gameId: string;
+  status: AnalysisStatus;
+  engineName: string | null;
+  engineVersion: string | null;
+  limits: Json<AnalysisLimits>;
+  progress: Generated<number>;
+  total: number;
+  error: string | null;
+  createdAt: Generated<Date>;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+}
+
+/** One engine line, from White's point of view. Exactly one of cp / mate is set. */
+export interface StoredLine {
+  pv: string[];
+  cp: number | null;
+  mate: number | null;
+}
+
+export interface PositionEvalsTable {
+  analysisId: string;
+  ply: number;
+  depth: number;
+  nodes: ColumnType<string | null, number | null, number | null>;
+  lines: Json<StoredLine[]>;
+  terminal: 'checkmate' | 'stalemate' | null;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
   positions: PositionsTable;
+  analyses: AnalysesTable;
+  positionEvals: PositionEvalsTable;
 }
 
 export type GameRow = Selectable<GamesTable>;
+export type AnalysisRow = Selectable<AnalysesTable>;

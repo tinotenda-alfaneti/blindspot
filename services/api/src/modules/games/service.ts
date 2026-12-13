@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { gameIdentity, gameMeta, parseGames, type PlayerIdentity } from '@chesslab/chess-domain';
 import type { ImportResponse } from '@chesslab/api-contracts';
-import type { DB } from '../../db/database.js';
+import type { DB } from '@chesslab/db';
 import { insertGame } from './repository.js';
 
 export const MAX_GAMES_PER_IMPORT = 2000;

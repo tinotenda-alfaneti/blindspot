@@ -1,21 +1,61 @@
-import pg from 'pg';
+import { PgBoss } from 'pg-boss';
 import pino from 'pino';
+import { ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS, AnalyseGameJob } from '@chesslab/api-contracts';
+import { createDb } from '@chesslab/db';
+import { analyseGame } from './analysis/analyse-game.js';
+import { dbAnalysisStore } from './analysis/store.js';
 import { loadConfig } from './config.js';
+import { EnginePool } from './engine/pool.js';
 
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL });
-const pool = new pg.Pool({ connectionString: config.DATABASE_URL, max: 4 });
+const db = createDb(config.DATABASE_URL);
+const store = dbAnalysisStore(db);
+const pool = new EnginePool(config.ENGINE_CONCURRENCY, {
+  path: config.STOCKFISH_PATH,
+  threads: config.ENGINE_THREADS,
+  hashMb: config.ENGINE_HASH_MB,
+});
 
-await pool.query('select 1');
+// Fail fast if the engine binary is missing or broken.
+const probe = await pool.acquire();
+log.info({ engine: probe.engine.id }, 'engine ready');
+probe.release();
+
+const boss = new PgBoss(config.DATABASE_URL);
+boss.on('error', (err) => log.error({ err }, 'queue error'));
+await boss.start();
+if (!(await boss.getQueue(ANALYSE_GAME_QUEUE))) {
+  await boss.createQueue(ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS);
+}
+
+await boss.work(
+  ANALYSE_GAME_QUEUE,
+  { localConcurrency: config.ENGINE_CONCURRENCY, batchSize: 1 },
+  async ([job]) => {
+    if (!job) return;
+    const { analysisId } = AnalyseGameJob.parse(job.data);
+    const started = Date.now();
+    const held = await pool.acquire();
+    try {
+      log.info({ analysisId }, 'analysis started');
+      await analyseGame(analysisId, store, held.engine);
+      log.info({ analysisId, ms: Date.now() - started }, 'analysis finished');
+    } catch (err) {
+      log.error({ err, analysisId }, 'analysis failed');
+      throw err;
+    } finally {
+      held.release();
+    }
+  },
+);
 log.info({ concurrency: config.ENGINE_CONCURRENCY }, 'worker started');
-
-// Job processing arrives in stage 4; for now the worker proves connectivity.
-const heartbeat = setInterval(() => log.debug('worker heartbeat'), 30_000);
 
 const shutdown = async (signal: string) => {
   log.info({ signal }, 'worker shutting down');
-  clearInterval(heartbeat);
-  await pool.end();
+  await boss.stop({ graceful: true, timeout: 20_000 });
+  await pool.close();
+  await db.destroy();
   process.exit(0);
 };
 process.on('SIGINT', () => void shutdown('SIGINT'));

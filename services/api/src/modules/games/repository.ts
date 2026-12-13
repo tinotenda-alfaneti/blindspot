@@ -1,6 +1,18 @@
-import type { DB } from '../../db/database.js';
-import type { GameRow, GamesTable, PositionsTable } from '../../db/schema.js';
-import type { Insertable } from 'kysely';
+import type { AnalysisStatus, DB, GameRow, GamesTable, PositionsTable } from '@chesslab/db';
+import type { ExpressionBuilder, Insertable } from 'kysely';
+import type { Database } from '@chesslab/db';
+
+export type GameWithStatus = GameRow & { analysisStatus: AnalysisStatus | null };
+
+/** Status of the game's most recent analysis. */
+const latestStatus = (eb: ExpressionBuilder<Database, 'games'>) =>
+  eb
+    .selectFrom('analyses')
+    .select('analyses.status')
+    .whereRef('analyses.gameId', '=', 'games.id')
+    .orderBy('analyses.createdAt', 'desc')
+    .limit(1)
+    .as('analysisStatus');
 
 export type NewGame = Omit<Insertable<GamesTable>, 'headers'> & { headers: Record<string, string> };
 export type NewPosition = Omit<PositionsTable, 'gameId'>;
@@ -34,7 +46,8 @@ export async function listGames(db: DB, userId: string, limit: number, offset: n
   const [games, count] = await Promise.all([
     db
       .selectFrom('games')
-      .selectAll()
+      .selectAll('games')
+      .select(latestStatus)
       .where('userId', '=', userId)
       .orderBy('playedAt', (ob) => ob.desc().nullsLast())
       .orderBy('importedAt', 'desc')
@@ -50,10 +63,15 @@ export async function listGames(db: DB, userId: string, limit: number, offset: n
   return { games, total: Number(count.n) };
 }
 
-export async function getGame(db: DB, userId: string, id: string): Promise<GameRow | undefined> {
+export async function getGame(
+  db: DB,
+  userId: string,
+  id: string,
+): Promise<GameWithStatus | undefined> {
   return db
     .selectFrom('games')
-    .selectAll()
+    .selectAll('games')
+    .select(latestStatus)
     .where('userId', '=', userId)
     .where('id', '=', id)
     .executeTakeFirst();

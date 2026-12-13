@@ -26,3 +26,16 @@ describe('api client', () => {
     await expect(api.health()).rejects.toThrow();
   });
 });
+
+describe('request headers', () => {
+  it('omits the JSON content-type on bodyless POSTs (Fastify rejects empty JSON bodies)', async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ analysisId: 'a', status: 'queued' }), { status: 202 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await api.analyse('x');
+    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect(init.headers).toBeUndefined();
+  });
+});

@@ -13,8 +13,11 @@
   "dependencies": {
     "@chesslab/chess-domain": "*",
     "pg": "^8.23.1",
+    "pg-boss": "^12.41.0",
     "pino": "^10.4.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@chesslab/db": "*",
+    "@chesslab/api-contracts": "*"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

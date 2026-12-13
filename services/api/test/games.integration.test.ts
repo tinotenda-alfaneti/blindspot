@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
 import { buildApp } from '../src/app.js';
-import { createDb } from '../src/db/database.js';
-import { migrateToLatest } from '../src/db/migrate.js';
+import { createDb } from '@chesslab/db';
+import { migrateToLatest } from '@chesslab/db';
 
 const url = process.env.DATABASE_URL;
 

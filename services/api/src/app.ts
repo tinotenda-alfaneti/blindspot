@@ -1,14 +1,18 @@
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { sql } from 'kysely';
-import type { DB } from './db/database.js';
-import { currentMigration } from './db/migrate.js';
+import type { AnalysisLimits, DB } from '@chesslab/db';
+import { currentMigration } from '@chesslab/db';
 import { healthRoutes, type HealthProbe } from './modules/health/routes.js';
+import { analysisRoutes } from './modules/analysis/routes.js';
+import type { JobQueue } from './modules/analysis/queue.js';
 import { gamesRoutes } from './modules/games/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 
 export interface AppDeps {
   db?: DB;
   probe?: HealthProbe;
+  queue?: JobQueue;
+  limits?: AnalysisLimits;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -50,6 +54,13 @@ export async function buildApp(deps: AppDeps) {
       if (deps.db) {
         await v1.register(gamesRoutes, { db: deps.db });
         await v1.register(settingsRoutes, { db: deps.db });
+        if (deps.queue) {
+          await v1.register(analysisRoutes, {
+            db: deps.db,
+            queue: deps.queue,
+            limits: deps.limits ?? { depth: 18, multipv: 3 },
+          });
+        }
       }
     },
     { prefix: '/api/v1' },

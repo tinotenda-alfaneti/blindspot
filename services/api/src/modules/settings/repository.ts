@@ -1,5 +1,5 @@
-import type { DB } from '../../db/database.js';
-import type { UserSettings } from '../../db/schema.js';
+import type { DB } from '@chesslab/db';
+import type { UserSettings } from '@chesslab/db';
 
 export async function getSettings(db: DB, userId: string): Promise<UserSettings> {
   const row = await db

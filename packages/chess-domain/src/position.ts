@@ -28,3 +28,11 @@ export function positionKey(pos: Position): string {
 export function sideToMove(pos: Position): Side {
   return pos.turn;
 }
+
+/** 'checkmate' / 'stalemate' when the side to move has no legal moves, else null. */
+export function terminalState(fen: string): 'checkmate' | 'stalemate' | null {
+  const pos = positionFromFen(fen);
+  if (pos.isCheckmate()) return 'checkmate';
+  if (pos.isStalemate()) return 'stalemate';
+  return null;
+}

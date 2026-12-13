@@ -1,25 +1,33 @@
+import { createDb, migrateToLatest } from '@chesslab/db';
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
-import { createDb } from './db/database.js';
-import { migrateToLatest } from './db/migrate.js';
+import { createPgBossQueue } from './modules/analysis/queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
 
+const applied = await migrateToLatest(db as never);
+
+// The queue is created before the app (whose logger reports queue errors).
+const onQueueError = { handle: (_err: Error): void => {} };
+const jobs = await createPgBossQueue(config.DATABASE_URL, (e) => onQueueError.handle(e));
+
 const app = await buildApp({
   db,
+  queue: jobs.queue,
+  limits: { depth: config.ANALYSIS_DEPTH, multipv: config.ANALYSIS_MULTIPV },
   logger: {
     level: config.LOG_LEVEL,
     redact: ['req.headers.authorization', 'req.headers.cookie'],
   },
 });
-
-const applied = await migrateToLatest(db as never);
+onQueueError.handle = (err) => app.log.error({ err }, 'queue error');
 if (applied.length) app.log.info({ applied }, 'migrations applied');
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, 'shutting down');
   await app.close();
+  await jobs.stop();
   await db.destroy();
   process.exit(0);
 };

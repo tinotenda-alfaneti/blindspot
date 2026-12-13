@@ -23,10 +23,10 @@ services:
     restart: unless-stopped
 
   worker:
-    build:
-      { context: ., dockerfile: deployments/docker/service.Dockerfile, args: { SERVICE: worker } }
+    build: { context: ., dockerfile: deployments/docker/worker.Dockerfile }
     environment:
       DATABASE_URL: postgres://chesslab:chesslab@postgres:5432/chesslab
+      ENGINE_CONCURRENCY: 2
     depends_on: { postgres: { condition: service_healthy }, api: { condition: service_started } }
     restart: unless-stopped
 

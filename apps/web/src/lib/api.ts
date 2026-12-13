@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  AnalyseResponse,
+  AnalysisResponse,
   ErrorResponse,
   GameDetail,
   GameList,
@@ -27,7 +29,7 @@ export async function request<S extends z.ZodTypeAny>(
 ): Promise<z.infer<S>> {
   const res = await fetch(`/api/v1${path}`, {
     ...init,
-    headers: { 'content-type': 'application/json', ...init?.headers },
+    headers: init?.body ? { 'content-type': 'application/json', ...init.headers } : init?.headers,
   });
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok && !okStatuses.includes(res.status)) {
@@ -51,6 +53,8 @@ export const api = {
   importPgn: (pgn: string) => request('/games/import', ImportResponse, json('POST', { pgn })),
   games: (limit = 50, offset = 0) => request(`/games?limit=${limit}&offset=${offset}`, GameList),
   game: (id: string) => request(`/games/${id}`, GameDetail),
+  analyse: (id: string) => request(`/games/${id}/analyse`, AnalyseResponse, { method: 'POST' }),
+  analysis: (id: string) => request(`/games/${id}/analysis`, AnalysisResponse),
   settings: () => request('/settings', Settings),
   saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
 };

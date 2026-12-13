@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { Settings } from '@chesslab/api-contracts';
-import type { DB } from '../../db/database.js';
-import { LOCAL_USER_ID } from '../../db/schema.js';
+import type { DB } from '@chesslab/db';
+import { LOCAL_USER_ID } from '@chesslab/db';
 import { validate } from '../../http.js';
 import { getSettings, saveSettings } from './repository.js';
 

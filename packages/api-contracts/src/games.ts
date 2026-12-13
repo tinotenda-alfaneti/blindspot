@@ -66,3 +66,38 @@ export const Settings = z.object({
   chesscomUsername: z.string().trim().max(50),
 });
 export type Settings = z.infer<typeof Settings>;
+
+export const EngineLineDto = z.object({
+  pv: z.array(z.string()),
+  cp: z.number().nullable(),
+  mate: z.number().nullable(),
+});
+export type EngineLineDto = z.infer<typeof EngineLineDto>;
+
+export const PositionEvalDto = z.object({
+  ply: z.number().int(),
+  depth: z.number().int(),
+  lines: z.array(EngineLineDto),
+  terminal: z.enum(['checkmate', 'stalemate']).nullable(),
+});
+export type PositionEvalDto = z.infer<typeof PositionEvalDto>;
+
+export const AnalysisDto = z.object({
+  id: z.string(),
+  status: AnalysisStatus,
+  progress: z.number().int(),
+  total: z.number().int(),
+  engine: z.string().nullable(),
+  limits: z.object({ depth: z.number().int(), multipv: z.number().int() }),
+  error: z.string().nullable(),
+  createdAt: z.string(),
+  finishedAt: z.string().nullable(),
+  evals: z.array(PositionEvalDto),
+});
+export type AnalysisDto = z.infer<typeof AnalysisDto>;
+
+export const AnalysisResponse = z.object({ analysis: AnalysisDto.nullable() });
+export type AnalysisResponse = z.infer<typeof AnalysisResponse>;
+
+export const AnalyseResponse = z.object({ analysisId: z.string(), status: AnalysisStatus });
+export type AnalyseResponse = z.infer<typeof AnalyseResponse>;

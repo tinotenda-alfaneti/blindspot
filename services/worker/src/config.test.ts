@@ -5,6 +5,6 @@ describe('worker config', () => {
   it('defaults engine settings', () => {
     const c = loadConfig({ DATABASE_URL: 'postgres://u:p@localhost/db' });
     expect(c.ENGINE_CONCURRENCY).toBe(2);
-    expect(c.ENGINE_DEPTH).toBe(18);
+    expect(c.ENGINE_THREADS).toBe(1);
   });
 });

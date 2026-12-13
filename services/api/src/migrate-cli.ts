@@ -1,6 +1,6 @@
 import { loadConfig } from './config.js';
-import { createDb } from './db/database.js';
-import { migrateToLatest } from './db/migrate.js';
+import { createDb } from '@chesslab/db';
+import { migrateToLatest } from '@chesslab/db';
 
 const db = createDb(loadConfig().DATABASE_URL);
 try {
