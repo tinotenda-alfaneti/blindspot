@@ -1,0 +1,77 @@
+{
+  "id": "tactics-basics",
+  "version": 1,
+  "order": 3,
+  "title": "Forks, pins, skewers and discovered attacks",
+  "topic": "tactics",
+  "level": "beginner",
+  "objective": "Recognise the four basic tactical motifs that win material: attack two things at once, or attack through a piece.",
+  "explanation": [
+    "A fork attacks two pieces with one move. Knights are the best forkers because their attack cannot be blocked. A check plus an attack on another piece is the strongest fork: the king must move, and the other piece falls.",
+    "A pin attacks a piece that cannot move without exposing something more valuable behind it. If the piece behind is the king, the pinned piece may not move at all, so you can attack it again, for example with a pawn.",
+    "A skewer is a pin in reverse: the more valuable piece is in front. When it moves away, you take the piece behind.",
+    "A discovered attack happens when one piece moves out of the way and uncovers an attack by another. If the moving piece gives check, the opponent has no time to save the uncovered target."
+  ],
+  "illustration": {
+    "fen": "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1",
+    "caption": "Nc7+ checks the king on e8 and attacks the rook on a8 at the same time."
+  },
+  "commonMistakes": [
+    "Leaving the king and another piece a knight's jump apart.",
+    "Putting the queen on the same line as the king when a bishop or rook can reach that line.",
+    "Taking the pinned piece immediately instead of adding more pressure.",
+    "Not noticing what a piece uncovers when it moves."
+  ],
+  "exercises": [
+    {
+      "fen": "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1",
+      "prompt": "White to move. Find the knight fork.",
+      "goal": "win_material",
+      "minGain": 4,
+      "solution": ["b5c7", "e8d7", "c7a8"],
+      "explanation": "Nc7+ forks king and rook. After the king moves, Nxa8 wins the rook."
+    },
+    {
+      "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+      "prompt": "The knight on c6 is pinned to the king. Attack it again.",
+      "goal": "win_material",
+      "minGain": 3,
+      "solution": ["d4d5", "e8e7", "d5c6"],
+      "explanation": "d5 attacks the pinned knight with a pawn. It cannot escape in time, and dxc6 wins it."
+    },
+    {
+      "fen": "1K6/8/8/8/3k3q/8/8/R7 w - - 0 1",
+      "prompt": "King and queen are on the same rank. Skewer them.",
+      "goal": "win_material",
+      "minGain": 8,
+      "solution": ["a1a4", "d4d5", "a4h4"],
+      "explanation": "Ra4+ checks along the fourth rank. The king must step off it, and Rxh4 wins the queen behind it."
+    },
+    {
+      "fen": "7q/4k3/8/8/3N4/8/8/BK6 w - - 0 1",
+      "prompt": "Your bishop on a1 is blocked by your own knight. Move the knight with check.",
+      "goal": "win_material",
+      "minGain": 5,
+      "solution": ["d4f5", "e7e8", "a1h8"],
+      "explanation": "Nf5+ is check and uncovers the bishop's attack on the queen. Black must answer the check, then Bxh8 wins the queen."
+    }
+  ],
+  "mastery": [
+    {
+      "fen": "3q3k/6pp/8/4N3/8/8/6PP/6K1 w - - 0 1",
+      "prompt": "White to move and win material.",
+      "goal": "win_material",
+      "minGain": 6,
+      "solution": ["e5f7", "h8g8", "f7d8"],
+      "explanation": "Nf7+ forks the king on h8 and the queen on d8. After the king moves, Nxd8 wins the queen."
+    },
+    {
+      "fen": "1K6/8/8/8/3k3q/8/8/R7 w - - 0 1",
+      "prompt": "White to move and win the queen.",
+      "goal": "win_material",
+      "minGain": 8,
+      "solution": ["a1a4", "d4e5", "a4h4"],
+      "explanation": "The skewer Ra4+ forces the king off the fourth rank, and the queen behind it falls."
+    }
+  ]
+}

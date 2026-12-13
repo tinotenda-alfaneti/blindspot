@@ -1,0 +1,48 @@
+{
+  "id": "rook-endings",
+  "version": 1,
+  "order": 6,
+  "title": "Basic rook endings: Lucena and Philidor",
+  "topic": "endgame",
+  "level": "intermediate",
+  "objective": "Know the two key rook-and-pawn positions: how to win with the bridge (Lucena) and how to draw with the third-rank defence (Philidor).",
+  "explanation": [
+    "Lucena: your pawn is on the seventh with your king in front of it, and the enemy king is cut off. Drive the enemy king further away with a check, then bring your rook to the fourth rank to block checks: the 'bridge'.",
+    "Philidor: when defending, keep your rook on your third rank (the sixth for Black) so the attacking king cannot advance. As soon as the pawn steps onto that rank, drop the rook to the far end and check from behind."
+  ],
+  "illustration": {
+    "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+    "caption": "The Lucena position: White's king shelters in front of the pawn. Rd1+ starts the winning plan."
+  },
+  "commonMistakes": [
+    "As the attacker, giving aimless checks instead of cutting the king off or building the bridge.",
+    "As the defender, putting the rook passively on the back rank and letting the king and pawn advance.",
+    "Checking from too close, so the king can attack the rook."
+  ],
+  "exercises": [
+    {
+      "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+      "prompt": "White to move. Start the Lucena plan.",
+      "goal": "best",
+      "solution": ["c1d1"],
+      "explanation": "Rd1+ drives the black king a file further away. Next comes Rd4, so the rook can block checks on the b-file."
+    },
+    {
+      "fen": "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
+      "prompt": "Black to move. Hold the draw with the Philidor defence.",
+      "goal": "best",
+      "solution": ["a6b6"],
+      "accept": ["a6g6"],
+      "explanation": "Keep the rook on the sixth rank (Rb6 or Rg6) so the white king cannot come forward. If the pawn goes to e6, the rook drops back and checks from behind."
+    }
+  ],
+  "mastery": [
+    {
+      "fen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+      "prompt": "The pawn has stepped onto the sixth rank. Black to move: switch to checking from behind.",
+      "goal": "best",
+      "solution": ["a6a1"],
+      "explanation": "Ra1! goes to the far end, ready to check the white king from behind. The king has no shelter in front of the pawn, so the checks hold the draw."
+    }
+  ]
+}

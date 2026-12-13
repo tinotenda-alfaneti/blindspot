@@ -11,5 +11,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/services/${SERVICE}/dist ./dist
+COPY --from=build /app/content ./content
 USER node
 CMD ["node", "dist/main.js"]

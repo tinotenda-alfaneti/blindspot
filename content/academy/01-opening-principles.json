@@ -1,0 +1,60 @@
+{
+  "id": "opening-principles",
+  "version": 1,
+  "order": 1,
+  "title": "Opening principles",
+  "topic": "opening",
+  "level": "beginner",
+  "objective": "Start every game with a plan: take the centre, develop knights and bishops, castle, and leave the queen at home.",
+  "explanation": [
+    "The first moves are a race to get pieces into play. Each move should do one of three things: control the centre (e4, d4, e5, d5), bring out a knight or bishop, or make your king safe by castling.",
+    "Knights usually belong on f3/c3 (f6/c6 for Black), where they hit the centre. Bishops go to active diagonals such as c4 or b5.",
+    "Moving the queen early is tempting but costs time: your opponent attacks it with developing moves, and you end up behind."
+  ],
+  "illustration": {
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "caption": "Both sides have a pawn in the centre, a knight and a bishop out. White's next good step is to castle."
+  },
+  "commonMistakes": [
+    "Moving the same piece twice in the opening without a reason.",
+    "Bringing the queen out early, then losing time when it is chased.",
+    "Pushing edge pawns (a- and h-pawns) instead of developing.",
+    "Delaying castling while the centre opens up."
+  ],
+  "exercises": [
+    {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "prompt": "After 1. e4 e5, develop a piece in a way that also works on the centre.",
+      "goal": "best",
+      "solution": ["g1f3"],
+      "accept": ["b1c3", "f1c4"],
+      "explanation": "Nf3 develops a knight and attacks e5 at the same time. Nc3 and Bc4 are also good developing moves."
+    },
+    {
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "prompt": "Your knight and bishop are out. What is the most useful move now?",
+      "goal": "best",
+      "solution": ["e1g1"],
+      "accept": ["c2c3", "d2d3"],
+      "explanation": "Castling (O-O) puts the king safe and brings the rook toward the centre. c3 and d3 are also solid, preparing to support the centre."
+    }
+  ],
+  "mastery": [
+    {
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "prompt": "White to move. Continue developing.",
+      "goal": "best",
+      "solution": ["f1b5"],
+      "accept": ["f1c4", "b1c3", "d2d4"],
+      "explanation": "Bb5 and Bc4 develop the bishop to an active square and prepare castling; Nc3 develops; d4 strikes at the centre."
+    },
+    {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+      "prompt": "White has brought the queen out early and attacks e5. Black to move: defend while developing.",
+      "goal": "best",
+      "solution": ["b8c6"],
+      "accept": ["d7d6"],
+      "explanation": "Nc6 defends e5 and develops a piece, so White's early queen achieved nothing. Careful: Nf6?? loses the e5 pawn to Qxe5+."
+    }
+  ]
+}

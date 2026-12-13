@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 12: Academy
-**Next step:** Stage 12. Lessons as versioned JSON/Markdown in content/academy/ (objective, explanation, FEN, exercise, common mistakes, mastery check), ~900 level: opening principles, hanging-piece/threat checklist, forks/pins/skewers/discoveries, basic mates, K+P vs K/opposition, basic rook endings. Validate every FEN/solution in a test.
+**Current stage:** 13: Learning pathways
+**Next step:** Stage 13. content/resources.json catalogue (title, URL, source, topic, subtopic, difficulty, prerequisites, type, last_verified). Every URL must be fetched/checked before adding, and nothing guessed; ask the user before fetching external sites. Recommender: recurring mistake categories map to at most 3 resources. Started/completed/not useful status; transfer measured before vs after on Progress.
 
 ## Stage checklist
 
@@ -16,11 +16,12 @@
 - [x] 9 Game sync
 - [x] 10 Chess CCTV
 - [x] 11 Opening repertoire
-- [ ] 12 Academy
+- [x] 12 Academy
 - [ ] 13 Learning pathways
 
 ## Open issues
 
+- **Academy content needs the user's chess review** (6 lessons in content/academy/). Rules check: legal, mates, material. Stockfish check: every accepted answer within 10 win% of best, plus a control that a known wrong move is flagged.
 - **User rule:** never call the Chess.com/Lichess APIs or run analysis unasked (risk of looking like cheating during live games). Stage 9 sync must be manual, finished games only, auto-sync off.
 
 - npm 11 blocks esbuild's postinstall script (harmless).
@@ -31,6 +32,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 11)
+## Last verification (stage 12)
 
-lint, typecheck and build pass; 147 tests (39 files) pass. Repertoire domain tests (PGN variations/comments, transpositions, lineTo, reachable, game comparison), API integration (import idempotent, add/patch/delete with orphan pruning, drill scheduling, games report), and web tests. The Repertoire page renders in Docker (headless screenshot). The user's repertoire is still empty, so the real-games report shows no deviations yet.
+lint, typecheck and build pass; 184 tests (44 files) pass, including the Stockfish check of every academy answer (~1 min). Docker: the API loads 6 lessons (content copied into the image) and the lesson page renders. The engine test caught two wrong claims in my K+P text, which were fixed.

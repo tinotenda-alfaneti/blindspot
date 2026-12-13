@@ -12,3 +12,4 @@ export * from './training.js';
 export * from './phase.js';
 export * from './cctv.js';
 export * from './repertoire.js';
+export * from './academy.js';

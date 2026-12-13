@@ -1,0 +1,59 @@
+{
+  "id": "blunder-check",
+  "version": 1,
+  "order": 2,
+  "title": "The blunder check: hanging pieces and threats",
+  "topic": "tactics",
+  "level": "beginner",
+  "objective": "Before every move, ask two questions: what does my opponent threaten, and is anything left undefended?",
+  "explanation": [
+    "Most games at club level are decided by pieces left hanging: attacked and not defended. A two-second check before each move prevents most of them.",
+    "First, look at your opponent's last move. What does that piece attack now? If one of your pieces is attacked, defend it or move it to a safe square.",
+    "Second, look for free material. If an enemy piece is attacked by you and not defended, you can usually just take it. Check that the capturing piece is not itself left hanging."
+  ],
+  "illustration": {
+    "fen": "6k1/5ppp/8/4n3/8/5N2/5PPP/6K1 w - - 0 1",
+    "caption": "Black's knight on e5 is attacked by the knight on f3 and nothing defends it."
+  },
+  "commonMistakes": [
+    "Only looking at your own plans and never at the opponent's last move.",
+    "Taking a piece that is defended, and losing your own in return.",
+    "Moving an attacked piece to a square where another enemy piece attacks it."
+  ],
+  "exercises": [
+    {
+      "fen": "6k1/5ppp/8/4n3/8/5N2/5PPP/6K1 w - - 0 1",
+      "prompt": "White to move. Is there anything free?",
+      "goal": "win_material",
+      "minGain": 3,
+      "solution": ["f3e5"],
+      "explanation": "Nxe5 wins a whole knight: e5 was attacked and not defended."
+    },
+    {
+      "fen": "6k1/5ppp/p7/1p6/2B5/8/5PPP/6K1 w - - 0 1",
+      "prompt": "Black's last move b5 attacks your bishop. Move it to a safe square.",
+      "goal": "best",
+      "solution": ["c4b3"],
+      "accept": ["c4d3", "c4e2", "c4f1", "c4d5", "c4a2"],
+      "explanation": "Any safe retreat keeps your bishop. Bxb5?? loses it to axb5, and Bxf7+?? loses it to Kxf7."
+    }
+  ],
+  "mastery": [
+    {
+      "fen": "r3k3/8/8/3q4/8/8/8/3RK3 w - - 0 1",
+      "prompt": "White to move. Check what is hanging.",
+      "goal": "win_material",
+      "minGain": 5,
+      "solution": ["d1d5"],
+      "explanation": "The queen on d5 is attacked by the rook and has no defender: Rxd5 wins it."
+    },
+    {
+      "fen": "6k1/5ppp/p7/1p6/2B5/8/5PPP/6K1 w - - 0 1",
+      "prompt": "Your bishop is attacked again. Find a square where it is safe.",
+      "goal": "best",
+      "solution": ["c4d5"],
+      "accept": ["c4b3", "c4d3", "c4e2", "c4f1", "c4a2"],
+      "explanation": "Every retreat that is not attacked is fine. The trap is Bxb5?, which looks like it wins a pawn but loses the bishop to axb5."
+    }
+  ]
+}
