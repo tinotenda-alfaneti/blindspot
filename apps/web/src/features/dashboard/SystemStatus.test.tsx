@@ -21,11 +21,11 @@ afterEach(() => vi.unstubAllGlobals());
 describe('SystemStatus', () => {
   it('shows healthy state', async () => {
     renderWith(200, { status: 'ready', database: 'up', migration: '0001_init' });
-    expect(await screen.findByText(/database ready/)).toBeInTheDocument();
+    expect(await screen.findByText(/database ready/)).toBeTruthy();
   });
 
   it('shows degraded state when database is down', async () => {
     renderWith(503, { status: 'unavailable', database: 'down', migration: null });
-    expect(await screen.findByText(/database unavailable/)).toBeInTheDocument();
+    expect(await screen.findByText(/database unavailable/)).toBeTruthy();
   });
 });

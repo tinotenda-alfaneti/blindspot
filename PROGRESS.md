@@ -1,12 +1,12 @@
 # Progress
 
-**Current stage:** 2: chess-domain
-**Next step:** Implement PGN parsing and game replay in `packages/chess-domain` (chessops `pgn`), with tests for castling, en passant, promotion, mate, stalemate, illegal PGNs and multi-game files.
+**Current stage:** 3: Import
+**Next step:** Stage 3. Add migrations for games + positions, POST /api/v1/games/import (uses parseGames from chess-domain, dedupe by hash, player colour from settings), GET /games, GET /games/:id, settings endpoints; web import page + games list.
 
 ## Stage checklist
 
 - [x] 1 Skeleton
-- [ ] 2 chess-domain
+- [x] 2 chess-domain
 - [ ] 3 Import
 - [ ] 4 Stockfish worker
 - [ ] 5 Mistake classification
@@ -19,19 +19,19 @@
 - [ ] 12 Academy
 - [ ] 13 Learning pathways
 
-## Stage 2 tasks
+## Stage 2 tasks (done)
 
-- [ ] PGN parsing (multi-game, headers, %clk)
-- [ ] Replay to positions (fen, uci, san, clock)
-- [ ] Position key (legal-only en passant)
-- [ ] Tests for edge cases
-- [ ] Verify + commit
+- [x] PGN parsing (multi-game, headers, %clk)
+- [x] Replay to positions (fen, uci, san, clock)
+- [x] Position key (legal-only en passant)
+- [x] Tests for edge cases
+- [x] Verify + commit
 
 ## Open issues
 
 - npm 11 blocks esbuild's postinstall script (harmless, esbuild works without it).
 - `docs/product/spec.md` is a condensed copy of the spec (all requirements kept, prose shortened).
 
-## Last verification (stage 1)
+## Last verification (stage 2)
 
-lint, typecheck, build OK. 16 tests passing (incl. Postgres integration). `docker compose up` OK: web :8080, api :3000, readiness 200, and 503 when postgres is stopped.
+lint, typecheck, build OK; 30 tests pass (2 Postgres integration tests skip without DATABASE_URL). Stage 1: docker compose verified.
