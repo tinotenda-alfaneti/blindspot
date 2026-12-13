@@ -3,6 +3,8 @@ import { sql } from 'kysely';
 import type { DB } from './db/database.js';
 import { currentMigration } from './db/migrate.js';
 import { healthRoutes, type HealthProbe } from './modules/health/routes.js';
+import { gamesRoutes } from './modules/games/routes.js';
+import { settingsRoutes } from './modules/settings/routes.js';
 
 export interface AppDeps {
   db?: DB;
@@ -45,6 +47,10 @@ export async function buildApp(deps: AppDeps) {
   await app.register(
     async (v1) => {
       await v1.register(healthRoutes, { probe });
+      if (deps.db) {
+        await v1.register(gamesRoutes, { db: deps.db });
+        await v1.register(settingsRoutes, { db: deps.db });
+      }
     },
     { prefix: '/api/v1' },
   );

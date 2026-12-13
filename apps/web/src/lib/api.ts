@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { ErrorResponse, HealthResponse, ReadinessResponse } from '@chesslab/api-contracts';
+import {
+  ErrorResponse,
+  GameDetail,
+  GameList,
+  HealthResponse,
+  ImportResponse,
+  ReadinessResponse,
+  Settings,
+} from '@chesslab/api-contracts';
 
 export class ApiError extends Error {
   constructor(
@@ -31,8 +39,18 @@ export async function request<S extends z.ZodTypeAny>(
   return schema.parse(body);
 }
 
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  body: JSON.stringify(body),
+});
+
 export const api = {
   health: () => request('/health', HealthResponse),
   // 503 still carries a valid readiness body describing what is down.
   readiness: () => request('/health/ready', ReadinessResponse, undefined, [503]),
+  importPgn: (pgn: string) => request('/games/import', ImportResponse, json('POST', { pgn })),
+  games: (limit = 50, offset = 0) => request(`/games?limit=${limit}&offset=${offset}`, GameList),
+  game: (id: string) => request(`/games/${id}`, GameDetail),
+  settings: () => request('/settings', Settings),
+  saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
 };

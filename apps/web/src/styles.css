@@ -76,3 +76,110 @@ body {
 .status-bad::before {
   color: var(--bad);
 }
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+a {
+  color: var(--accent);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+textarea,
+input {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+.form label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+.form input {
+  margin-top: 0.25rem;
+  max-width: 320px;
+  display: block;
+}
+.button {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}
+.button.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.error {
+  color: var(--bad);
+}
+.error-list {
+  color: var(--bad);
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 0.5rem;
+}
+.table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.5rem;
+}
+.outcome {
+  text-transform: capitalize;
+}
+.outcome-win {
+  color: var(--accent);
+}
+.outcome-loss {
+  color: var(--bad);
+}
+.moves {
+  columns: 4 10rem;
+  padding-left: 0;
+  list-style: none;
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}

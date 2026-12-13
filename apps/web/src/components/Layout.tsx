@@ -5,6 +5,7 @@ const links = [
   { to: '/games', label: 'Games' },
   { to: '/training', label: 'Training' },
   { to: '/progress', label: 'Progress' },
+  { to: '/settings', label: 'Settings' },
 ];
 
 export function Layout() {
