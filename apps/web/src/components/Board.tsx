@@ -16,6 +16,10 @@ export interface BoardProps {
   interactive?: boolean;
   lastMove?: [string, string] | null;
   onMove?: (uci: string) => void;
+  /** Squares to highlight (e.g. pieces the player has marked). */
+  marked?: string[];
+  /** Called with the square name whenever a square is clicked. */
+  onSquareClick?: (square: string) => void;
 }
 
 /** Thin React wrapper around chessground; legality comes from chessops. */
@@ -25,13 +29,18 @@ export function Board({
   interactive = false,
   lastMove,
   onMove,
+  marked,
+  onSquareClick,
 }: BoardProps) {
   const el = useRef<HTMLDivElement>(null);
   const cg = useRef<Api | null>(null);
   const onMoveRef = useRef(onMove);
+  const onClickRef = useRef(onSquareClick);
   useEffect(() => {
     onMoveRef.current = onMove;
+    onClickRef.current = onSquareClick;
   });
+  const markedKey = (marked ?? []).join(',');
 
   const pos = useMemo(() => {
     try {
@@ -43,7 +52,10 @@ export function Board({
 
   useEffect(() => {
     if (!el.current) return;
-    cg.current = Chessground(el.current, { animation: { duration: 150 } });
+    cg.current = Chessground(el.current, {
+      animation: { duration: 150 },
+      events: { select: (key) => onClickRef.current?.(key) },
+    });
     return () => cg.current?.destroy();
   }, []);
 
@@ -56,6 +68,9 @@ export function Board({
       turnColor: turn,
       check: pos.isCheck() ? turn : false,
       lastMove: (lastMove as Key[] | null | undefined) ?? undefined,
+      highlight: {
+        custom: new Map((markedKey ? markedKey.split(',') : []).map((k) => [k as Key, 'marked'])),
+      },
       movable: {
         free: false,
         color: interactive ? turn : undefined,
@@ -72,7 +87,7 @@ export function Board({
         },
       },
     });
-  }, [fen, orientation, interactive, lastMove, pos]);
+  }, [fen, orientation, interactive, lastMove, pos, markedKey]);
 
   return (
     <div className="board-wrap">

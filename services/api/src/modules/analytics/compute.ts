@@ -34,6 +34,25 @@ export interface AAttempt {
   attemptNumber: number;
   category: string;
 }
+export interface ACctvAttempt {
+  createdAt: Date;
+  observed: boolean;
+  threatIdentified: boolean;
+  hangingRecognised: boolean | null;
+  candidatesRelevant: boolean;
+  decisionReasonable: boolean;
+  replyAnticipated: boolean | null;
+}
+export const CCTV_WINDOW = 20;
+const CCTV_STEPS = [
+  'observed',
+  'threatIdentified',
+  'hangingRecognised',
+  'candidatesRelevant',
+  'replyAnticipated',
+  'decisionReasonable',
+] as const;
+
 export interface AnalyticsInput {
   now: Date;
   games: AGame[];
@@ -42,6 +61,7 @@ export interface AnalyticsInput {
   playerMoves: APlayerMove[];
   attempts: AAttempt[];
   exercises: { category: string; due: boolean }[];
+  cctv: ACctvAttempt[];
 }
 
 export const TACTIC_CATEGORIES = ['missed_tactic', 'missed_capture', 'missed_mate'];
@@ -240,6 +260,19 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
   }
 
   const gameById = new Map(games.map((g) => [g.id, g]));
+  // CCTV: per-step success over the most recent attempts (null steps are not applicable).
+  const recentCctv = [...input.cctv]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, CCTV_WINDOW);
+  const cctvSteps = CCTV_STEPS.map((step) => {
+    const known = recentCctv.filter((a) => a[step] !== null);
+    return {
+      step,
+      n: known.length,
+      rate: round(ratio(known.filter((a) => a[step] === true).length, known.length)),
+    };
+  });
+
   const recentMistakes = [...gm]
     .filter(SERIOUS)
     .sort(
@@ -301,6 +334,7 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       normalRate: per100(normalMistakes, normalMoves),
     },
     consistency: { days, streak },
+    cctv: { attempts: input.cctv.length, window: CCTV_WINDOW, steps: cctvSteps },
     insight,
     recentMistakes,
   };

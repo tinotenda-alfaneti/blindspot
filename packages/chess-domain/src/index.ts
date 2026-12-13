@@ -10,3 +10,4 @@ export * from './review.js';
 export * from './exercise.js';
 export * from './training.js';
 export * from './phase.js';
+export * from './cctv.js';

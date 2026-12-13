@@ -4,6 +4,7 @@ const links = [
   { to: '/', label: 'Dashboard' },
   { to: '/games', label: 'Games' },
   { to: '/training', label: 'Training' },
+  { to: '/cctv', label: 'CCTV' },
   { to: '/progress', label: 'Progress' },
   { to: '/settings', label: 'Settings' },
 ];

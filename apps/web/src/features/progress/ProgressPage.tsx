@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import type { AnalyticsOverview, TrendBucket } from '@chesslab/api-contracts';
 import { BarList, TrendChart } from '../../components/charts/TrendChart';
 import { api } from '../../lib/api';
@@ -134,6 +135,7 @@ function Progress({ o }: { o: AnalyticsOverview }) {
             memory.
           </p>
         </div>
+        <CctvCard cctv={o.cctv} />
         <div className="card">
           <h2>When mistakes happen</h2>
           <BarList
@@ -206,5 +208,45 @@ function Progress({ o }: { o: AnalyticsOverview }) {
         </div>
       </div>
     </section>
+  );
+}
+
+const CCTV_LABELS: Record<AnalyticsOverview['cctv']['steps'][number]['step'], string> = {
+  observed: 'Saw what changed',
+  threatIdentified: 'Spotted the threat',
+  hangingRecognised: 'Saw hanging pieces',
+  candidatesRelevant: 'Considered a good move',
+  replyAnticipated: 'Anticipated the reply',
+  decisionReasonable: 'Chose a sound move',
+};
+
+/** Which step of the thinking routine breaks down: threat recognition vs calculation vs decision. */
+function CctvCard({ cctv }: { cctv: AnalyticsOverview['cctv'] }) {
+  const graded = cctv.steps.filter((s) => s.rate !== null && s.n >= 3);
+  const weakest = [...graded].sort((a, b) => a.rate! - b.rate!)[0];
+  return (
+    <div className="card">
+      <h2>Chess CCTV</h2>
+      {cctv.attempts === 0 ? (
+        <p className="muted">
+          No CCTV positions done yet. <Link to="/cctv">Try one</Link>.
+        </p>
+      ) : (
+        <>
+          <BarList
+            max={1}
+            rows={cctv.steps
+              .filter((s) => s.rate !== null)
+              .map((s) => ({ label: CCTV_LABELS[s.step], value: s.rate! }))}
+            format={(v) => pct(v)}
+          />
+          <p className="takeaway">
+            {weakest
+              ? `Weakest step over your last ${Math.min(cctv.attempts, cctv.window)} positions: ${CCTV_LABELS[weakest.step].toLowerCase()} (${pct(weakest.rate)}).`
+              : 'Do a few more positions to see which step needs work.'}
+          </p>
+        </>
+      )}
+    </div>
   );
 }

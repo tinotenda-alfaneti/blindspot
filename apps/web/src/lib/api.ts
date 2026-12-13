@@ -4,6 +4,9 @@ import {
   AnalyticsOverview,
   AnalysisResponse,
   AttemptResponse,
+  CctvAttemptResponse,
+  CctvNextResponse,
+  type CctvAttemptRequest,
   type AttemptRequest,
   ErrorResponse,
   GameDetail,
@@ -70,6 +73,9 @@ export const api = {
   overview: () => request('/analytics/overview', AnalyticsOverview),
   settings: () => request('/settings', Settings),
   saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
+  cctvNext: () => request('/cctv/next', CctvNextResponse),
+  cctvAttempt: (a: CctvAttemptRequest) =>
+    request('/cctv/attempts', CctvAttemptResponse, json('POST', a)),
   syncStatus: () => request('/sync/status', SyncStatus),
   sync: (source: SyncSource) => request(`/sync/${source}`, SyncResponse, { method: 'POST' }),
 };

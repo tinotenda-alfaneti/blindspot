@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Severity } from './games.js';
+import { CctvStepKey } from './cctv.js';
 
 const Rate = z.number().nullable();
 
@@ -65,6 +66,12 @@ export const AnalyticsOverview = z.object({
   consistency: z.object({
     days: z.array(z.object({ date: z.string(), attempts: z.number().int() })),
     streak: z.number().int(),
+  }),
+  /** Chess CCTV: how often each step of the routine was right, over the recent attempts. */
+  cctv: z.object({
+    attempts: z.number().int(),
+    window: z.number().int(),
+    steps: z.array(z.object({ step: CctvStepKey, rate: Rate, n: z.number().int() })),
   }),
   insight: z
     .object({

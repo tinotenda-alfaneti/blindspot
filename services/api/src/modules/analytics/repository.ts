@@ -8,7 +8,7 @@ export async function loadAnalyticsInput(
   userId: string,
   now: Date,
 ): Promise<AnalyticsInput> {
-  const [games, pending, mistakes, playerMoves, attempts, exercises] = await Promise.all([
+  const [games, pending, mistakes, playerMoves, attempts, exercises, cctv] = await Promise.all([
     db
       .selectFrom('games')
       .select([
@@ -75,6 +75,19 @@ export async function loadAnalyticsInput(
       .select(['exercises.category', sql<boolean>`training_cards.due_at <= ${now}`.as('due')])
       .where('exercises.userId', '=', userId)
       .execute(),
+    db
+      .selectFrom('cctvAttempts')
+      .select([
+        'createdAt',
+        'observed',
+        'threatIdentified',
+        'hangingRecognised',
+        'candidatesRelevant',
+        'decisionReasonable',
+        'replyAnticipated',
+      ])
+      .where('userId', '=', userId)
+      .execute(),
   ]);
 
   return {
@@ -94,5 +107,6 @@ export async function loadAnalyticsInput(
     playerMoves,
     attempts,
     exercises,
+    cctv,
   };
 }

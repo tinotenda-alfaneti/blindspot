@@ -44,6 +44,7 @@ function input(over: Partial<AnalyticsInput> = {}): AnalyticsInput {
     playerMoves: [],
     attempts: [],
     exercises: [],
+    cctv: [],
     ...over,
   };
 }
@@ -153,5 +154,27 @@ describe('computeOverview', () => {
     expect(points({ result: '0-1', playerColor: 'black' })).toBe(1);
     const o = computeOverview(input());
     expect(o.openings.map((x) => x.name)).toEqual(['Sicilian Defense', 'Italian Game']);
+  });
+
+  it('rates each CCTV step separately, skipping steps that did not apply', () => {
+    const a = (over: Partial<AnalyticsInput['cctv'][number]>, d: number) => ({
+      createdAt: day(d),
+      observed: true,
+      threatIdentified: false,
+      hangingRecognised: null,
+      candidatesRelevant: true,
+      decisionReasonable: true,
+      replyAnticipated: null,
+      ...over,
+    });
+    const o = computeOverview(
+      input({ cctv: [a({}, 1), a({ threatIdentified: true, hangingRecognised: false }, 2)] }),
+    );
+    const rate = Object.fromEntries(o.cctv.steps.map((s) => [s.step, [s.rate, s.n]]));
+    expect(o.cctv.attempts).toBe(2);
+    expect(rate.threatIdentified).toEqual([0.5, 2]);
+    expect(rate.hangingRecognised).toEqual([0, 1]);
+    expect(rate.replyAnticipated).toEqual([null, 0]);
+    expect(rate.decisionReasonable).toEqual([1, 2]);
   });
 });
