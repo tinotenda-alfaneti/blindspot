@@ -1,0 +1,90 @@
+import { z } from 'zod';
+import { Severity } from './games.js';
+
+const Rate = z.number().nullable();
+
+export const TrendBucket = z.object({
+  /** Dates of the first and last game in the bucket (ISO). */
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+  games: z.number().int(),
+  blunders: Rate,
+  missedTactics: Rate,
+  missedThreats: Rate,
+  hangingPieces: Rate,
+});
+export type TrendBucket = z.infer<typeof TrendBucket>;
+
+export const AnalyticsOverview = z.object({
+  games: z.object({
+    total: z.number().int(),
+    analysed: z.number().int(),
+    pendingAnalyses: z.number().int(),
+  }),
+  training: z.object({
+    exercises: z.number().int(),
+    due: z.number().int(),
+    attempts: z.number().int(),
+    accuracy: Rate,
+  }),
+  /** Per 10 analysed games, oldest first. Rates are occurrences per game. */
+  trends: z.array(TrendBucket),
+  mistakesByCategory: z.array(
+    z.object({ category: z.string(), count: z.number().int(), games: z.number().int() }),
+  ),
+  recurring: z.array(
+    z.object({
+      category: z.string(),
+      trainingStarted: z.string(),
+      before: Rate,
+      after: Rate,
+      gamesBefore: z.number().int(),
+      gamesAfter: z.number().int(),
+    }),
+  ),
+  exerciseAccuracy: z.array(
+    z.object({ category: z.string(), attempts: z.number().int(), accuracy: z.number() }),
+  ),
+  familiarity: z.object({
+    firstTry: z.object({ attempts: z.number().int(), accuracy: Rate }),
+    review: z.object({ attempts: z.number().int(), accuracy: Rate }),
+  }),
+  openings: z.array(
+    z.object({ name: z.string(), games: z.number().int(), score: z.number(), earlyMistakes: Rate }),
+  ),
+  phases: z.array(
+    z.object({ phase: z.enum(['opening', 'middlegame', 'endgame']), mistakes: z.number().int() }),
+  ),
+  endgame: z.object({ games: z.number().int(), score: Rate, mistakesPerGame: Rate }),
+  timePressure: z.object({
+    lowClockMoves: z.number().int(),
+    lowClockRate: Rate,
+    normalMoves: z.number().int(),
+    normalRate: Rate,
+  }),
+  consistency: z.object({
+    days: z.array(z.object({ date: z.string(), attempts: z.number().int() })),
+    streak: z.number().int(),
+  }),
+  insight: z
+    .object({
+      category: z.string(),
+      gamesWith: z.number().int(),
+      ofGames: z.number().int(),
+      due: z.number().int(),
+    })
+    .nullable(),
+  recentMistakes: z.array(
+    z.object({
+      gameId: z.string(),
+      ply: z.number().int(),
+      category: z.string(),
+      severity: Severity,
+      playedSan: z.string(),
+      explanation: z.string(),
+      opponent: z.string(),
+      playedAt: z.string().nullable(),
+    }),
+  ),
+});
+export type AnalyticsOverview = z.infer<typeof AnalyticsOverview>;

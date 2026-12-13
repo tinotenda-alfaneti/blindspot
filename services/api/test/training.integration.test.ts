@@ -108,3 +108,17 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect(unknown.statusCode).toBe(404);
   });
 });
+
+describe.skipIf(!url)('analytics API (postgres)', () => {
+  const db = createDb(url ?? '');
+  afterAll(() => db.destroy());
+
+  it('returns an overview that matches the response contract', async () => {
+    await migrateToLatest(db as never);
+    const app = await buildApp({ db });
+    const res = await app.inject('/api/v1/analytics/overview');
+    expect(res.statusCode).toBe(200);
+    const { AnalyticsOverview } = await import('@chesslab/api-contracts');
+    expect(() => AnalyticsOverview.parse(res.json())).not.toThrow();
+  });
+});

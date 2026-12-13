@@ -232,3 +232,252 @@ textarea {
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* Chart roles (dataviz reference palette): series and status colours by job, light + dark. */
+:root {
+  --series-1: #257de0;
+  --grid: #e5e2dc;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --series-1: #338ced;
+    --grid: #2e3238;
+  }
+}
+.chart {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.chart text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart .gridline {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.chart .series {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chart .dot {
+  fill: var(--series-1);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.chart .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.chart .current {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.sev-inaccuracy {
+  fill: var(--status-warning);
+}
+.sev-mistake {
+  fill: var(--status-serious);
+}
+.sev-blunder {
+  fill: var(--status-critical);
+}
+.chart .marker {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.chart-wrap {
+  position: relative;
+}
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  transform: translate(-50%, -110%);
+  color: var(--text);
+}
+.legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+.legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+  vertical-align: -1px;
+}
+.sev-badge {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  color: #191919;
+  text-transform: capitalize;
+}
+.sev-badge.sev-inaccuracy {
+  background: var(--status-warning);
+}
+.sev-badge.sev-mistake {
+  background: var(--status-serious);
+}
+.sev-badge.sev-blunder {
+  background: var(--status-critical);
+  color: #fff;
+}
+.board-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.eval-bar {
+  width: 14px;
+  background: #3a3a3a;
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.eval-bar-white {
+  background: #f2f2f2;
+  transition: height 0.2s;
+}
+.movelist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.35rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+.move {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 0.05rem 0.25rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.move.active {
+  background: var(--accent);
+  color: var(--surface);
+}
+.move.mv-blunder {
+  text-decoration: underline 2px var(--status-critical);
+}
+.move.mv-mistake {
+  text-decoration: underline 2px var(--status-serious);
+}
+.move.mv-inaccuracy {
+  text-decoration: underline 2px var(--status-warning);
+}
+.link {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.plain li {
+  padding: 0.25rem 0;
+}
+.pv {
+  padding-left: 1.25rem;
+  margin: 0;
+}
+.pv li {
+  padding: 0.15rem 0;
+}
+.barlist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.barlist th {
+  text-align: left;
+  font-weight: 400;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  white-space: nowrap;
+  width: 1%;
+}
+.barlist .barcell {
+  width: 100%;
+}
+.barlist .bar {
+  display: block;
+  height: 10px;
+  background: var(--series-1);
+  border-radius: 0 4px 4px 0;
+}
+.barlist .num {
+  text-align: right;
+  padding-left: 0.5rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.grid .card {
+  margin-bottom: 0;
+}
+.stat {
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.takeaway {
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.5rem;
+}
+section > .grid {
+  margin-bottom: 1rem;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 2px;
+  height: 60px;
+  align-items: end;
+  border-bottom: 1px solid var(--grid);
+}
+.day {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.day span {
+  display: block;
+  width: 100%;
+  background: var(--series-1);
+  border-radius: 4px 4px 0 0;
+}
+.pv {
+  list-style: none;
+  padding-left: 0;
+}

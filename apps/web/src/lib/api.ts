@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   AnalyseResponse,
+  AnalyticsOverview,
   AnalysisResponse,
   AttemptResponse,
   type AttemptRequest,
@@ -63,6 +64,7 @@ export const api = {
   submitAttempt: (a: AttemptRequest) =>
     request('/training/attempts', AttemptResponse, json('POST', a)),
   trainingHistory: (limit = 50) => request(`/training/history?limit=${limit}`, HistoryResponse),
+  overview: () => request('/analytics/overview', AnalyticsOverview),
   settings: () => request('/settings', Settings),
   saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
 };

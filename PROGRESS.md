@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 8: Analysis UI, Dashboard & Analytics
-**Next step:** Stage 8. Game page: Board + move list nav (keys), eval bar/graph (SVG), PV lines, mistakes with explanations, Analyse button + progress polling. Dashboard (recent games, pending analyses, due count, recent mistakes, one insight). Progress page + /analytics/overview & /analytics/trends (spec §3.7).
+**Current stage:** 9: Game sync
+**Next step:** Stage 9. Manual "Sync now" button only (auto-sync off), finished games only, incremental by last-synced timestamp, through the existing import path. HTTP mocked with fixtures in tests. Do NOT call the real APIs unless the user asks at the time. Investigate the Lichess export 404 only when the user asks.
 
 ## Stage checklist
 
@@ -12,7 +12,7 @@
 - [x] 5 Mistake classification
 - [x] 6 Exercises
 - [x] 7 Training
-- [ ] 8 Analysis UI, Dashboard & Analytics
+- [x] 8 Analysis UI, Dashboard & Analytics
 - [ ] 9 Game sync
 - [ ] 10 Chess CCTV
 - [ ] 11 Opening repertoire
@@ -31,6 +31,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 7)
+## Last verification (stage 8)
 
-All checks green. Training API integration tests (grading, scheduling, history, illegal moves) and Training page tests pass. Docker: re-analysed real games produced exercises, and /training/next serves them.
+lint, typecheck, build green; 111 tests (30 files) pass. Analytics compute and contract tests, GamePage/eval/insight web tests. Screenshots of dashboard, game and progress pages checked in headless Chrome; eval-graph labels and PV numbering fixed afterwards.
