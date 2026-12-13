@@ -8,6 +8,7 @@ At session start:
 While working:
 
 - After **every** completed task, update `PROGRESS.md` (tick the task, set Next step, note issues). Keep the edits small.
+- Integration tests: set `TEST_DATABASE_URL` to the `chesslab_test` DB, **never** the dev DB (tests truncate tables).
 - After each stage is verified (`npm run lint && npm run typecheck && npm test && npm run build`), commit with the message `stage N: …`.
 - A stage counts as complete only when its tests pass.
 

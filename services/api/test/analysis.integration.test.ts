@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { createDb, migrateToLatest } from '@chesslab/db';
 import { buildApp } from '../src/app.js';
 
-const url = process.env.DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url)('analysis API (postgres)', () => {
   const db = createDb(url ?? '');

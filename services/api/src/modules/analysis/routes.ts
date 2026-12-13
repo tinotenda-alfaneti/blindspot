@@ -8,6 +8,7 @@ import type { JobQueue } from './queue.js';
 import {
   activeAnalysis,
   analysisEvals,
+  analysisMistakes,
   createAnalysis,
   latestAnalysis,
   markFailed,
@@ -65,6 +66,7 @@ export async function analysisRoutes(
         createdAt: a.createdAt.toISOString(),
         finishedAt: a.finishedAt?.toISOString() ?? null,
         evals: await analysisEvals(db, a.id),
+        mistakes: await analysisMistakes(db, a.id),
       },
     };
   });

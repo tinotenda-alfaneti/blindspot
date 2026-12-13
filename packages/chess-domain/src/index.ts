@@ -3,3 +3,7 @@ export * from './uci.js';
 export * from './pgn.js';
 export * from './meta.js';
 export * from './engine.js';
+export * from './material.js';
+export * from './classify.js';
+export * from './explain.js';
+export * from './review.js';

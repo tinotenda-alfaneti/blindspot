@@ -82,6 +82,24 @@ export const PositionEvalDto = z.object({
 });
 export type PositionEvalDto = z.infer<typeof PositionEvalDto>;
 
+export const Severity = z.enum(['inaccuracy', 'mistake', 'blunder']);
+export type Severity = z.infer<typeof Severity>;
+
+export const MistakeDto = z.object({
+  id: z.string(),
+  ply: z.number().int(),
+  severity: Severity,
+  category: z.string(),
+  playedSan: z.string(),
+  bestSan: z.string(),
+  bestLine: z.array(z.string()),
+  replyLine: z.array(z.string()),
+  winBefore: z.number(),
+  winAfter: z.number(),
+  explanation: z.string(),
+});
+export type MistakeDto = z.infer<typeof MistakeDto>;
+
 export const AnalysisDto = z.object({
   id: z.string(),
   status: AnalysisStatus,
@@ -93,6 +111,7 @@ export const AnalysisDto = z.object({
   createdAt: z.string(),
   finishedAt: z.string().nullable(),
   evals: z.array(PositionEvalDto),
+  mistakes: z.array(MistakeDto),
 });
 export type AnalysisDto = z.infer<typeof AnalysisDto>;
 

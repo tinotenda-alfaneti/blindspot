@@ -53,3 +53,24 @@ export async function markFailed(db: DB, analysisId: string, error: string) {
     .where('id', '=', analysisId)
     .execute();
 }
+
+export async function analysisMistakes(db: DB, analysisId: string) {
+  return db
+    .selectFrom('mistakes')
+    .select([
+      'id',
+      'ply',
+      'severity',
+      'category',
+      'playedSan',
+      'bestSan',
+      'bestLine',
+      'replyLine',
+      'winBefore',
+      'winAfter',
+      'explanation',
+    ])
+    .where('analysisId', '=', analysisId)
+    .orderBy('ply')
+    .execute();
+}

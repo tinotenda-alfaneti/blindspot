@@ -84,13 +84,41 @@ export interface PositionEvalsTable {
   terminal: 'checkmate' | 'stalemate' | null;
 }
 
+export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
+
+export interface MistakesTable {
+  id: Generated<string>;
+  userId: string;
+  gameId: string;
+  analysisId: string;
+  ply: number;
+  side: 'white' | 'black';
+  fenBefore: string;
+  playedUci: string;
+  playedSan: string;
+  bestUci: string;
+  bestSan: string;
+  bestLine: Json<string[]>;
+  replyLine: Json<string[]>;
+  severity: Severity;
+  category: string;
+  winBefore: number;
+  winAfter: number;
+  evidence: Json<Record<string, unknown>>;
+  explanation: string;
+  clockMs: number | null;
+  createdAt: Generated<Date>;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
   positions: PositionsTable;
   analyses: AnalysesTable;
   positionEvals: PositionEvalsTable;
+  mistakes: MistakesTable;
 }
 
 export type GameRow = Selectable<GamesTable>;
 export type AnalysisRow = Selectable<AnalysesTable>;
+export type MistakeRow = Selectable<MistakesTable>;

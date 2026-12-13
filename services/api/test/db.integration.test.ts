@@ -4,7 +4,7 @@ import { createDb } from '@chesslab/db';
 import { migrateToLatest } from '@chesslab/db';
 import { LOCAL_USER_ID } from '@chesslab/db';
 
-const url = process.env.DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url)('database integration', () => {
   const db = createDb(url ?? '');

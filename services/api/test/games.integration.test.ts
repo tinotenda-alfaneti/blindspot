@@ -4,7 +4,7 @@ import { buildApp } from '../src/app.js';
 import { createDb } from '@chesslab/db';
 import { migrateToLatest } from '@chesslab/db';
 
-const url = process.env.DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL;
 
 const PGN = `[Event "Rated rapid game"]
 [Site "https://lichess.org/abcd1234"]

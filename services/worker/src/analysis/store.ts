@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import type { DB } from '@chesslab/db';
 import type { AnalysisStore } from './analyse-game.js';
+import { storeReview } from './review.js';
 
 export function dbAnalysisStore(db: DB): AnalysisStore {
   return {
@@ -64,6 +65,8 @@ export function dbAnalysisStore(db: DB): AnalysisStore {
     },
 
     async markDone(analysisId) {
+      // Mistakes are stored before the analysis is reported as done.
+      await storeReview(db, analysisId);
       await db
         .updateTable('analyses')
         .set({ status: 'done', finishedAt: new Date(), error: null })

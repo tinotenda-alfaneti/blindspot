@@ -34,7 +34,7 @@ Checks (the same ones CI runs):
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Integration tests run when `DATABASE_URL` is set and skip otherwise.
+Integration tests run when `TEST_DATABASE_URL` is set (and Stockfish is available for engine tests); they **truncate tables**, so point it at a separate database, e.g. `postgres://chesslab:chesslab@localhost:5432/chesslab_test` (`docker compose exec postgres createdb -U chesslab chesslab_test`).
 
 ## Layout
 

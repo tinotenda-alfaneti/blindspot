@@ -1,0 +1,51 @@
+import type { Role } from 'chessops/types';
+import type { MoveAssessment } from './classify.js';
+
+/** Turns engine/board evidence into words. Replaceable (e.g. by a local model) later. */
+export interface ExplanationProvider {
+  explain(a: MoveAssessment): string;
+}
+
+const article = (role: Role) => (role === 'king' ? 'the king' : `a ${role}`);
+const line = (moves: string[], n = 5) => moves.slice(0, n).join(' ');
+const mateText = (n: number) => (n === 1 ? 'mate in one' : `mate in ${n}`);
+
+/**
+ * Deterministic, template-based explanations. Every sentence states only what the
+ * evidence shows; when there is no clear reason, it says so instead of inventing one.
+ */
+export const templateExplanations: ExplanationProvider = {
+  explain(a) {
+    const best = `Stockfish's choice was ${a.bestSan} (${line(a.bestLine)}).`;
+    const e = a.evidence;
+    switch (e.kind) {
+      case 'missed_mate':
+        return `You had a forced ${mateText(e.mateIn)}: ${line(a.bestLine, e.mateIn * 2)}. You played ${a.playedSan} instead.`;
+      case 'allowed_mate':
+        return `After ${a.playedSan}, your opponent has a forced ${mateText(e.mateIn)}: ${line(e.line, e.mateIn * 2)}. ${best}`;
+      case 'missed_threat': {
+        const cause =
+          e.createdByLastMove && a.prevMoveSan
+            ? `Your opponent's last move, ${a.prevMoveSan}, attacked your ${e.piece} on ${e.square}`
+            : `Your ${e.piece} on ${e.square} was under attack by ${article(e.attacker)} on ${e.attackerSquare}`;
+        return `${cause}. ${a.playedSan} didn't deal with the threat, and ${e.replySan} wins material. ${best}`;
+      }
+      case 'hanging_piece':
+        return e.movedPiece
+          ? `${a.playedSan} put your ${e.piece} on ${e.square}, where it isn't safe: ${e.replySan} wins material. ${best}`
+          : `After ${a.playedSan}, your ${e.piece} on ${e.square} is left without enough protection: ${e.replySan} wins material. ${best}`;
+      case 'missed_capture':
+        return `${a.bestSan} would have won ${article(e.piece)} on ${e.square}${e.gain >= 3 ? '' : ' (a material gain)'}. You played ${a.playedSan} instead.`;
+      case 'missed_tactic':
+        if (e.motif === 'fork' && e.motifSan === a.bestSan)
+          return `${a.bestSan} was a fork, attacking ${e.targets.map(article).join(' and ')} at once. The line ${line(a.bestLine)} wins material.`;
+        return e.motif === 'fork'
+          ? `${a.bestSan} sets up ${e.motifSan}, a fork attacking ${e.targets.map(article).join(' and ')} at once: ${line(a.bestLine)} wins material.`
+          : `There was a forcing way to win material: ${line(a.bestLine)}. You played ${a.playedSan} instead.`;
+      case 'missed_win':
+        return `You were clearly better here, but ${a.playedSan} let much of the advantage slip. ${best}`;
+      case 'unclassified':
+        return `${a.playedSan} was ${a.severity === 'inaccuracy' ? 'an inaccuracy' : `a ${a.severity}`}. There's no simple tactical reason the engine evidence shows, so compare the lines: ${best}`;
+    }
+  },
+};

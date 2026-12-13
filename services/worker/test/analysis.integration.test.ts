@@ -12,7 +12,7 @@ const local = fileURLToPath(
   new URL('../../../.stockfish/stockfish/stockfish-windows-x86-64-universal.exe', import.meta.url),
 );
 const enginePath = process.env.STOCKFISH_PATH ?? (existsSync(local) ? local : undefined);
-const url = process.env.DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () => {
   const db = createDb(url ?? '');
@@ -84,5 +84,18 @@ describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () =>
     // After 2. g4 Black mates in one: from White's view that's mate -1.
     expect(evals[3]?.lines[0]).toMatchObject({ mate: -1, pv: ['d8h4'] });
     expect(evals[4]?.terminal).toBe('checkmate');
+
+    // White (the player) allowed mate with 2. g4; the review stores it with an explanation.
+    const mistakes = await db
+      .selectFrom('mistakes')
+      .selectAll()
+      .where('analysisId', '=', analysis.id)
+      .execute();
+    expect(mistakes.map((m) => [m.ply, m.category, m.severity])).toContainEqual([
+      3,
+      'allowed_mate',
+      'blunder',
+    ]);
+    expect(mistakes.find((m) => m.ply === 3)?.explanation).toContain('forced mate in one: Qh4#');
   });
 });
