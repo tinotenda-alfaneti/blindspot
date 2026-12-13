@@ -5,6 +5,15 @@ import {
   AnalysisResponse,
   AttemptResponse,
   CctvAttemptResponse,
+  DrillAttemptResponse,
+  DrillNextResponse,
+  RepertoireGamesResponse,
+  RepertoireImportResponse,
+  RepertoireMoveDto,
+  RepertoireResponse,
+  type AddRepertoireMoveRequest,
+  type Color,
+  type DrillAttemptRequest,
   CctvNextResponse,
   type CctvAttemptRequest,
   type AttemptRequest,
@@ -76,6 +85,20 @@ export const api = {
   cctvNext: () => request('/cctv/next', CctvNextResponse),
   cctvAttempt: (a: CctvAttemptRequest) =>
     request('/cctv/attempts', CctvAttemptResponse, json('POST', a)),
+  repertoire: (color: Color) => request(`/repertoire?color=${color}`, RepertoireResponse),
+  addRepertoireMove: (m: AddRepertoireMoveRequest) =>
+    request('/repertoire/moves', RepertoireMoveDto, json('POST', m)),
+  updateRepertoireMove: (id: string, comment: string) =>
+    request(`/repertoire/moves/${id}`, RepertoireMoveDto, json('PATCH', { comment })),
+  deleteRepertoireMove: (id: string) =>
+    request(`/repertoire/moves/${id}`, z.unknown(), { method: 'DELETE' }),
+  importRepertoire: (color: Color, pgn: string) =>
+    request('/repertoire/import', RepertoireImportResponse, json('POST', { color, pgn })),
+  drillNext: (color: Color) => request(`/repertoire/drill/next?color=${color}`, DrillNextResponse),
+  drillAttempt: (a: DrillAttemptRequest) =>
+    request('/repertoire/drill', DrillAttemptResponse, json('POST', a)),
+  repertoireGames: (color: Color) =>
+    request(`/repertoire/games?color=${color}`, RepertoireGamesResponse),
   syncStatus: () => request('/sync/status', SyncStatus),
   sync: (source: SyncSource) => request(`/sync/${source}`, SyncResponse, { method: 'POST' }),
 };

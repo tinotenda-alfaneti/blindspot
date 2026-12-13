@@ -10,6 +10,7 @@ import { ProgressPage } from './features/progress/ProgressPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { TrainingPage } from './features/training/TrainingPage';
 import { CctvPage } from './features/cctv/CctvPage';
+import { RepertoirePage } from './features/repertoire/RepertoirePage';
 import './styles.css';
 
 const router = createBrowserRouter([
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: '/settings', element: <SettingsPage /> },
       { path: '/training', element: <TrainingPage /> },
       { path: '/cctv', element: <CctvPage /> },
+      { path: '/repertoire', element: <RepertoirePage /> },
       { path: '/progress', element: <ProgressPage /> },
     ],
   },

@@ -531,3 +531,24 @@ cg-board square.marked {
 .verdicts td:first-child {
   padding-right: 1rem;
 }
+.rep-moves {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.rep-moves li {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.rep-moves input {
+  width: 100%;
+}
+.tabs {
+  margin-bottom: 1rem;
+}
+.training + .card {
+  margin-top: 1rem;
+}

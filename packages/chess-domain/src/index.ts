@@ -11,3 +11,4 @@ export * from './exercise.js';
 export * from './training.js';
 export * from './phase.js';
 export * from './cctv.js';
+export * from './repertoire.js';

@@ -171,6 +171,33 @@ export interface CctvAttemptsTable {
   createdAt: Generated<Date>;
 }
 
+export interface RepertoireMovesTable {
+  id: Generated<string>;
+  userId: string;
+  color: 'white' | 'black';
+  parentKey: string;
+  fenBefore: string;
+  moveUci: string;
+  moveSan: string;
+  positionKey: string;
+  fenAfter: string;
+  mover: 'white' | 'black';
+  comment: Generated<string>;
+  createdAt: Generated<Date>;
+}
+
+export interface RepertoireCardsTable {
+  userId: string;
+  color: 'white' | 'black';
+  positionKey: string;
+  fen: string;
+  dueAt: Generated<Date>;
+  intervalDays: Generated<number>;
+  reps: Generated<number>;
+  lapses: Generated<number>;
+  lastReviewedAt: Date | null;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
@@ -182,6 +209,8 @@ export interface Database {
   trainingCards: TrainingCardsTable;
   exerciseAttempts: ExerciseAttemptsTable;
   cctvAttempts: CctvAttemptsTable;
+  repertoireMoves: RepertoireMovesTable;
+  repertoireCards: RepertoireCardsTable;
 }
 
 export type GameRow = Selectable<GamesTable>;

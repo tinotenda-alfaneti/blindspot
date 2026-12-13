@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 11: Opening repertoire
-**Next step:** Stage 11. Repertoire tree per colour (moves with annotations and reasons), built on the board or imported from PGN. Drill mode via the card scheduler. Compare against the user's games: where they left the repertoire, and unfamiliar positions.
+**Current stage:** 12: Academy
+**Next step:** Stage 12. Lessons as versioned JSON/Markdown in content/academy/ (objective, explanation, FEN, exercise, common mistakes, mastery check), ~900 level: opening principles, hanging-piece/threat checklist, forks/pins/skewers/discoveries, basic mates, K+P vs K/opposition, basic rook endings. Validate every FEN/solution in a test.
 
 ## Stage checklist
 
@@ -15,7 +15,7 @@
 - [x] 8 Analysis UI, Dashboard & Analytics
 - [x] 9 Game sync
 - [x] 10 Chess CCTV
-- [ ] 11 Opening repertoire
+- [x] 11 Opening repertoire
 - [ ] 12 Academy
 - [ ] 13 Learning pathways
 
@@ -31,6 +31,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 10)
+## Last verification (stage 11)
 
-lint, typecheck and build pass; 132 tests (36 files) pass. CCTV domain truth/grading tests, API integration (next, attempts, analytics per-step rates), web tests. Real dev data: /cctv/next served a position and grading matched a hand check (Qc7 newly attacks Bc4 (hanging) and h2 (defended); best Nb5); the probe attempt was deleted afterwards. Square marking by clicking was **not** clicked through in a browser (headless screenshot only). Fixed a cross-project test race: the worker project now runs last (groupOrder 1) because it shares chesslab_test.
+lint, typecheck and build pass; 147 tests (39 files) pass. Repertoire domain tests (PGN variations/comments, transpositions, lineTo, reachable, game comparison), API integration (import idempotent, add/patch/delete with orphan pruning, drill scheduling, games report), and web tests. The Repertoire page renders in Docker (headless screenshot). The user's repertoire is still empty, so the real-games report shows no deviations yet.

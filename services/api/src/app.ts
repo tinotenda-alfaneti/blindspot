@@ -11,6 +11,7 @@ import { trainingRoutes } from './modules/training/routes.js';
 import { analyticsRoutes } from './modules/analytics/routes.js';
 import { syncRoutes } from './modules/sync/routes.js';
 import { cctvRoutes } from './modules/cctv/routes.js';
+import { repertoireRoutes } from './modules/repertoire/routes.js';
 import type { FetchLike } from './modules/sync/clients.js';
 
 export interface AppDeps {
@@ -64,6 +65,7 @@ export async function buildApp(deps: AppDeps) {
         await v1.register(trainingRoutes, { db: deps.db });
         await v1.register(analyticsRoutes, { db: deps.db });
         await v1.register(cctvRoutes, { db: deps.db });
+        await v1.register(repertoireRoutes, { db: deps.db });
         await v1.register(syncRoutes, {
           db: deps.db,
           fetch: deps.fetch ?? ((url, init) => fetch(url, init)),
