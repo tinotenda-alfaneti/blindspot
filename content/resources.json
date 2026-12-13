@@ -1,0 +1,83 @@
+[
+  {
+    "id": "academy-blunder-check",
+    "title": "ChessLab Academy: The blunder check",
+    "url": "/academy/blunder-check",
+    "source": "chesslab",
+    "topic": "tactics",
+    "needs": [
+      "hanging_pieces",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "lesson",
+    "why": "A short lesson on the two-question check that prevents most hanging pieces and missed threats.",
+    "learn": "Before every move: what does my opponent threaten, and is anything undefended?",
+    "lastVerified": null
+  },
+  {
+    "id": "academy-tactics",
+    "title": "ChessLab Academy: Forks, pins, skewers and discovered attacks",
+    "url": "/academy/tactics-basics",
+    "source": "chesslab",
+    "topic": "tactics",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "lesson",
+    "why": "The four motifs behind most material-winning tactics, with positions to solve.",
+    "learn": "Recognise double attacks and attacks through a piece.",
+    "lastVerified": null
+  },
+  {
+    "id": "academy-basic-mates",
+    "title": "ChessLab Academy: Basic checkmates",
+    "url": "/academy/basic-mates",
+    "source": "chesslab",
+    "topic": "checkmate",
+    "needs": [
+      "checkmates"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "lesson",
+    "why": "Back-rank mates and mates with queen or rook, the patterns you most often need.",
+    "learn": "Count the king's escape squares before giving check.",
+    "lastVerified": null
+  },
+  {
+    "id": "academy-king-and-pawn",
+    "title": "ChessLab Academy: King and pawn endings",
+    "url": "/academy/king-and-pawn",
+    "source": "chesslab",
+    "topic": "endgame",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "lesson",
+    "why": "The rule of the square and how to escort a pawn with the king.",
+    "learn": "Lead with the king; check the pawn's square.",
+    "lastVerified": null
+  },
+  {
+    "id": "academy-rook-endings",
+    "title": "ChessLab Academy: Lucena and Philidor",
+    "url": "/academy/rook-endings",
+    "source": "chesslab",
+    "topic": "endgame",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "lesson",
+    "why": "The two rook-ending positions every player should know.",
+    "learn": "Build a bridge to win; defend on the third rank to draw.",
+    "lastVerified": null
+  }
+]

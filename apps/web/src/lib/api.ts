@@ -5,6 +5,9 @@ import {
   AnalysisResponse,
   AttemptResponse,
   CctvAttemptResponse,
+  PathwaysResponse,
+  SetResourceStatusResponse,
+  type ResourceStatus,
   CheckResponse,
   LessonDto,
   LessonList,
@@ -111,6 +114,9 @@ export const api = {
     request(`/academy/${id}/check`, CheckResponse, json('POST', c)),
   saveLessonProgress: (id: string, p: ProgressRequest) =>
     request(`/academy/${id}/progress`, LessonProgress, json('POST', p)),
+  pathways: () => request('/pathways', PathwaysResponse),
+  setResourceStatus: (id: string, status: ResourceStatus | null) =>
+    request(`/pathways/resources/${id}`, SetResourceStatusResponse, json('PUT', { status })),
   syncStatus: () => request('/sync/status', SyncStatus),
   sync: (source: SyncSource) => request(`/sync/${source}`, SyncResponse, { method: 'POST' }),
 };

@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 13: Learning pathways
-**Next step:** Stage 13. content/resources.json catalogue (title, URL, source, topic, subtopic, difficulty, prerequisites, type, last_verified). Every URL must be fetched/checked before adding, and nothing guessed; ask the user before fetching external sites. Recommender: recurring mistake categories map to at most 3 resources. Started/completed/not useful status; transfer measured before vs after on Progress.
+**Current stage:** All 13 stages built.
+**Next step:** With the user's OK, run node scripts/verify-resources.mjs. It fetches 13 lichess.org pages once each, 1 per second, no account or API; then review the titles it prints and commit content/resources.json. After that: polish from real use (user's chess review of Academy content, clicking through CCTV, Repertoire and Academy in a browser).
 
 ## Stage checklist
 
@@ -17,10 +17,11 @@
 - [x] 10 Chess CCTV
 - [x] 11 Opening repertoire
 - [x] 12 Academy
-- [ ] 13 Learning pathways
+- [x] 13 Learning pathways
 
 ## Open issues
 
+- **Lichess resources are not verified yet**: 13 candidates in content/resources.candidates.json; the served catalogue has only the 5 internal Academy lessons until the verify script runs (needs user OK).
 - **Academy content needs the user's chess review** (6 lessons in content/academy/). Rules check: legal, mates, material. Stockfish check: every accepted answer within 10 win% of best, plus a control that a known wrong move is flagged.
 - **User rule:** never call the Chess.com/Lichess APIs or run analysis unasked (risk of looking like cheating during live games). Stage 9 sync must be manual, finished games only, auto-sync off.
 
@@ -32,6 +33,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 12)
+## Last verification (stage 13)
 
-lint, typecheck and build pass; 184 tests (44 files) pass, including the Stockfish check of every academy answer (~1 min). Docker: the API loads 6 lessons (content copied into the image) and the lesson page renders. The engine test caught two wrong claims in my K+P text, which were fixed.
+lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.

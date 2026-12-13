@@ -12,6 +12,7 @@ import { TrainingPage } from './features/training/TrainingPage';
 import { CctvPage } from './features/cctv/CctvPage';
 import { RepertoirePage } from './features/repertoire/RepertoirePage';
 import { AcademyPage, LessonPage } from './features/academy/AcademyPage';
+import { LearnPage } from './features/learn/LearnPage';
 import './styles.css';
 
 const router = createBrowserRouter([
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: '/repertoire', element: <RepertoirePage /> },
       { path: '/academy', element: <AcademyPage /> },
       { path: '/academy/:id', element: <LessonPage /> },
+      { path: '/learn', element: <LearnPage /> },
       { path: '/progress', element: <ProgressPage /> },
     ],
   },

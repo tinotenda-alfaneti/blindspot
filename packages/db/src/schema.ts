@@ -209,6 +209,15 @@ export interface AcademyProgressTable {
   updatedAt: Generated<Date>;
 }
 
+export interface ResourceStatusTable {
+  userId: string;
+  resourceId: string;
+  status: 'started' | 'completed' | 'not_useful';
+  startedAt: Date | null;
+  completedAt: Date | null;
+  updatedAt: Date;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
@@ -223,6 +232,7 @@ export interface Database {
   repertoireMoves: RepertoireMovesTable;
   repertoireCards: RepertoireCardsTable;
   academyProgress: AcademyProgressTable;
+  resourceStatus: ResourceStatusTable;
 }
 
 export type GameRow = Selectable<GamesTable>;

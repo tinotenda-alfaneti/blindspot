@@ -7,6 +7,7 @@ const links = [
   { to: '/cctv', label: 'CCTV' },
   { to: '/repertoire', label: 'Repertoire' },
   { to: '/academy', label: 'Academy' },
+  { to: '/learn', label: 'Learn' },
   { to: '/progress', label: 'Progress' },
   { to: '/settings', label: 'Settings' },
 ];

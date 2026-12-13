@@ -570,3 +570,11 @@ cg-board square.marked {
 .task {
   margin-bottom: 1.5rem;
 }
+.recs {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.rec p {
+  margin: 0.25rem 0;
+}

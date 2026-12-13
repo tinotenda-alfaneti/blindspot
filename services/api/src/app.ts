@@ -13,7 +13,8 @@ import { syncRoutes } from './modules/sync/routes.js';
 import { cctvRoutes } from './modules/cctv/routes.js';
 import { repertoireRoutes } from './modules/repertoire/routes.js';
 import { academyRoutes } from './modules/academy/routes.js';
-import type { LessonFile } from '@chesslab/api-contracts';
+import { pathwaysRoutes } from './modules/pathways/routes.js';
+import type { LessonFile, ResourceFile } from '@chesslab/api-contracts';
 import type { FetchLike } from './modules/sync/clients.js';
 
 export interface AppDeps {
@@ -26,6 +27,8 @@ export interface AppDeps {
   fetch?: FetchLike;
   /** Validated Academy lessons (see modules/academy/content.ts). */
   lessons?: LessonFile[];
+  /** Verified learning resources (see modules/pathways/catalogue.ts). */
+  resources?: ResourceFile[];
 }
 
 export function dbProbe(db: DB): HealthProbe {
@@ -71,6 +74,7 @@ export async function buildApp(deps: AppDeps) {
         await v1.register(cctvRoutes, { db: deps.db });
         await v1.register(repertoireRoutes, { db: deps.db });
         await v1.register(academyRoutes, { db: deps.db, lessons: deps.lessons ?? [] });
+        await v1.register(pathwaysRoutes, { db: deps.db, resources: deps.resources ?? [] });
         await v1.register(syncRoutes, {
           db: deps.db,
           fetch: deps.fetch ?? ((url, init) => fetch(url, init)),
