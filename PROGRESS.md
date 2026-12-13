@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 6: Exercises
-**Next step:** Stage 6. Migration for exercises + training_cards; generate a "find the best move" exercise from each eligible mistake (mistake/blunder, reliable depth, not already decided ±95%, acceptable_uci = MultiPV moves within 5% win of best), right after storeReview in the worker; card due now. chess-domain: pure selectExercise(mistake, beforeLines) with tests.
+**Current stage:** 7: Training
+**Next step:** Stage 7. chess-domain: gradeAttempt (best/acceptable/incorrect) + schedule (spec heuristic: miss 1d, acceptable 2d, slow >60s 3d, correct 7d then doubling to 30d). Migration for exercise_attempts. API: GET /training/next, POST /training/attempts, GET /training/history. Web: Training page with chessground board (install chessground + chessops in web), feedback, solution replay.
 
 ## Stage checklist
 
@@ -10,7 +10,7 @@
 - [x] 3 Import
 - [x] 4 Stockfish worker
 - [x] 5 Mistake classification
-- [ ] 6 Exercises
+- [x] 6 Exercises
 - [ ] 7 Training
 - [ ] 8 Analysis UI, Dashboard & Analytics
 - [ ] 9 Game sync
@@ -29,6 +29,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 5)
+## Last verification (stage 6)
 
-All checks green; 83 tests (run with TEST_DATABASE_URL=…/chesslab_test). Real-data check on 3 Chess.com games: classifications reviewed by hand (missed fork Nb5→Nd6+, trapped knight d5, hanging pawn c3, unclassified positional slips).
+All checks green. Worker e2e (Postgres + Stockfish): blunder → exercise + due card; re-review is idempotent.

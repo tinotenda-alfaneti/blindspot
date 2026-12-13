@@ -59,7 +59,7 @@ describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () =>
         userId: LOCAL_USER_ID,
         gameId: game.id,
         status: 'queued',
-        limits: JSON.stringify({ depth: 10, multipv: 2 }),
+        limits: JSON.stringify({ depth: 12, multipv: 2 }),
         total: 5,
       })
       .returning('id')
@@ -97,5 +97,23 @@ describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () =>
       'blunder',
     ]);
     expect(mistakes.find((m) => m.ply === 3)?.explanation).toContain('forced mate in one: Qh4#');
+
+    // The blunder becomes an exercise from the position before 2. g4, due for training now.
+    const ex = await db
+      .selectFrom('exercises')
+      .innerJoin('trainingCards', 'trainingCards.exerciseId', 'exercises.id')
+      .selectAll()
+      .where('exercises.gameId', '=', game.id)
+      .execute();
+    expect(ex).toHaveLength(1);
+    expect(ex[0]).toMatchObject({ ply: 3, sideToMove: 'white', category: 'allowed_mate' });
+    expect(ex[0]!.acceptableUci).not.toContain('g2g4');
+    expect(ex[0]!.dueAt.getTime()).toBeLessThanOrEqual(Date.now());
+
+    // Re-reviewing keeps the same exercise (no duplicates).
+    await analyseGame(analysis.id, dbAnalysisStore(db), engine);
+    expect(
+      await db.selectFrom('exercises').select('id').where('gameId', '=', game.id).execute(),
+    ).toEqual([{ id: ex[0]!.id }]);
   });
 });

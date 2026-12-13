@@ -7,3 +7,4 @@ export * from './material.js';
 export * from './classify.js';
 export * from './explain.js';
 export * from './review.js';
+export * from './exercise.js';

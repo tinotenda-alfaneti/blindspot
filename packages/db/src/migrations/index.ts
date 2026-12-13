@@ -3,6 +3,7 @@ import * as m0001 from './0001_init.js';
 import * as m0002 from './0002_games.js';
 import * as m0003 from './0003_analyses.js';
 import * as m0004 from './0004_mistakes.js';
+import * as m0005 from './0005_exercises.js';
 
 // Static list, so migrations bundle cleanly. Add new migrations here in order.
 export const migrations: Record<string, Migration> = {
@@ -10,4 +11,5 @@ export const migrations: Record<string, Migration> = {
   '0002_games': m0002,
   '0003_analyses': m0003,
   '0004_mistakes': m0004,
+  '0005_exercises': m0005,
 };

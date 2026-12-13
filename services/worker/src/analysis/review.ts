@@ -1,4 +1,10 @@
-import { reviewGame, type ReviewEval } from '@chesslab/chess-domain';
+import {
+  buildExercise,
+  positionFromFen,
+  positionKey,
+  reviewGame,
+  type ReviewEval,
+} from '@chesslab/chess-domain';
 import type { DB } from '@chesslab/db';
 
 /**
@@ -24,7 +30,7 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
       .execute(),
     db
       .selectFrom('positionEvals')
-      .select(['ply', 'lines', 'terminal'])
+      .select(['ply', 'depth', 'lines', 'terminal'])
       .where('analysisId', '=', analysisId)
       .execute(),
   ]);
@@ -34,10 +40,13 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
   const clocks = new Map(positions.map((p) => [p.ply, p.clockMs]));
   const mistakes = reviewGame(positions, evals, analysis.playerColor);
 
+  const depths = new Map(evalRows.map((e) => [e.ply, e.depth]));
+
   await db.transaction().execute(async (trx) => {
-    await trx.deleteFrom('mistakes').where('analysisId', '=', analysisId).execute();
+    // The newest analysis of a game replaces the mistakes of earlier ones.
+    await trx.deleteFrom('mistakes').where('gameId', '=', analysis.gameId).execute();
     if (mistakes.length === 0) return;
-    await trx
+    const inserted = await trx
       .insertInto('mistakes')
       .values(
         mistakes.map((m) => ({
@@ -62,7 +71,55 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
           clockMs: clocks.get(m.ply) ?? null,
         })),
       )
+      .returning(['id', 'ply'])
       .execute();
+    const mistakeIds = new Map(inserted.map((r) => [r.ply, r.id]));
+
+    for (const m of mistakes) {
+      const before = evals.get(m.ply - 1);
+      const draft = before && buildExercise(m, before.lines, depths.get(m.ply - 1) ?? 0);
+      if (!draft) continue;
+      // Upsert by (game, ply): re-analysing a game refreshes the exercise but keeps its history.
+      const ex = await trx
+        .insertInto('exercises')
+        .values({
+          userId: analysis.userId,
+          gameId: analysis.gameId,
+          mistakeId: mistakeIds.get(m.ply) ?? null,
+          ply: m.ply,
+          sideToMove: draft.sideToMove,
+          fen: draft.fen,
+          positionKey: positionKey(positionFromFen(draft.fen)),
+          category: m.category,
+          prompt: draft.prompt,
+          bestUci: draft.bestUci,
+          bestSan: draft.bestSan,
+          acceptableUci: JSON.stringify(draft.acceptableUci),
+          solutionLine: JSON.stringify(draft.solutionLine),
+          explanation: m.explanation,
+          difficulty: draft.difficulty,
+        })
+        .onConflict((oc) =>
+          oc.constraint('exercises_game_ply_unique').doUpdateSet((eb) => ({
+            mistakeId: eb.ref('excluded.mistakeId'),
+            category: eb.ref('excluded.category'),
+            prompt: eb.ref('excluded.prompt'),
+            bestUci: eb.ref('excluded.bestUci'),
+            bestSan: eb.ref('excluded.bestSan'),
+            acceptableUci: eb.ref('excluded.acceptableUci'),
+            solutionLine: eb.ref('excluded.solutionLine'),
+            explanation: eb.ref('excluded.explanation'),
+            difficulty: eb.ref('excluded.difficulty'),
+          })),
+        )
+        .returning('id')
+        .executeTakeFirstOrThrow();
+      await trx
+        .insertInto('trainingCards')
+        .values({ exerciseId: ex.id, userId: analysis.userId })
+        .onConflict((oc) => oc.column('exerciseId').doNothing())
+        .execute();
+    }
   });
   return mistakes.length;
 }

@@ -110,6 +110,36 @@ export interface MistakesTable {
   createdAt: Generated<Date>;
 }
 
+export interface ExercisesTable {
+  id: Generated<string>;
+  userId: string;
+  gameId: string;
+  mistakeId: string | null;
+  ply: number;
+  sideToMove: 'white' | 'black';
+  fen: string;
+  positionKey: string;
+  category: string;
+  prompt: string;
+  bestUci: string;
+  bestSan: string;
+  acceptableUci: Json<string[]>;
+  solutionLine: Json<string[]>;
+  explanation: string;
+  difficulty: number;
+  createdAt: Generated<Date>;
+}
+
+export interface TrainingCardsTable {
+  exerciseId: string;
+  userId: string;
+  dueAt: ColumnType<Date, Date | undefined, Date>;
+  intervalDays: Generated<number>;
+  reps: Generated<number>;
+  lapses: Generated<number>;
+  lastReviewedAt: Date | null;
+}
+
 export interface Database {
   users: UsersTable;
   games: GamesTable;
@@ -117,8 +147,11 @@ export interface Database {
   analyses: AnalysesTable;
   positionEvals: PositionEvalsTable;
   mistakes: MistakesTable;
+  exercises: ExercisesTable;
+  trainingCards: TrainingCardsTable;
 }
 
 export type GameRow = Selectable<GamesTable>;
 export type AnalysisRow = Selectable<AnalysesTable>;
 export type MistakeRow = Selectable<MistakesTable>;
+export type ExerciseRow = Selectable<ExercisesTable>;
