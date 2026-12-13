@@ -14,6 +14,9 @@ import {
   NextExerciseResponse,
   ReadinessResponse,
   Settings,
+  SyncResponse,
+  SyncStatus,
+  type SyncSource,
 } from '@chesslab/api-contracts';
 
 export class ApiError extends Error {
@@ -67,4 +70,6 @@ export const api = {
   overview: () => request('/analytics/overview', AnalyticsOverview),
   settings: () => request('/settings', Settings),
   saveSettings: (s: Settings) => request('/settings', Settings, json('PUT', s)),
+  syncStatus: () => request('/sync/status', SyncStatus),
+  sync: (source: SyncSource) => request(`/sync/${source}`, SyncResponse, { method: 'POST' }),
 };

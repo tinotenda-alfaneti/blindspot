@@ -91,6 +91,7 @@ describe.skipIf(!url)('games API (postgres)', () => {
     expect(put.json()).toEqual({
       lichessUsername: 'th3atarist',
       chesscomUsername: 'theAtarist263',
+      analyseSynced: false,
     });
   });
 });

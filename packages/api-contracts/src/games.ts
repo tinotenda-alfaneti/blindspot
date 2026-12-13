@@ -64,6 +64,8 @@ export type GameDetail = z.infer<typeof GameDetail>;
 export const Settings = z.object({
   lichessUsername: z.string().trim().max(50),
   chesscomUsername: z.string().trim().max(50),
+  /** Queue Stockfish analysis for games brought in by sync. Off by default. */
+  analyseSynced: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof Settings>;
 

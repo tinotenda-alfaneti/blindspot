@@ -1,7 +1,7 @@
 # Progress
 
-**Current stage:** 9: Game sync
-**Next step:** Stage 9. Manual "Sync now" button only (auto-sync off), finished games only, incremental by last-synced timestamp, through the existing import path. HTTP mocked with fixtures in tests. Do NOT call the real APIs unless the user asks at the time. Investigate the Lichess export 404 only when the user asks.
+**Current stage:** 10: Chess CCTV
+**Next step:** Stage 10. CCTV trainer from analysed positions: Observe, Threats, Candidates, Calculate. Each step is submitted before engine output is shown, grading uses chess-domain helpers, and per-step results are stored.
 
 ## Stage checklist
 
@@ -13,7 +13,7 @@
 - [x] 6 Exercises
 - [x] 7 Training
 - [x] 8 Analysis UI, Dashboard & Analytics
-- [ ] 9 Game sync
+- [x] 9 Game sync
 - [ ] 10 Chess CCTV
 - [ ] 11 Opening repertoire
 - [ ] 12 Academy
@@ -31,6 +31,6 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
-## Last verification (stage 8)
+## Last verification (stage 9)
 
-lint, typecheck, build green; 111 tests (30 files) pass. Analytics compute and contract tests, GamePage/eval/insight web tests. Screenshots of dashboard, game and progress pages checked in headless Chrome; eval-graph labels and PV numbering fixed afterwards.
+lint, typecheck and build pass; 119 tests (33 files) pass. Sync clients and the API run against a mocked fetch (finished-only params, since overlap, variant/unfinished filtering, dedupe, opt-in analysis, 404/429 mapping), plus a SyncPanel web test. The real Lichess/Chess.com APIs have **not** been called: the Lichess 404 is still unverified and should be tried only when the user asks.

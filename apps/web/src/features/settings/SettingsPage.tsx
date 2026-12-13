@@ -49,6 +49,14 @@ function SettingsForm({ initial }: { initial: Settings }) {
           onChange={(e) => setForm({ ...form, chesscomUsername: e.target.value })}
         />
       </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={form.analyseSynced}
+          onChange={(e) => setForm({ ...form, analyseSynced: e.target.checked })}
+        />
+        Analyse synced games automatically with Stockfish
+      </label>
       <div className="row">
         <button className="button" disabled={save.isPending}>
           Save

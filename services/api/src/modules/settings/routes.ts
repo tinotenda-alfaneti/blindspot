@@ -1,13 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import { Settings } from '@chesslab/api-contracts';
 import type { DB } from '@chesslab/db';
-import { LOCAL_USER_ID } from '@chesslab/db';
+import { LOCAL_USER_ID, type UserSettings } from '@chesslab/db';
 import { validate } from '../../http.js';
 import { getSettings, saveSettings } from './repository.js';
 
-const toDto = (s: { lichessUsername?: string; chesscomUsername?: string }): Settings => ({
+const toDto = (s: UserSettings): Settings => ({
   lichessUsername: s.lichessUsername ?? '',
   chesscomUsername: s.chesscomUsername ?? '',
+  analyseSynced: s.analyseSynced ?? false,
 });
 
 export async function settingsRoutes(app: FastifyInstance, { db }: { db: DB }) {

@@ -9,6 +9,8 @@ import { gamesRoutes } from './modules/games/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { trainingRoutes } from './modules/training/routes.js';
 import { analyticsRoutes } from './modules/analytics/routes.js';
+import { syncRoutes } from './modules/sync/routes.js';
+import type { FetchLike } from './modules/sync/clients.js';
 
 export interface AppDeps {
   db?: DB;
@@ -16,6 +18,8 @@ export interface AppDeps {
   queue?: JobQueue;
   limits?: AnalysisLimits;
   logger?: FastifyServerOptions['logger'];
+  /** HTTP client for game sync; tests pass a fake. */
+  fetch?: FetchLike;
 }
 
 export function dbProbe(db: DB): HealthProbe {
@@ -58,6 +62,12 @@ export async function buildApp(deps: AppDeps) {
         await v1.register(settingsRoutes, { db: deps.db });
         await v1.register(trainingRoutes, { db: deps.db });
         await v1.register(analyticsRoutes, { db: deps.db });
+        await v1.register(syncRoutes, {
+          db: deps.db,
+          fetch: deps.fetch ?? ((url, init) => fetch(url, init)),
+          queue: deps.queue,
+          limits: deps.limits ?? { depth: 18, multipv: 3 },
+        });
         if (deps.queue) {
           await v1.register(analysisRoutes, {
             db: deps.db,

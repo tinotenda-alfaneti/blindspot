@@ -7,6 +7,9 @@ type Json<T> = ColumnType<T, string, string>;
 export interface UserSettings {
   lichessUsername?: string;
   chesscomUsername?: string;
+  analyseSynced?: boolean;
+  /** ISO time each source was last synced successfully. */
+  sync?: { lichess?: string; chesscom?: string };
 }
 
 export interface UsersTable {

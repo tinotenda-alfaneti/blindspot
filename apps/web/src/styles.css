@@ -481,3 +481,16 @@ section > .grid {
   list-style: none;
   padding-left: 0;
 }
+.sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--grid);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

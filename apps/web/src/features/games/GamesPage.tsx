@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { formatDate, opponentOf, outcomeFor } from '../../lib/format';
 import { ImportPanel } from './ImportPanel';
+import { SyncPanel } from './SyncPanel';
 
 const statusLabel: Record<string, string> = {
   queued: 'Queued',
@@ -20,6 +21,7 @@ export function GamesPage() {
   return (
     <section>
       <h1>Games</h1>
+      <SyncPanel />
       <ImportPanel />
       <div className="card">
         <h2>Your games {data && <span className="muted">({data.total})</span>}</h2>
