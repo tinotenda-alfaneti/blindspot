@@ -1,0 +1,53 @@
+import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
+import { sql } from 'kysely';
+import type { DB } from './db/database.js';
+import { currentMigration } from './db/migrate.js';
+import { healthRoutes, type HealthProbe } from './modules/health/routes.js';
+
+export interface AppDeps {
+  db?: DB;
+  probe?: HealthProbe;
+  logger?: FastifyServerOptions['logger'];
+}
+
+export function dbProbe(db: DB): HealthProbe {
+  return {
+    ping: async () => {
+      await sql`select 1`.execute(db);
+    },
+    migration: () => currentMigration(db as never),
+  };
+}
+
+export async function buildApp(deps: AppDeps) {
+  const app = Fastify({
+    logger: deps.logger ?? false,
+    bodyLimit: 2 * 1024 * 1024,
+  });
+
+  app.setErrorHandler((err: FastifyError, req, reply) => {
+    const status = err.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+    if (status >= 500) req.log.error({ err }, 'request failed');
+    reply.code(status).send({
+      error: {
+        code: err.code ?? 'INTERNAL',
+        message: status >= 500 ? 'Internal error' : err.message,
+      },
+    });
+  });
+  app.setNotFoundHandler((_req, reply) => {
+    reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+  });
+
+  const probe = deps.probe ?? (deps.db ? dbProbe(deps.db) : undefined);
+  if (!probe) throw new Error('buildApp requires db or probe');
+
+  await app.register(
+    async (v1) => {
+      await v1.register(healthRoutes, { probe });
+    },
+    { prefix: '/api/v1' },
+  );
+
+  return app;
+}

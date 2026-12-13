@@ -1,0 +1,25 @@
+# Decisions
+
+Short records of decisions that aren't obvious from the code. Add new entries at the bottom.
+
+**D1: TypeScript end-to-end (instead of the spec's Go).** The hard part of ChessLab is chess-domain logic (PGN, positions, mistake classification), not throughput; Stockfish runs out-of-process. TypeScript lets the browser, API and worker share one rules library (chessops). Considered: Go (weaker chess libraries), Kotlin + chesslib (two rules implementations), Python + python-chess (two languages).
+
+**D2: AGPL-3.0-or-later.** Required for compatibility with GPL chessops/chessground/Stockfish. AGPL also covers modified hosted versions.
+
+**D3: Free to run, no AI layer.** Explanations are generated from engine and board evidence only (templates). Never invent a reason: if the evidence is insufficient, the category is `unclassified`. An `ExplanationProvider` seam allows a local model later.
+
+**D4: Single local user, no auth.** One seeded user (`LOCAL_USER_ID`); every user-owned table has `user_id`.
+
+**D5: Data rules.**
+
+- PGN is stored verbatim.
+- Position key = FEN of board, side to move and castling rights, with en passant only when an ep capture is legal.
+- Moves are UCI internally and SAN in the UI.
+- Evals are stored from White's point of view, with `cp` and `mate` kept separate.
+- Every analysis records engine name/version, depth, nodes and limits.
+
+**D6: Modular monolith + worker.** One Fastify API, plus a worker process for Stockfish jobs. Jobs use pg-boss (Postgres-backed), so there is no extra infrastructure.
+
+**D7: Static migration list.** Kysely migrations are imported in `services/api/src/db/migrations/index.ts` (not read from disk), so the API bundles into a single file.
+
+**D8: Workspace packages ship TypeScript source.** `@chesslab/*` packages export `src/index.ts`; Vite and tsup bundle them, so there are no per-package build steps.
