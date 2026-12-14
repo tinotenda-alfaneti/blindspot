@@ -11,12 +11,11 @@ export function findResourcesFile(explicit?: string): string | null {
 }
 
 /**
- * Load the catalogue. External resources are served only if they carry a verification date
- * (set by scripts/verify-resources.mjs); internal ones must point at an existing lesson.
+ * Load the catalogue. Resources are served only if they are https links that carry a
+ * verification date (set by scripts/verify-resources.mjs).
  */
 export async function loadCatalogue(
   file: string | null,
-  lessonIds: string[],
 ): Promise<{ resources: ResourceFile[]; problems: string[] }> {
   if (!file) return { resources: [], problems: ['content/resources.json not found'] };
   const parsed = ResourceCatalogue.safeParse(JSON.parse(await readFile(file, 'utf8')));
@@ -32,11 +31,6 @@ export async function loadCatalogue(
     const fail = (why: string) => (problems.push(`${r.id}: ${why}`), false);
     if (ids.has(r.id)) return fail('duplicate id');
     ids.add(r.id);
-    if (r.source === 'chesslab') {
-      const lesson = /^\/academy\/([a-z0-9-]+)$/.exec(r.url)?.[1];
-      if (!lesson || !lessonIds.includes(lesson)) return fail(`no such lesson ${r.url}`);
-      return true;
-    }
     if (!/^https:\/\//.test(r.url)) return fail('external URL must be https');
     if (!r.lastVerified) return fail('not verified');
     return true;

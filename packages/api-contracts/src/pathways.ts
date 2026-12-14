@@ -14,9 +14,12 @@ export type LearningNeedKey = z.infer<typeof LearningNeedKey>;
 export const ResourceFile = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
-  /** External https URL, or an internal ChessLab path such as /academy/blunder-check. */
+  /** External https URL. */
   url: z.string().min(1),
-  source: z.enum(['official', 'community', 'chesslab']),
+  /** official: the site's own training (e.g. Lichess); community: a coach or creator. */
+  source: z.enum(['official', 'community']),
+  /** Who made it (e.g. a YouTube channel), as the site reports it. */
+  author: z.string().optional(),
   topic: z.string().min(1),
   subtopic: z.string().optional(),
   needs: z.array(LearningNeedKey).min(1),
@@ -31,8 +34,11 @@ export const ResourceFile = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
-  /** fetch: the page answered 200. source: the path was confirmed in the site's open-source code. */
-  verifiedBy: z.enum(['fetch', 'source']).optional(),
+  /**
+   * fetch: the page answered 200. source: the path was confirmed in the site's open-source
+   * code. oembed: the video exists and its title and channel match (YouTube oEmbed).
+   */
+  verifiedBy: z.enum(['fetch', 'source', 'oembed']).optional(),
 });
 export type ResourceFile = z.infer<typeof ResourceFile>;
 export const ResourceCatalogue = z.array(ResourceFile);
@@ -59,7 +65,10 @@ export type LearningNeedDto = z.infer<typeof LearningNeedDto>;
 
 export const RecommendationDto = z.object({
   need: LearningNeedDto,
+  /** What to watch or read first (a lesson or video when one exists). */
   resource: ResourceFile,
+  /** Where to practise it afterwards (e.g. a Lichess puzzle theme), when different. */
+  practice: ResourceFile.nullable(),
   status: ResourceStatus.nullable(),
   struggling: z.string(),
   practiseNext: z.string(),

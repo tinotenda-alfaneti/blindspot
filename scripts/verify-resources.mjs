@@ -7,6 +7,9 @@
  *                                                code on GitHub (use when lichess.org challenges
  *                                                automated clients); contacts GitHub, not lichess.org
  *
+ * YouTube videos are always checked with YouTube's public oEmbed endpoint: the video must
+ * exist and still belong to the channel named in the candidate's `author`.
+ *
  * No account, no API token, generic client name. Only candidates that pass are written to
  * content/resources.json, stamped with today's date and how they were verified.
  */
@@ -14,15 +17,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const CANDIDATES = new URL('../content/resources.candidates.json', import.meta.url);
 const CATALOGUE = new URL('../content/resources.json', import.meta.url);
-const ALLOWED_HOSTS = new Set(['lichess.org']);
+const ALLOWED_HOSTS = new Set(['lichess.org', 'www.youtube.com']);
 const LILA = 'https://raw.githubusercontent.com/lichess-org/lila/master';
 const UA = { 'User-Agent': 'ChessLab resource check (self-hosted, open source)' };
 const today = new Date().toISOString().slice(0, 10);
 const bySource = process.argv.includes('--source');
 
 const candidates = JSON.parse(readFileSync(CANDIDATES, 'utf8'));
-const catalogue = JSON.parse(readFileSync(CATALOGUE, 'utf8'));
-const internal = catalogue.filter((r) => r.source === 'chesslab');
 const verified = [];
 
 async function text(url) {
@@ -56,10 +57,31 @@ async function sourceChecker() {
 
 const check = bySource ? await sourceChecker() : null;
 
+/** A YouTube video exists and is from the expected channel. */
+async function checkVideo(c) {
+  const api = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(c.url)}`;
+  const res = await fetch(api, { headers: UA, signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) return `HTTP ${res.status}`;
+  const meta = await res.json();
+  if (c.author && meta.author_name !== c.author) return `channel is now "${meta.author_name}"`;
+  return null;
+}
+
 for (const c of candidates) {
   const url = new URL(c.url);
   if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname)) {
     console.log(`SKIP  ${c.id}: host not allowed (${url.hostname})`);
+    continue;
+  }
+  if (url.hostname === 'www.youtube.com') {
+    try {
+      const problem = await checkVideo(c);
+      if (!problem) verified.push({ ...c, lastVerified: today, verifiedBy: 'oembed' });
+      console.log(`${problem ? 'FAIL' : 'OK  '}  ${c.id}: ${problem ?? c.author}`);
+    } catch (e) {
+      console.log(`FAIL  ${c.id}: ${e.message}`);
+    }
+    await new Promise((r) => setTimeout(r, 1000));
     continue;
   }
   if (check) {
@@ -89,7 +111,5 @@ for (const c of candidates) {
   await new Promise((r) => setTimeout(r, 1000)); // be gentle: one request per second
 }
 
-writeFileSync(CATALOGUE, JSON.stringify([...internal, ...verified], null, 2) + '\n');
-console.log(
-  `\n${verified.length}/${candidates.length} external resources verified; catalogue written.`,
-);
+writeFileSync(CATALOGUE, JSON.stringify(verified, null, 2) + '\n');
+console.log(`\n${verified.length}/${candidates.length} resources verified; catalogue written.`);

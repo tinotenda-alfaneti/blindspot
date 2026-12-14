@@ -8,12 +8,6 @@ import {
   PathwaysResponse,
   SetResourceStatusResponse,
   type ResourceStatus,
-  CheckResponse,
-  LessonDto,
-  LessonList,
-  LessonProgress,
-  type CheckRequest,
-  type ProgressRequest,
   DrillAttemptResponse,
   DrillNextResponse,
   RepertoireGamesResponse,
@@ -114,12 +108,6 @@ export const api = {
     request('/repertoire/drill', DrillAttemptResponse, json('POST', a)),
   repertoireGames: (color: Color) =>
     request(`/repertoire/games?color=${color}`, RepertoireGamesResponse),
-  lessons: () => request('/academy', LessonList),
-  lesson: (id: string) => request(`/academy/${id}`, LessonDto),
-  checkTask: (id: string, c: CheckRequest) =>
-    request(`/academy/${id}/check`, CheckResponse, json('POST', c)),
-  saveLessonProgress: (id: string, p: ProgressRequest) =>
-    request(`/academy/${id}/progress`, LessonProgress, json('POST', p)),
   pathways: () => request('/pathways', PathwaysResponse),
   setResourceStatus: (id: string, status: ResourceStatus | null) =>
     request(`/pathways/resources/${id}`, SetResourceStatusResponse, json('PUT', { status })),

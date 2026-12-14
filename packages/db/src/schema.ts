@@ -199,17 +199,6 @@ export interface RepertoireCardsTable {
   lastReviewedAt: Date | null;
 }
 
-export interface AcademyProgressTable {
-  userId: string;
-  lessonId: string;
-  version: number;
-  exercisesDone: number;
-  masteryCorrect: number;
-  masteryTotal: number;
-  completedAt: Date | null;
-  updatedAt: Generated<Date>;
-}
-
 export interface ResourceStatusTable {
   userId: string;
   resourceId: string;
@@ -232,7 +221,6 @@ export interface Database {
   cctvAttempts: CctvAttemptsTable;
   repertoireMoves: RepertoireMovesTable;
   repertoireCards: RepertoireCardsTable;
-  academyProgress: AcademyProgressTable;
   resourceStatus: ResourceStatusTable;
 }
 

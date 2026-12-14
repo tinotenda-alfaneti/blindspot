@@ -120,7 +120,7 @@ export function learningNeeds(games: PGame[], mistakes: PMistake[]): LearningNee
 }
 
 const DIFFICULTY = { beginner: 0, intermediate: 1, advanced: 2 } as const;
-const SOURCE = { chesslab: 0, official: 1, community: 2 } as const;
+const PRACTICE_TYPES = new Set(['puzzles', 'practice']);
 
 /**
  * Up to three recommendations, one per persistent need (most frequent and costly first),
@@ -145,15 +145,19 @@ export function recommend(
       .sort(
         (a, b) =>
           Number(statuses.get(b.id) === 'started') - Number(statuses.get(a.id) === 'started') ||
-          DIFFICULTY[a.difficulty] - DIFFICULTY[b.difficulty] ||
-          SOURCE[a.source] - SOURCE[b.source],
+          DIFFICULTY[a.difficulty] - DIFFICULTY[b.difficulty],
       );
-    const resource = candidates[0];
+    // Learn the idea from a coach first, then practise it.
+    const learn = candidates.filter((r) => !PRACTICE_TYPES.has(r.type));
+    const drills = candidates.filter((r) => PRACTICE_TYPES.has(r.type));
+    const resource = learn[0] ?? drills[0];
     if (!resource) continue;
+    const practice = drills.find((r) => r.id !== resource.id) ?? null;
     const exercises = def.categories.reduce((s, c) => s + (exercisesByCategory.get(c) ?? 0), 0);
     recs.push({
       need,
       resource,
+      practice,
       status: statuses.get(resource.id) ?? null,
       struggling: `${need.label}: a mistake or blunder of this kind in ${need.gamesWith} of your last ${need.ofGames} analysed games.`,
       practiseNext: exercises

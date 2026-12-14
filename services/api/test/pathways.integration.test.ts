@@ -5,31 +5,30 @@ import { sql } from 'kysely';
 import { ResourceCatalogue, type ResourceFile } from '@chesslab/api-contracts';
 import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
 import { buildApp } from '../src/app.js';
-import { loadLessons } from '../src/modules/academy/content.js';
 import { loadCatalogue } from '../src/modules/pathways/catalogue.js';
 
 const url = process.env.TEST_DATABASE_URL;
 const content = (f: string) => fileURLToPath(new URL(`../../../content/${f}`, import.meta.url));
 
 describe('resource catalogue', () => {
-  it('serves only verified external resources and internal lessons that exist', async () => {
-    const { lessons } = await loadLessons(content('academy'));
-    const { resources, problems } = await loadCatalogue(
-      content('resources.json'),
-      lessons.map((l) => l.id),
-    );
+  it('serves only verified external resources', async () => {
+    const { resources, problems } = await loadCatalogue(content('resources.json'));
     expect(problems).toEqual([]);
     expect(resources.length).toBeGreaterThan(0);
     for (const r of resources) {
-      if (r.source !== 'chesslab') expect(r.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(r.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(r.url).toMatch(/^https:\/\//);
     }
   });
 
-  it('candidates are well-formed https links to lichess.org', () => {
+  it('candidates are well-formed https links to Lichess or YouTube', () => {
     const candidates = ResourceCatalogue.parse(
       JSON.parse(readFileSync(content('resources.candidates.json'), 'utf8')),
     );
-    for (const c of candidates) expect(new URL(c.url).hostname).toBe('lichess.org');
+    for (const c of candidates) {
+      expect(['lichess.org', 'www.youtube.com']).toContain(new URL(c.url).hostname);
+      if (c.url.includes('youtube.com')) expect(c.author).toBeTruthy();
+    }
   });
 
   it('rejects unverified external resources', async () => {
@@ -54,7 +53,7 @@ describe('resource catalogue', () => {
       ]),
     );
     try {
-      expect((await loadCatalogue(tmp, [])).problems).toEqual(['x: not verified']);
+      expect((await loadCatalogue(tmp)).problems).toEqual(['x: not verified']);
     } finally {
       rmSync(tmp);
     }

@@ -1,86 +1,5 @@
 [
   {
-    "id": "academy-blunder-check",
-    "title": "ChessLab Academy: The blunder check",
-    "url": "/academy/blunder-check",
-    "source": "chesslab",
-    "topic": "tactics",
-    "needs": [
-      "hanging_pieces",
-      "threat_recognition"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "lesson",
-    "why": "A short lesson on the two-question check that prevents most hanging pieces and missed threats.",
-    "learn": "Before every move: what does my opponent threaten, and is anything undefended?",
-    "lastVerified": null
-  },
-  {
-    "id": "academy-tactics",
-    "title": "ChessLab Academy: Forks, pins, skewers and discovered attacks",
-    "url": "/academy/tactics-basics",
-    "source": "chesslab",
-    "topic": "tactics",
-    "needs": [
-      "tactics"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "lesson",
-    "why": "The four motifs behind most material-winning tactics, with positions to solve.",
-    "learn": "Recognise double attacks and attacks through a piece.",
-    "lastVerified": null
-  },
-  {
-    "id": "academy-basic-mates",
-    "title": "ChessLab Academy: Basic checkmates",
-    "url": "/academy/basic-mates",
-    "source": "chesslab",
-    "topic": "checkmate",
-    "needs": [
-      "checkmates"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "lesson",
-    "why": "Back-rank mates and mates with queen or rook, the patterns you most often need.",
-    "learn": "Count the king's escape squares before giving check.",
-    "lastVerified": null
-  },
-  {
-    "id": "academy-king-and-pawn",
-    "title": "ChessLab Academy: King and pawn endings",
-    "url": "/academy/king-and-pawn",
-    "source": "chesslab",
-    "topic": "endgame",
-    "needs": [
-      "endgames"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "lesson",
-    "why": "The rule of the square and how to escort a pawn with the king.",
-    "learn": "Lead with the king; check the pawn's square.",
-    "lastVerified": null
-  },
-  {
-    "id": "academy-rook-endings",
-    "title": "ChessLab Academy: Lucena and Philidor",
-    "url": "/academy/rook-endings",
-    "source": "chesslab",
-    "topic": "endgame",
-    "needs": [
-      "endgames"
-    ],
-    "difficulty": "intermediate",
-    "prerequisites": [],
-    "type": "lesson",
-    "why": "The two rook-ending positions every player should know.",
-    "learn": "Build a bridge to win; defend on the third rank to draw.",
-    "lastVerified": null
-  },
-  {
     "id": "lichess-hanging-piece",
     "title": "Lichess puzzles: Hanging piece",
     "url": "https://lichess.org/training/hangingPiece",
@@ -96,7 +15,7 @@
     "type": "puzzles",
     "why": "Puzzles built around undefended pieces train you to notice what is loose on the board, yours and your opponent's.",
     "learn": "Before every move, check which pieces are attacked and which are defended.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -114,7 +33,7 @@
     "type": "puzzles",
     "why": "In these puzzles the only good move answers the opponent's threat, which is exactly the skill that was missing in your games.",
     "learn": "Ask what your opponent threatens before you look for your own plans.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -132,7 +51,7 @@
     "type": "puzzles",
     "why": "Forks are the most common way to win material at club level.",
     "learn": "Look for moves that attack two things at once, especially with checks.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -150,7 +69,7 @@
     "type": "puzzles",
     "why": "Pins win material when the pinned piece is attacked again.",
     "learn": "Spot pieces lined up with their king or queen, and pile up on the pinned piece.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -168,7 +87,7 @@
     "type": "puzzles",
     "why": "Skewers win the piece behind a valuable one, often the queen behind the king.",
     "learn": "Look for king and queen, or king and rook, on the same line.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -186,7 +105,7 @@
     "type": "puzzles",
     "why": "Discovered attacks are easy to miss because the attacking piece is not the one that moves.",
     "learn": "When a piece moves, check what it uncovers behind it.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -204,7 +123,7 @@
     "type": "puzzles",
     "why": "Fast pattern practice for spotting mates you are currently missing.",
     "learn": "Check every check: count the king's escape squares.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -222,7 +141,7 @@
     "type": "puzzles",
     "why": "Two-move mates train you to calculate forcing lines to the end.",
     "learn": "Look at checks first, then captures, then threats.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -241,7 +160,7 @@
     "type": "puzzles",
     "why": "The back-rank mate is one of the most common ways games end suddenly, for both sides.",
     "learn": "Watch kings trapped behind their own pawns, and give your own king an escape square.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -259,7 +178,7 @@
     "type": "puzzles",
     "why": "These puzzles reward finding the move that turns a better position into a winning one.",
     "learn": "When you are better, look for the most forcing continuation before playing a quiet move.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -277,7 +196,7 @@
     "type": "puzzles",
     "why": "Pawn endings are decided by exact calculation and a few key rules.",
     "learn": "Use the king actively and count tempi.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -295,7 +214,7 @@
     "type": "puzzles",
     "why": "Rook endings are the most common endings; small technique makes a big difference.",
     "learn": "Activate the rook, cut off the enemy king, and check from a distance.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
   },
   {
@@ -315,7 +234,219 @@
     "type": "practice",
     "why": "Lichess Practice has interactive lessons on checkmate patterns, fundamental tactics and endgames.",
     "learn": "Work through the chapter that matches your weakness.",
-    "lastVerified": "2026-12-13",
+    "lastVerified": "2026-12-14",
     "verifiedBy": "source"
+  },
+  {
+    "id": "yt-drcan-hanging-pieces",
+    "title": "How to Stop Hanging Your Pieces: 3 Common Blunders Explained",
+    "url": "https://www.youtube.com/watch?v=UhKxU9dM72s",
+    "source": "community",
+    "author": "Dr. Can's Chess Clinic",
+    "topic": "tactics",
+    "subtopic": "hanging pieces",
+    "needs": [
+      "hanging_pieces"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A coach walks through the common ways pieces end up loose, which is exactly the hanging-piece pattern in your games.",
+    "learn": "Recognise the situations where pieces get left undefended, and check piece safety after every move.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-drcan-one-question",
+    "title": "This One Question Could Stop Most of Your Blunders",
+    "url": "https://www.youtube.com/watch?v=igC8i1kcZVk",
+    "source": "community",
+    "author": "Dr. Can's Chess Clinic",
+    "topic": "thinking",
+    "subtopic": "blunder check",
+    "needs": [
+      "hanging_pieces",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A single habit to ask before each move, aimed at the blunders that come from what a move stops defending.",
+    "learn": "Before moving, ask what your move stops protecting.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-polgar-spotting-threats",
+    "title": "Spotting the threats (GM Susan Polgar)",
+    "url": "https://www.youtube.com/watch?v=UqndkCG1kIE",
+    "source": "community",
+    "author": "ICC chessclub",
+    "topic": "thinking",
+    "subtopic": "threats",
+    "needs": [
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A former world champion's lesson on noticing the opponent's threats, including the ones that come from the side.",
+    "learn": "After every opponent move, ask what it threatens before choosing your own.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-cct-calculation",
+    "title": "How to Calculate Checks, Captures and Threats",
+    "url": "https://www.youtube.com/watch?v=u2o4M87hmDQ",
+    "source": "community",
+    "author": "FM ChessTrainer International",
+    "topic": "thinking",
+    "subtopic": "checks, captures, threats",
+    "needs": [
+      "threat_recognition",
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Checks, captures and threats are where tactics hide, for you and for your opponent.",
+    "learn": "List the forcing moves for both sides before you move.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-every-tactic",
+    "title": "Every Chess Tactic Explained: Fork, Pin, Skewer and More",
+    "url": "https://www.youtube.com/watch?v=Pl4dZ5bvGg4",
+    "source": "community",
+    "author": "About Chess",
+    "topic": "tactics",
+    "subtopic": "motifs",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "An overview of the tactical motifs (forks, pins, skewers and more) behind the tactics you missed.",
+    "learn": "Learn each motif by name so you can spot it in your own games.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-chessnetwork-mates",
+    "title": "Basic Checkmate Patterns 1 of 3 (Beginner to Chess Master #24)",
+    "url": "https://www.youtube.com/watch?v=xdC7bZo2STg",
+    "source": "community",
+    "author": "ChessNetwork",
+    "topic": "checkmate",
+    "subtopic": "patterns",
+    "needs": [
+      "checkmates"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Part of a well-known beginner series that teaches mating patterns through many examples.",
+    "learn": "Learn the patterns so a mate jumps out when it is there.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-schrantz-back-rank",
+    "title": "Typical Checkmate Patterns #1: Back Rank Checkmate",
+    "url": "https://www.youtube.com/watch?v=AztqSXNzUrM",
+    "source": "community",
+    "author": "Jonathan Schrantz",
+    "topic": "checkmate",
+    "subtopic": "back rank",
+    "needs": [
+      "checkmates",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "The back-rank mate is the most common mate at club level, both to give and to allow.",
+    "learn": "Watch the back rank: yours (make luft) and your opponent's (look for mate).",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-chesscom-kp-vs-k",
+    "title": "Chess Endgames: King and Pawn vs King",
+    "url": "https://www.youtube.com/watch?v=z52BN5uv1L8",
+    "source": "community",
+    "author": "Chess.com",
+    "topic": "endgames",
+    "subtopic": "king and pawn",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "The most basic endgame, and the one many other endgames turn into.",
+    "learn": "Know when a single pawn wins and when it is only a draw.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-opposition",
+    "title": "Chess Endgame for Beginners: King and Pawn (Direct Opposition)",
+    "url": "https://www.youtube.com/watch?v=HmqFDjiWkY8",
+    "source": "community",
+    "author": "thenewboston Games",
+    "topic": "endgames",
+    "subtopic": "opposition",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Opposition decides most king-and-pawn endings.",
+    "learn": "Use the opposition to escort a pawn, or to stop one.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-heisman-trades-ahead",
+    "title": "Chess Improvement: Trading Pawns When Ahead in Material",
+    "url": "https://www.youtube.com/watch?v=_y_vCY4ieAw",
+    "source": "community",
+    "author": "Chess Thinking! with NM Dan Heisman",
+    "topic": "strategy",
+    "subtopic": "trading when ahead",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A long-time coach on the rule for trading when you are ahead, which is how winning positions get converted.",
+    "learn": "When well ahead in material, trade pieces, not necessarily pawns.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
+  },
+  {
+    "id": "yt-krush-trading",
+    "title": "Trading Pieces & Pawns (IM Irina Krush)",
+    "url": "https://www.youtube.com/watch?v=tGqaixsLGt8",
+    "source": "community",
+    "author": "Saint Louis Chess Club",
+    "topic": "strategy",
+    "subtopic": "trades",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A full lecture on when to trade and when not to, for the missed trades in your games.",
+    "learn": "Judge each trade by what it leaves on the board.",
+    "lastVerified": "2026-12-14",
+    "verifiedBy": "oembed"
   }
 ]

@@ -16,14 +16,21 @@ const STATUS: Record<ResourceStatus, string> = {
   not_useful: 'Not useful',
 };
 
-/** Internal lessons open in the app; external resources open on their own site. */
+const VERIFIED = {
+  fetch: 'checked',
+  source: 'confirmed in Lichess source',
+  oembed: 'video confirmed',
+} as const;
+
+/** Resources open on their own site (Lichess, YouTube). */
 function ResourceLink({ r }: { r: ResourceFile }) {
-  return r.source === 'chesslab' ? (
-    <Link to={r.url}>{r.title}</Link>
-  ) : (
-    <a href={r.url} target="_blank" rel="noreferrer noopener">
-      {r.title} ↗
-    </a>
+  return (
+    <>
+      <a href={r.url} target="_blank" rel="noreferrer noopener">
+        {r.title} ↗
+      </a>
+      {r.author && <span className="muted"> · {r.author}</span>}
+    </>
   );
 }
 
@@ -142,6 +149,7 @@ function Recommendation({ r }: { r: RecommendationDto }) {
       </p>
       <p>{r.struggling}</p>
       <p>
+        <strong>{r.resource.type === 'video' ? 'Watch:' : 'Start with:'}</strong>{' '}
         <ResourceLink r={r.resource} />{' '}
         <span className="muted">
           · {r.resource.type} · {r.resource.difficulty}
@@ -153,8 +161,14 @@ function Recommendation({ r }: { r: RecommendationDto }) {
       <p>
         <strong>What to learn:</strong> {r.resource.learn}
       </p>
+      {r.practice && (
+        <p>
+          <strong>Then practise:</strong> <ResourceLink r={r.practice} />{' '}
+          <span className="muted">· {r.practice.type}</span>
+        </p>
+      )}
       <p>
-        <strong>Practise next:</strong> {r.practiseNext}{' '}
+        <strong>In your own games:</strong> {r.practiseNext}{' '}
         {r.exercisesAvailable > 0 && <Link to="/training">Open Training</Link>}
       </p>
       <StatusButtons id={r.resource.id} status={r.status} />
@@ -243,15 +257,10 @@ function Catalogue({
               <td>{r.subtopic ?? r.topic}</td>
               <td>{r.difficulty}</td>
               <td>
-                {r.source === 'chesslab'
-                  ? 'ChessLab'
-                  : r.source === 'official'
-                    ? 'Lichess'
-                    : 'Community'}
+                {r.source === 'official' ? 'Lichess' : (r.author ?? 'Community')}
                 {r.lastVerified && (
                   <div className="muted">
-                    {r.verifiedBy === 'source' ? 'confirmed in Lichess source' : 'checked'}{' '}
-                    {formatDate(r.lastVerified)}
+                    {VERIFIED[r.verifiedBy ?? 'fetch']} {formatDate(r.lastVerified)}
                   </div>
                 )}
               </td>

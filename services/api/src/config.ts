@@ -7,8 +7,6 @@ const Env = z.object({
   /** Stockfish search depth per position for new analyses. */
   ANALYSIS_DEPTH: z.coerce.number().int().min(8).max(40).default(18),
   ANALYSIS_MULTIPV: z.coerce.number().int().min(1).max(5).default(3),
-  /** Lesson files; found automatically from the working directory when unset. */
-  ACADEMY_DIR: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

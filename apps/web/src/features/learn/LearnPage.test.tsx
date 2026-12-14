@@ -43,6 +43,7 @@ describe('LearnPage', () => {
                 {
                   need,
                   resource,
+                  practice: null,
                   status: null,
                   struggling: 'Leaving pieces undefended: in 4 of your last 10 analysed games.',
                   practiseNext: 'Then train the 3 exercises.',

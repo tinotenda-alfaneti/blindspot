@@ -223,5 +223,206 @@
     "why": "Lichess Practice has interactive lessons on checkmate patterns, fundamental tactics and endgames.",
     "learn": "Work through the chapter that matches your weakness.",
     "lastVerified": null
+  },
+  {
+    "id": "yt-drcan-hanging-pieces",
+    "title": "How to Stop Hanging Your Pieces: 3 Common Blunders Explained",
+    "url": "https://www.youtube.com/watch?v=UhKxU9dM72s",
+    "source": "community",
+    "author": "Dr. Can's Chess Clinic",
+    "topic": "tactics",
+    "subtopic": "hanging pieces",
+    "needs": [
+      "hanging_pieces"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A coach walks through the common ways pieces end up loose, which is exactly the hanging-piece pattern in your games.",
+    "learn": "Recognise the situations where pieces get left undefended, and check piece safety after every move.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-drcan-one-question",
+    "title": "This One Question Could Stop Most of Your Blunders",
+    "url": "https://www.youtube.com/watch?v=igC8i1kcZVk",
+    "source": "community",
+    "author": "Dr. Can's Chess Clinic",
+    "topic": "thinking",
+    "subtopic": "blunder check",
+    "needs": [
+      "hanging_pieces",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A single habit to ask before each move, aimed at the blunders that come from what a move stops defending.",
+    "learn": "Before moving, ask what your move stops protecting.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-polgar-spotting-threats",
+    "title": "Spotting the threats (GM Susan Polgar)",
+    "url": "https://www.youtube.com/watch?v=UqndkCG1kIE",
+    "source": "community",
+    "author": "ICC chessclub",
+    "topic": "thinking",
+    "subtopic": "threats",
+    "needs": [
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A former world champion's lesson on noticing the opponent's threats, including the ones that come from the side.",
+    "learn": "After every opponent move, ask what it threatens before choosing your own.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-cct-calculation",
+    "title": "How to Calculate Checks, Captures and Threats",
+    "url": "https://www.youtube.com/watch?v=u2o4M87hmDQ",
+    "source": "community",
+    "author": "FM ChessTrainer International",
+    "topic": "thinking",
+    "subtopic": "checks, captures, threats",
+    "needs": [
+      "threat_recognition",
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Checks, captures and threats are where tactics hide, for you and for your opponent.",
+    "learn": "List the forcing moves for both sides before you move.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-every-tactic",
+    "title": "Every Chess Tactic Explained: Fork, Pin, Skewer and More",
+    "url": "https://www.youtube.com/watch?v=Pl4dZ5bvGg4",
+    "source": "community",
+    "author": "About Chess",
+    "topic": "tactics",
+    "subtopic": "motifs",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "An overview of the tactical motifs (forks, pins, skewers and more) behind the tactics you missed.",
+    "learn": "Learn each motif by name so you can spot it in your own games.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessnetwork-mates",
+    "title": "Basic Checkmate Patterns 1 of 3 (Beginner to Chess Master #24)",
+    "url": "https://www.youtube.com/watch?v=xdC7bZo2STg",
+    "source": "community",
+    "author": "ChessNetwork",
+    "topic": "checkmate",
+    "subtopic": "patterns",
+    "needs": [
+      "checkmates"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Part of a well-known beginner series that teaches mating patterns through many examples.",
+    "learn": "Learn the patterns so a mate jumps out when it is there.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-schrantz-back-rank",
+    "title": "Typical Checkmate Patterns #1: Back Rank Checkmate",
+    "url": "https://www.youtube.com/watch?v=AztqSXNzUrM",
+    "source": "community",
+    "author": "Jonathan Schrantz",
+    "topic": "checkmate",
+    "subtopic": "back rank",
+    "needs": [
+      "checkmates",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "The back-rank mate is the most common mate at club level, both to give and to allow.",
+    "learn": "Watch the back rank: yours (make luft) and your opponent's (look for mate).",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chesscom-kp-vs-k",
+    "title": "Chess Endgames: King and Pawn vs King",
+    "url": "https://www.youtube.com/watch?v=z52BN5uv1L8",
+    "source": "community",
+    "author": "Chess.com",
+    "topic": "endgames",
+    "subtopic": "king and pawn",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "The most basic endgame, and the one many other endgames turn into.",
+    "learn": "Know when a single pawn wins and when it is only a draw.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-opposition",
+    "title": "Chess Endgame for Beginners: King and Pawn (Direct Opposition)",
+    "url": "https://www.youtube.com/watch?v=HmqFDjiWkY8",
+    "source": "community",
+    "author": "thenewboston Games",
+    "topic": "endgames",
+    "subtopic": "opposition",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Opposition decides most king-and-pawn endings.",
+    "learn": "Use the opposition to escort a pawn, or to stop one.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-heisman-trades-ahead",
+    "title": "Chess Improvement: Trading Pawns When Ahead in Material",
+    "url": "https://www.youtube.com/watch?v=_y_vCY4ieAw",
+    "source": "community",
+    "author": "Chess Thinking! with NM Dan Heisman",
+    "topic": "strategy",
+    "subtopic": "trading when ahead",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A long-time coach on the rule for trading when you are ahead, which is how winning positions get converted.",
+    "learn": "When well ahead in material, trade pieces, not necessarily pawns.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-krush-trading",
+    "title": "Trading Pieces & Pawns (IM Irina Krush)",
+    "url": "https://www.youtube.com/watch?v=tGqaixsLGt8",
+    "source": "community",
+    "author": "Saint Louis Chess Club",
+    "topic": "strategy",
+    "subtopic": "trades",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "video",
+    "why": "A full lecture on when to trade and when not to, for the missed trades in your games.",
+    "learn": "Judge each trade by what it leaves on the board.",
+    "lastVerified": null
   }
 ]

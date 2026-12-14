@@ -1,7 +1,7 @@
 # Progress
 
 **Current stage:** All 13 stages built.
-**Next step:** Polish from real use: the user's chess review of Academy content; clicking through CCTV, Repertoire, Academy and Learn in a browser; the first real Lichess sync by the user.
+**Next step:** Polish from real use: clicking through CCTV, Repertoire and Learn in a browser; the first real Lichess sync by the user.
 
 ## Stage checklist
 
@@ -16,13 +16,12 @@
 - [x] 9 Game sync
 - [x] 10 Chess CCTV
 - [x] 11 Opening repertoire
-- [x] 12 Academy
+- [x] 12 Academy (later removed: replaced by verified external lessons, see D10)
 - [x] 13 Learning pathways
 
 ## Open issues
 
 - Lichess pages answer automated fetches with a 403 bot challenge, so the 13 resources were verified with `node scripts/verify-resources.mjs --source`, against lila's routes and puzzle-theme list on GitHub (verifiedBy: source).
-- **Academy content needs the user's chess review** (6 lessons in content/academy/). Rules check: legal, mates, material. Stockfish check: every accepted answer within 10 win% of best, plus a control that a known wrong move is flagged.
 - **User rule:** never call the Chess.com/Lichess APIs or run analysis unasked (risk of looking like cheating during live games). Stage 9 sync must be manual, finished games only, auto-sync off.
 
 - npm 11 blocks esbuild's postinstall script (harmless).
@@ -52,3 +51,5 @@ Training exercises are puzzles: the player finds every move of the sequence and 
 ## Last verification (stage 13)
 
 lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.
+
+Academy removed (user's call: real teachers beat home-made lessons). The Learn page now recommends only verified external material: 13 Lichess pages plus 11 YouTube lessons (each checked by YouTube oEmbed, with the channel name required to match). Each recurring weakness gets a video to watch, then a Lichess puzzle theme to practise, then the user's own exercises. Migration 0012 drops academy_progress. 180 tests pass (the Academy tests were removed with it).

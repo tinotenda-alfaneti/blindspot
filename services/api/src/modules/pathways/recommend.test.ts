@@ -90,6 +90,19 @@ describe('recommend', () => {
       ['threats-advanced', 'started'],
     ]);
   });
+
+  it('pairs a lesson to watch with puzzles to practise', () => {
+    const withVideo = [
+      ...catalogue,
+      res('yt-hanging', ['hanging_pieces'], {
+        type: 'video',
+        source: 'community',
+        url: 'https://www.youtube.com/watch?v=x',
+      }),
+    ];
+    const recs = recommend(needs, withVideo, new Map(), new Map());
+    expect([recs[0]!.resource.id, recs[0]!.practice?.id]).toEqual(['yt-hanging', 'hanging']);
+  });
 });
 
 describe('transfer', () => {

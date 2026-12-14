@@ -23,7 +23,6 @@ const groups: { title: string | null; items: NavItem[] }[] = [
   {
     title: 'Learn',
     items: [
-      { to: '/academy', label: 'Academy', icon: 'academy' },
       { to: '/learn', label: 'Resources', icon: 'learn' },
       { to: '/progress', label: 'Progress', icon: 'progress' },
     ],
