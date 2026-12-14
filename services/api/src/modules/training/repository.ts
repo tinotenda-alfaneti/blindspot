@@ -33,8 +33,8 @@ function exercisesWithCards(db: DB, userId: string) {
     .where('exercises.userId', '=', userId);
 }
 
-/** Most overdue card first; easier exercises first among equally due ones. */
-export async function nextDue(db: DB, userId: string, now: Date) {
+/** One exercise with its card and how often it has been attempted. */
+export async function exerciseWithAttempts(db: DB, userId: string, exerciseId: string) {
   return exercisesWithCards(db, userId)
     .select(exerciseColumns)
     .select((eb) =>
@@ -44,10 +44,7 @@ export async function nextDue(db: DB, userId: string, now: Date) {
         .whereRef('exerciseAttempts.exerciseId', '=', 'exercises.id')
         .as('attempts'),
     )
-    .where('trainingCards.dueAt', '<=', now)
-    .orderBy('trainingCards.dueAt')
-    .orderBy('exercises.difficulty')
-    .limit(1)
+    .where('exercises.id', '=', exerciseId)
     .executeTakeFirst();
 }
 

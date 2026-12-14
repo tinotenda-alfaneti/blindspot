@@ -33,7 +33,7 @@ const exercise = {
   difficulty: 1,
   gameId: 'g1',
   ply: 5,
-  opponent: 'rival',
+  gameName: 'me vs rival - 011226',
   playedAt: null,
   seenBefore: false,
   movesToFind: 2,
@@ -92,9 +92,17 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('TrainingPage', () => {
   it('says try again on a wrong move and reveals only when asked', async () => {
-    const calls = mockApi({ exercise, dueCount: 3, nextDueAt: null });
+    const calls = mockApi({
+      exercise,
+      dueCount: 3,
+      nextDueAt: null,
+      session: { reviews: 1, newLeft: 2, backlog: 40, newPerDay: 10, focus: ['missed_mate'] },
+    });
     renderPage();
     expect(await screen.findByText(exercise.prompt)).toBeTruthy();
+    expect(screen.getByText('Your biggest weakness')).toBeTruthy();
+    expect(screen.getByText(/40 waiting for later days/)).toBeTruthy();
+    expect(screen.getByText('me vs rival - 011226')).toBeTruthy();
     fireEvent.click(screen.getByText('play d2d3'));
     expect(await screen.findByText('Not the move. Try again.')).toBeTruthy();
     // Nothing is revealed or recorded yet.
@@ -121,7 +129,12 @@ describe('TrainingPage', () => {
   });
 
   it('needs the whole sequence: the reply is played, then the next move solves it', async () => {
-    const calls = mockApi({ exercise, dueCount: 3, nextDueAt: null });
+    const calls = mockApi({
+      exercise,
+      dueCount: 3,
+      nextDueAt: null,
+      session: { reviews: 1, newLeft: 2, backlog: 40, newPerDay: 10, focus: ['missed_mate'] },
+    });
     renderPage();
     expect(await screen.findByText('Find all 2 moves of the sequence')).toBeTruthy();
     fireEvent.click(screen.getByText('play c4f7'));
@@ -139,8 +152,25 @@ describe('TrainingPage', () => {
   });
 
   it('shows an empty state when nothing is due', async () => {
-    mockApi({ exercise: null, dueCount: 0, nextDueAt: null });
+    mockApi({
+      exercise: null,
+      dueCount: 0,
+      nextDueAt: null,
+      session: { reviews: 0, newLeft: 0, backlog: 0, newPerDay: 10, focus: [] },
+    });
     renderPage();
     expect(await screen.findByText('No exercises are due right now.')).toBeTruthy();
+  });
+
+  it("says when today's session is done and more are waiting", async () => {
+    mockApi({
+      exercise: null,
+      dueCount: 0,
+      nextDueAt: null,
+      session: { reviews: 0, newLeft: 0, backlog: 40, newPerDay: 10, focus: [] },
+    });
+    renderPage();
+    expect(await screen.findByText("Today's session is done")).toBeTruthy();
+    expect(screen.getByText(/10 new exercises come in tomorrow/)).toBeTruthy();
   });
 });

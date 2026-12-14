@@ -86,7 +86,7 @@ export const RepertoireGamesResponse = z.object({
   games: z.array(
     z.object({
       gameId: z.guid(),
-      opponent: z.string(),
+      gameName: z.string(),
       playedAt: z.string().nullable(),
       result: z.string(),
       score: z.number().nullable(),

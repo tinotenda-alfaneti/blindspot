@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { timeClass } from '@chesslab/chess-domain';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
-import { formatDate, opponentOf, outcomeFor } from '../../lib/format';
+import { nameOf, outcomeFor } from '../../lib/format';
 import { ImportPanel } from './ImportPanel';
 import { SyncPanel } from './SyncPanel';
 
@@ -65,8 +65,7 @@ export function GamesPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Opponent</th>
+                <th>Game</th>
                 <th>Time</th>
                 <th>Colour</th>
                 <th>Result</th>
@@ -80,9 +79,8 @@ export function GamesPage() {
                 const outcome = outcomeFor(g);
                 return (
                   <tr key={g.id}>
-                    <td>{formatDate(g.playedAt)}</td>
                     <td>
-                      <Link to={`/games/${g.id}`}>{opponentOf(g)}</Link>
+                      <Link to={`/games/${g.id}`}>{nameOf(g)}</Link>
                     </td>
                     <td className="muted">{timeClass(g.timeControl) ?? '—'}</td>
                     <td>{g.playerColor ?? '—'}</td>

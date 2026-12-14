@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseGame, type ParsedGame } from './pgn.js';
-import { detectPlayerColor, gameIdentity, gameMeta, openingName, parsePlayedAt } from './meta.js';
+import {
+  detectPlayerColor,
+  gameIdentity,
+  gameMeta,
+  gameName,
+  openingName,
+  parsePlayedAt,
+} from './meta.js';
 
 const me = { lichessUsername: 'th3atarist', chesscomUsername: 'theAtarist263' };
 
@@ -73,5 +80,15 @@ describe('gameIdentity', () => {
     const c = game(lichess.replace('3. Bc4', '3. Bb5'));
     expect(gameIdentity(a)).toBe(gameIdentity(b));
     expect(gameIdentity(a)).not.toBe(gameIdentity(c));
+  });
+});
+
+describe('gameName', () => {
+  it('is White vs Black - ddmmyy', () => {
+    expect(gameName('theAtarist263', 'Anant0138', '2026-11-18T19:05:00Z')).toBe(
+      'theAtarist263 vs Anant0138 - 181126',
+    );
+    expect(gameName('a', 'b', new Date(Date.UTC(2027, 0, 5)))).toBe('a vs b - 050127');
+    expect(gameName('a', 'b', null)).toBe('a vs b');
   });
 });

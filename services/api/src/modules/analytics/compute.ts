@@ -15,7 +15,8 @@ export interface AGame {
   playerColor: 'white' | 'black';
   opening: string | null;
   timeControl: string | null;
-  opponent: string;
+  /** "White vs Black - ddmmyy". */
+  name: string;
   analysed: boolean;
 }
 export interface AMistake {
@@ -324,7 +325,7 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       severity: m.severity,
       playedSan: m.playedSan,
       explanation: m.explanation,
-      opponent: gameById.get(m.gameId)?.opponent ?? '?',
+      gameName: gameById.get(m.gameId)?.name ?? '?',
       playedAt: gameById.get(m.gameId)?.date.toISOString() ?? null,
     }));
 

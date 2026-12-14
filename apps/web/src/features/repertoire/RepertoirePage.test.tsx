@@ -61,7 +61,7 @@ describe('RepertoirePage', () => {
               games: [
                 {
                   gameId: '00000000-0000-0000-0000-000000000002',
-                  opponent: 'rival',
+                  gameName: 'me vs rival - 011226',
                   playedAt: '2026-12-01T00:00:00.000Z',
                   result: '1-0',
                   score: 1,

@@ -93,6 +93,7 @@ describe.skipIf(!url)('games API (postgres)', () => {
       chesscomUsername: 'theAtarist263',
       analyseSynced: false,
       timeClasses: ['rapid', 'classical'],
+      newPerDay: 10,
     });
     const put2 = await app.inject({
       method: 'PUT',

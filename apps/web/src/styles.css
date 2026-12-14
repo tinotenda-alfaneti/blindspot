@@ -1702,3 +1702,10 @@ cg-board square.hint {
   padding: 0 0.4rem;
   font-weight: 600;
 }
+.focus-chip {
+  background: rgb(51 140 237 / 0.18);
+  color: #9cc8f7;
+}
+.session-line {
+  font-size: 0.9rem;
+}

@@ -8,6 +8,7 @@ import {
   puzzleLine,
   sanLine,
   scheduleNext,
+  gameName,
 } from '@chesslab/chess-domain';
 import {
   AttemptRequest,
@@ -20,7 +21,14 @@ import {
 } from '@chesslab/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@chesslab/db';
 import { HttpError, notFound, validate } from '../../http.js';
-import { dueStats, exerciseForAttempt, gameMoveSan, history, nextDue } from './repository.js';
+import {
+  dueStats,
+  exerciseWithAttempts,
+  exerciseForAttempt,
+  gameMoveSan,
+  history,
+} from './repository.js';
+import { loadSession } from './queue.js';
 
 const IdParams = z.object({ id: z.guid() });
 const HintQuery = z.object({ done: z.coerce.number().int().min(0).max(20).default(0) });
@@ -30,10 +38,12 @@ const HistoryQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).d
 export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
   app.get('/training/next', async (): Promise<NextExerciseResponse> => {
     const now = new Date();
-    const [ex, stats] = await Promise.all([
-      nextDue(db, LOCAL_USER_ID, now),
+    const [session, stats] = await Promise.all([
+      loadSession(db, LOCAL_USER_ID, now),
       dueStats(db, LOCAL_USER_ID, now),
     ]);
+    const first = session.order[0];
+    const ex = first ? await exerciseWithAttempts(db, LOCAL_USER_ID, first.id) : undefined;
     return {
       exercise: ex
         ? {
@@ -45,14 +55,23 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
             difficulty: ex.difficulty,
             gameId: ex.gameId,
             ply: ex.ply,
-            opponent: ex.playerColor === 'black' ? ex.white : ex.black,
+            gameName: gameName(ex.white, ex.black, ex.playedAt),
             playedAt: ex.playedAt?.toISOString() ?? null,
             seenBefore: Number(ex.attempts ?? 0) > 0,
             movesToFind: playerMoveCount(puzzleLine(ex.fen, ex.solutionLine)),
           }
         : null,
-      dueCount: stats.dueCount,
+      dueCount: session.order.length,
+      // When today's session is done, the next thing due is tomorrow's new exercises
+      // (if any are waiting) or the next scheduled review.
       nextDueAt: stats.nextDueAt?.toISOString() ?? null,
+      session: {
+        reviews: session.reviews,
+        newLeft: session.newLeft,
+        backlog: session.backlog,
+        newPerDay: session.newPerDay,
+        focus: session.focus.slice(0, 3),
+      },
     };
   });
 

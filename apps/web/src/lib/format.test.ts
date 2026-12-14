@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { opponentOf, outcomeFor } from './format';
+import { nameOf, outcomeFor } from './format';
 
 describe('outcomeFor', () => {
   it('reads results from the player perspective', () => {
@@ -10,7 +10,9 @@ describe('outcomeFor', () => {
     expect(outcomeFor({ result: '*', playerColor: 'white' })).toBe('unknown');
   });
 
-  it('names the opponent', () => {
-    expect(opponentOf({ white: 'me', black: 'them', playerColor: 'white' })).toBe('them');
+  it('names a game White vs Black - ddmmyy', () => {
+    expect(nameOf({ white: 'me', black: 'them', playedAt: '2026-11-18T20:00:00Z' })).toBe(
+      'me vs them - 181126',
+    );
   });
 });

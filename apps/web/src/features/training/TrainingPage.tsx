@@ -22,24 +22,45 @@ export function TrainingPage() {
 
   return (
     <section>
-      <h1>
-        Training <span className="muted">· {data.dueCount} due</span>
-      </h1>
+      <div className="page-head">
+        <h1>Training</h1>
+        <span className="muted session-line">
+          Today: {data.session.reviews} review{data.session.reviews === 1 ? '' : 's'} ·{' '}
+          {data.session.newLeft} new
+          {data.session.backlog > 0 && <> · {data.session.backlog} waiting for later days</>}
+        </span>
+      </div>
       {data.exercise ? (
         // Keyed by exercise so each one starts with fresh state and timer.
-        <Exercise key={data.exercise.id} exercise={data.exercise} />
+        <Exercise
+          key={data.exercise.id}
+          exercise={data.exercise}
+          focusRank={data.session.focus.indexOf(data.exercise.category)}
+        />
       ) : (
         <div className="card empty">
           <div className="empty-icon">
             <Icon name="check" size={28} />
           </div>
-          <h2>All caught up</h2>
-          <p>No exercises are due right now.</p>
+          <h2>{data.session.backlog > 0 ? "Today's session is done" : 'All caught up'}</h2>
+          {data.session.backlog > 0 ? (
+            <p>
+              Good work. {Math.min(data.session.newPerDay, data.session.backlog)} new exercises come
+              in tomorrow, starting with your biggest weaknesses. Want more each day? Change the
+              daily number in <Link to="/settings">Settings</Link>.
+            </p>
+          ) : (
+            <p>No exercises are due right now.</p>
+          )}
           <p className="muted">
             {data.nextDueAt
               ? `Next review: ${formatDate(data.nextDueAt)}.`
               : 'Exercises are created from mistakes in your analysed games.'}{' '}
-            <Link to="/games">Import or analyse games</Link> to get more.
+            {data.session.backlog === 0 && (
+              <>
+                <Link to="/games">Import or analyse games</Link> to get more.
+              </>
+            )}
           </p>
         </div>
       )}
@@ -55,7 +76,9 @@ interface Shown {
   fen: string;
 }
 
-function Exercise({ exercise }: { exercise: ExerciseDto }) {
+const RANK = ['biggest', 'second biggest', 'third biggest'];
+
+function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: number }) {
   const qc = useQueryClient();
   const [started] = useState(() => Date.now());
   // Correct player moves so far, and every move on the board (player + replies).
@@ -169,13 +192,21 @@ function Exercise({ exercise }: { exercise: ExerciseDto }) {
         <div className="card">
           <p>
             <span className="chip">{categoryLabel(exercise.category)}</span>
-            {exercise.seenBefore && <span className="chip">Review</span>}
+            {exercise.seenBefore ? (
+              <span className="chip">Review</span>
+            ) : (
+              <span className="chip">New</span>
+            )}
+            {focusRank >= 0 && focusRank < RANK.length && (
+              <span className="chip focus-chip" title="From your recent analysed games">
+                Your {RANK[focusRank]} weakness
+              </span>
+            )}
           </p>
           <h2>{exercise.prompt}</h2>
           <p className="muted">
-            {exercise.sideToMove === 'white' ? 'White' : 'Black'} to move · from your game vs{' '}
-            <Link to={`/games/${exercise.gameId}`}>{exercise.opponent}</Link>
-            {exercise.playedAt ? ` (${formatDate(exercise.playedAt)})` : ''}
+            {exercise.sideToMove === 'white' ? 'White' : 'Black'} to move · from{' '}
+            <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
           </p>
           {!outcome && (
             <>

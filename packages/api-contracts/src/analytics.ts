@@ -111,7 +111,7 @@ export const AnalyticsOverview = z.object({
       severity: Severity,
       playedSan: z.string(),
       explanation: z.string(),
-      opponent: z.string(),
+      gameName: z.string(),
       playedAt: z.string().nullable(),
     }),
   ),

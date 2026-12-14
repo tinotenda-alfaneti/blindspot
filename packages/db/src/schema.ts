@@ -10,6 +10,8 @@ export interface UserSettings {
   analyseSynced?: boolean;
   /** Time classes that count in the metrics (default rapid + classical). */
   timeClasses?: string[];
+  /** New exercises per day (default 10). */
+  newPerDay?: number;
   /** ISO time each source was last synced successfully. */
   sync?: { lichess?: string; chesscom?: string };
 }

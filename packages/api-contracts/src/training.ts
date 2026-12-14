@@ -14,7 +14,8 @@ export const ExerciseDto = z.object({
   difficulty: z.number().int(),
   gameId: z.string(),
   ply: z.number().int(),
-  opponent: z.string(),
+  /** "White vs Black - ddmmyy". */
+  gameName: z.string(),
   playedAt: z.string().nullable(),
   /** True when this exercise has been attempted before. */
   seenBefore: z.boolean(),
@@ -25,8 +26,18 @@ export type ExerciseDto = z.infer<typeof ExerciseDto>;
 
 export const NextExerciseResponse = z.object({
   exercise: ExerciseDto.nullable(),
+  /** Exercises left in today's session (reviews + today's new ones). */
   dueCount: z.number().int(),
   nextDueAt: z.string().nullable(),
+  session: z.object({
+    reviews: z.number().int(),
+    newLeft: z.number().int(),
+    /** New exercises waiting for later days. */
+    backlog: z.number().int(),
+    newPerDay: z.number().int(),
+    /** Most common recent mistake types, biggest first: new exercises follow this order. */
+    focus: z.array(z.string()),
+  }),
 });
 export type NextExerciseResponse = z.infer<typeof NextExerciseResponse>;
 

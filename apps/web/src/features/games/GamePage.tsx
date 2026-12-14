@@ -7,7 +7,7 @@ import { Board } from '../../components/Board';
 import { EvalGraph, type EvalPoint } from '../../components/charts/EvalGraph';
 import { api } from '../../lib/api';
 import { formatEval, formatEvalForPosition, whiteWin } from '../../lib/eval';
-import { formatDate, outcomeFor } from '../../lib/format';
+import { nameOf, outcomeFor } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
@@ -118,10 +118,9 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
         <Icon name="back" size={16} /> Games
       </Link>
       <h1>
-        {game.white} vs {game.black} <span className="muted">{game.result}</span>
+        {nameOf(game)} <span className="muted">{game.result}</span>
       </h1>
       <div className="game-meta">
-        <span>{formatDate(game.playedAt)}</span>
         <span>{game.opening ?? game.eco ?? 'Unknown opening'}</span>
         {game.timeControl && <span>{game.timeControl}</span>}
         {game.playerColor && (

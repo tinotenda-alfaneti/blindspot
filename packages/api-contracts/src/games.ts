@@ -71,6 +71,8 @@ export const Settings = z.object({
   analyseSynced: z.boolean().default(false),
   /** Which games count in Progress, Learn and "Analyse all". Rapid and classical by default. */
   timeClasses: z.array(TimeClass).min(1).default(['rapid', 'classical']),
+  /** New exercises introduced per day; reviews of seen ones always come first. */
+  newPerDay: z.number().int().min(1).max(50).default(10),
 });
 export type Settings = z.infer<typeof Settings>;
 

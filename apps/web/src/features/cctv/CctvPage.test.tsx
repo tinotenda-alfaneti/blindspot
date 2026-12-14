@@ -28,7 +28,7 @@ describe('CctvPage', () => {
                 prevFen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3',
                 lastMove: { uci: 'd1h5', san: 'Qh5' },
                 sideToMove: 'black',
-                opponent: 'rival',
+                gameName: 'rival vs me - 011226',
                 playedAt: null,
                 gameId: '00000000-0000-0000-0000-0000000000bb',
                 ply: 6,

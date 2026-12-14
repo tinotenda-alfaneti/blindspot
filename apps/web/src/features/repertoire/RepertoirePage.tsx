@@ -407,8 +407,7 @@ function GamesVsRepertoire({ color }: { color: Color }) {
         <table className="table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Opponent</th>
+              <th>Game</th>
               <th>Moves in book</th>
               <th>What happened</th>
             </tr>
@@ -416,9 +415,8 @@ function GamesVsRepertoire({ color }: { color: Color }) {
           <tbody>
             {data.games.map((g) => (
               <tr key={g.gameId}>
-                <td>{formatDate(g.playedAt)}</td>
                 <td>
-                  <Link to={`/games/${g.gameId}?ply=${g.deviation?.ply ?? 0}`}>{g.opponent}</Link>
+                  <Link to={`/games/${g.gameId}?ply=${g.deviation?.ply ?? 0}`}>{g.gameName}</Link>
                 </td>
                 <td>{g.inBook}</td>
                 <td>

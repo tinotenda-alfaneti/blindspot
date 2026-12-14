@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
-import { formatDate, opponentOf, outcomeFor } from '../../lib/format';
+import { nameOf, outcomeFor } from '../../lib/format';
 import { insightText } from '../../lib/insight';
 import { categoryLabel } from '../../lib/labels';
 import { SystemStatus } from './SystemStatus';
@@ -71,7 +71,7 @@ export function DashboardPage() {
                     </Link>{' '}
                     <span className={`sev-badge sev-${m.severity}`}>{m.severity}</span>{' '}
                     <span className="muted">
-                      {categoryLabel(m.category)} · vs {m.opponent}
+                      {categoryLabel(m.category)} · {m.gameName}
                     </span>
                   </li>
                 ))}
@@ -85,11 +85,9 @@ export function DashboardPage() {
               <ul className="plain">
                 {games.data?.games.map((g) => (
                   <li key={g.id}>
-                    <Link to={`/games/${g.id}`}>{opponentOf(g)}</Link>{' '}
+                    <Link to={`/games/${g.id}`}>{nameOf(g)}</Link>{' '}
                     <span className={`outcome outcome-${outcomeFor(g)}`}>{outcomeFor(g)}</span>{' '}
-                    <span className="muted">
-                      {formatDate(g.playedAt)} · {g.analysisStatus ?? 'not analysed'}
-                    </span>
+                    <span className="muted">{g.analysisStatus ?? 'not analysed'}</span>
                   </li>
                 ))}
               </ul>

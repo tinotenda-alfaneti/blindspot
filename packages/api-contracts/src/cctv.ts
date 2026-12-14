@@ -13,7 +13,7 @@ export const CctvPosition = z.object({
   prevFen: z.string(),
   lastMove: SanMoveDto,
   sideToMove: z.enum(['white', 'black']),
-  opponent: z.string(),
+  gameName: z.string(),
   playedAt: z.string().nullable(),
   gameId: z.guid(),
   ply: z.number().int(),

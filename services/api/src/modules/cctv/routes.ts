@@ -5,6 +5,7 @@ import {
   IllegalCctvMove,
   sanLine,
   type CctvTruth,
+  gameName,
 } from '@chesslab/chess-domain';
 import {
   CctvAttemptRequest,
@@ -32,7 +33,7 @@ export async function cctvRoutes(app: FastifyInstance, { db }: { db: DB }) {
         prevFen: last.prevFen,
         lastMove: truth.lastMove,
         sideToMove: ex.sideToMove,
-        opponent: ex.playerColor === 'black' ? ex.white : ex.black,
+        gameName: gameName(ex.white, ex.black, ex.playedAt),
         playedAt: ex.playedAt?.toISOString() ?? null,
         gameId: ex.gameId,
         ply: ex.ply,

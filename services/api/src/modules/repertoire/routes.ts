@@ -18,6 +18,7 @@ import {
   toUci,
   type RepertoireMove,
   type Side,
+  gameName,
 } from '@chesslab/chess-domain';
 import {
   AddRepertoireMoveRequest,
@@ -238,7 +239,7 @@ export function repertoireReport(
     const r = compareWithRepertoire(g.positions, moves, color);
     return {
       gameId: g.id,
-      opponent: color === 'white' ? g.black : g.white,
+      gameName: gameName(g.white, g.black, g.playedAt ?? g.importedAt),
       playedAt: (g.playedAt ?? g.importedAt).toISOString(),
       result: g.result,
       score: points({ result: g.result, playerColor: color }),

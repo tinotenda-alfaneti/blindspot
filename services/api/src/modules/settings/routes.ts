@@ -5,12 +5,14 @@ import type { DB } from '@chesslab/db';
 import { LOCAL_USER_ID, type UserSettings } from '@chesslab/db';
 import { validate } from '../../http.js';
 import { getSettings, saveSettings } from './repository.js';
+import { DEFAULT_NEW_PER_DAY } from '../training/queue.js';
 
 const toDto = (s: UserSettings): Settings => ({
   lichessUsername: s.lichessUsername ?? '',
   chesscomUsername: s.chesscomUsername ?? '',
   analyseSynced: s.analyseSynced ?? false,
   timeClasses: (s.timeClasses as TimeClass[] | undefined) ?? DEFAULT_TIME_CLASSES,
+  newPerDay: s.newPerDay ?? DEFAULT_NEW_PER_DAY,
 });
 
 export async function settingsRoutes(app: FastifyInstance, { db }: { db: DB }) {

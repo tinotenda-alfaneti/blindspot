@@ -6,7 +6,6 @@ import type { CctvAttemptResponse, CctvPosition } from '@chesslab/api-contracts'
 import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
-import { formatDate } from '../../lib/format';
 
 const STEPS = ['Observe', 'Threats', 'Candidates', 'Calculate'] as const;
 const MAX_CANDIDATES = 3;
@@ -257,9 +256,7 @@ function Routine({ p }: { p: CctvPosition }) {
           ))}
         </ol>
         <p className="muted">
-          vs {p.opponent}
-          {p.playedAt ? ` · ${formatDate(p.playedAt)}` : ''} · you play{' '}
-          {p.sideToMove === 'white' ? 'White' : 'Black'}
+          {p.gameName} · you play {p.sideToMove === 'white' ? 'White' : 'Black'}
         </p>
         {panel}
         {submit.isError && <p className="error">{submit.error.message}</p>}

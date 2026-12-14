@@ -1,4 +1,5 @@
 import type { GameSummary } from '@chesslab/api-contracts';
+import { gameName } from '@chesslab/chess-domain';
 
 export type Outcome = 'win' | 'loss' | 'draw' | 'unknown';
 
@@ -10,11 +11,9 @@ export function outcomeFor(g: Pick<GameSummary, 'result' | 'playerColor'>): Outc
   return whiteWon === (g.playerColor === 'white') ? 'win' : 'loss';
 }
 
-export function opponentOf(g: Pick<GameSummary, 'white' | 'black' | 'playerColor'>): string {
-  if (g.playerColor === 'white') return g.black;
-  if (g.playerColor === 'black') return g.white;
-  return `${g.white} vs ${g.black}`;
-}
+/** "White vs Black - ddmmyy": how a game is named everywhere. */
+export const nameOf = (g: Pick<GameSummary, 'white' | 'black' | 'playedAt'>): string =>
+  gameName(g.white, g.black, g.playedAt);
 
 export function formatDate(iso: string | null): string {
   if (!iso) return '—';

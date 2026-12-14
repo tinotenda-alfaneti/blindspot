@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 import type { DB } from '@chesslab/db';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES, gameName } from '@chesslab/chess-domain';
 import { getSettings } from '../settings/repository.js';
 import type { AnalyticsInput } from './compute.js';
 
@@ -116,7 +116,7 @@ export async function loadAnalyticsInput(
       playerColor: g.playerColor!,
       opening: g.opening,
       timeControl: g.timeControl,
-      opponent: g.playerColor === 'white' ? g.black : g.white,
+      name: gameName(g.white, g.black, g.date),
       analysed: g.analysed,
     })),
     pendingAnalyses: Number(pending.n),

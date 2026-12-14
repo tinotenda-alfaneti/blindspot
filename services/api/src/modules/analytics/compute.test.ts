@@ -19,7 +19,7 @@ const game = (i: number, over: Partial<AGame> = {}): AGame => ({
   playerColor: 'white',
   opening: i < 6 ? 'Italian Game' : 'Sicilian Defense',
   timeControl: '600+0',
-  opponent: `opp${i}`,
+  name: `me vs opp${i} - 0${i % 9}1126`,
   analysed: true,
   ...over,
 });

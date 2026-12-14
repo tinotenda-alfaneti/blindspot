@@ -35,6 +35,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       qc.setQueryData(['settings'], s);
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
       void qc.invalidateQueries({ queryKey: ['pathways'] });
+      void qc.invalidateQueries({ queryKey: ['training'] });
     },
   });
 
@@ -68,6 +69,22 @@ function SettingsForm({ initial }: { initial: Settings }) {
           onChange={(e) => setForm({ ...form, analyseSynced: e.target.checked })}
         />
         Analyse synced games automatically with Stockfish
+      </label>
+      <label>
+        New exercises per day
+        <input
+          type="number"
+          min={1}
+          max={50}
+          value={form.newPerDay}
+          onChange={(e) =>
+            setForm({ ...form, newPerDay: Math.min(50, Math.max(1, Number(e.target.value) || 1)) })
+          }
+        />
+        <span className="muted small">
+          Reviews of exercises you've already seen always come first. New ones start with your
+          biggest weaknesses.
+        </span>
       </label>
       <fieldset className="time-classes">
         <legend>Games that count in Progress, Learn and “Analyse all”</legend>
