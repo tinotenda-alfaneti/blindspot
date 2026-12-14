@@ -1,5 +1,6 @@
 import {
   buildExercise,
+  CLASSIFIER_VERSION,
   positionFromFen,
   positionKey,
   reviewGame,
@@ -121,5 +122,49 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
         .execute();
     }
   });
+  await retireStaleExercises(db, analysis.gameId);
+  await db
+    .updateTable('analyses')
+    .set({ classifierVersion: CLASSIFIER_VERSION })
+    .where('id', '=', analysisId)
+    .execute();
   return mistakes.length;
+}
+
+/**
+ * Exercises whose mistake no longer exists (or no longer makes an exercise) leave the
+ * training queue. The exercise and its attempts stay, so past accuracy is kept.
+ */
+async function retireStaleExercises(db: DB, gameId: string): Promise<void> {
+  await db
+    .deleteFrom('trainingCards')
+    .where('exerciseId', 'in', (eb) =>
+      eb
+        .selectFrom('exercises')
+        .leftJoin('mistakes', 'mistakes.id', 'exercises.mistakeId')
+        .select('exercises.id')
+        .where('exercises.gameId', '=', gameId)
+        .where((w) =>
+          w.or([w('exercises.mistakeId', 'is', null), w('mistakes.category', '=', 'unclassified')]),
+        ),
+    )
+    .execute();
+}
+
+/**
+ * Re-review the latest finished analysis of each game whose mistakes came from older
+ * rules. Uses the stored engine lines only. Returns how many games were re-reviewed.
+ */
+export async function reviewOutdated(db: DB): Promise<number> {
+  const rows = await db
+    .selectFrom('analyses')
+    .select(['id', 'gameId', 'classifierVersion'])
+    .distinctOn('gameId')
+    .where('status', '=', 'done')
+    .orderBy('gameId')
+    .orderBy('createdAt', 'desc')
+    .execute();
+  const outdated = rows.filter((r) => r.classifierVersion < CLASSIFIER_VERSION);
+  for (const r of outdated) await storeReview(db, r.id);
+  return outdated.length;
 }

@@ -37,6 +37,10 @@
 
 Dark, board-first design: grouped left sidebar with icons (drawer on mobile), chunky green buttons, green board (own colours), player bars, an eval bar that flips with the board, a two-column move table, a hero card with stat tiles on Home, pill badges, step counters and segmented tabs. Pages keep their class names. Checked by screenshots (1440px and 600px): Home, Games, Game, Training, CCTV, Repertoire, Progress. Progress pass 2: stats strip with sparklines and better/worse chips, details split into Mistakes / Training / Games tabs. Softer cards. Motion: cards rise in sequence, bars grow, numbers count up, chart lines draw in; elements holding a board only fade, since chessground caches its bounds. Everything is off with reduced motion. lint, typecheck and build pass; 197 tests pass.
 
+## Mistake focus (club level)
+
+Small drops with no concrete reason are no longer reported. New categories: allowed_tactic (the opponent's reply wins material or starts a strong fork) and missed_trade (the best move was an even capture). A strong fork in the best line counts as a missed tactic even before material changes hands. Missed-material checks look 10 plies ahead for mistakes and blunders. "Unclassified" is labelled Positional and no longer becomes exercises. CLASSIFIER_VERSION (migration 0011): on start, the worker re-reviews outdated analyses from stored evals and retires stale cards. Real data: unclassified 6 → 1. 203 tests pass.
+
 ## Last verification (stage 13)
 
 lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.

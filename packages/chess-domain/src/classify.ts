@@ -8,6 +8,12 @@ import { hangingPieces, materialBalance, PIECE_VALUE, see } from './material.js'
 import { fenOf, positionFromFen, type Side } from './position.js';
 import { parseUciMove } from './uci.js';
 
+/**
+ * Version of the mistake rules below. Bump it when they change: the worker re-reviews
+ * stored analyses from their saved engine lines (no new engine run).
+ */
+export const CLASSIFIER_VERSION = 2;
+
 export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
 
 export type MistakeCategory =
@@ -18,6 +24,8 @@ export type MistakeCategory =
   | 'missed_capture'
   | 'missed_tactic'
   | 'missed_win'
+  | 'allowed_tactic'
+  | 'missed_trade'
   | 'unclassified';
 
 export type Evidence =
@@ -51,6 +59,16 @@ export type Evidence =
       gain: number;
     }
   | { kind: 'missed_win' }
+  | {
+      kind: 'allowed_tactic';
+      /** SAN of the opponent's forking move, when the tactic is a fork. */
+      motifSan: string | null;
+      targets: Role[];
+      /** Material the opponent's line wins (pawns). */
+      gain: number;
+      line: string[];
+    }
+  | { kind: 'missed_trade'; piece: Role; square: string; winning: boolean }
   | { kind: 'unclassified' };
 
 export interface MoveContext {
@@ -184,15 +202,27 @@ export function detectFork(fen: string, uci: string): Role[] | null {
   return targets.length >= 2 ? targets : null;
 }
 
-/** First fork by the side to move among its first three moves of a line. */
-export function findForkInLine(fen: string, pv: string[]): { san: string; targets: Role[] } | null {
+/** A fork worth teaching: it hits the king, or at least two pieces (not just pawns). */
+export const isStrongFork = (targets: Role[]): boolean =>
+  targets.includes('king') || targets.filter((t) => t !== 'pawn').length >= 2;
+
+/**
+ * First fork by the side to move among its first three moves of a line. With
+ * `strongOnly`, forks that mostly hit pawns are skipped.
+ */
+export function findForkInLine(
+  fen: string,
+  pv: string[],
+  strongOnly = false,
+): { san: string; targets: Role[] } | null {
   const pos = positionFromFen(fen);
   for (let i = 0; i < Math.min(pv.length, 5); i++) {
     const move = parseUciMove(pos, pv[i]!);
     if (!move) return null;
     if (i % 2 === 0) {
       const targets = detectFork(fenOf(pos), pv[i]!);
-      if (targets) return { san: makeSanAndPlay(pos, move), targets };
+      if (targets && (!strongOnly || isStrongFork(targets)))
+        return { san: makeSanAndPlay(pos, move), targets };
     }
     pos.play(move);
   }
@@ -330,14 +360,19 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
     }
   }
 
-  // 5. Missed a capture that simply wins material.
+  const serious = severity !== 'inaccuracy';
+  const bestSwing = lineMaterialSwing(ctx.fenBefore, best.pv, mover);
+
+  // 6. Missed a capture that simply wins material.
   const bestCapture = captureTarget(beforePos, best.pv[0]!);
+  let captureGain = 0;
   if (bestCapture) {
     const afterBest = play(ctx.fenBefore, best.pv[0]!);
     const to = parseSquare(best.pv[0]!.slice(2, 4))!;
     const gain = afterBest
       ? PIECE_VALUE[bestCapture.role] - see(afterBest.board, to, opposite(mover))
       : 0;
+    captureGain = gain;
     if (gain >= 1) {
       return result('missed_capture', {
         kind: 'missed_capture',
@@ -348,22 +383,53 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
     }
   }
 
-  // 6. Missed tactic: the best line wins material by force.
-  const swing = lineMaterialSwing(ctx.fenBefore, best.pv, mover);
-  if (swing >= 2) {
-    const fork = findForkInLine(ctx.fenBefore, best.pv);
+  // 7. Missed tactic: the best line wins material by force (looking further ahead for
+  // bigger mistakes), or starts with a strong fork.
+  const swing = serious ? lineMaterialSwing(ctx.fenBefore, best.pv, mover, 10) : bestSwing;
+  const strongFork = serious ? findForkInLine(ctx.fenBefore, best.pv, true) : null;
+  if (swing >= 2 || strongFork) {
+    const fork = strongFork ?? findForkInLine(ctx.fenBefore, best.pv);
     return result('missed_tactic', {
       kind: 'missed_tactic',
       motif: fork ? 'fork' : null,
       motifSan: fork?.san ?? null,
       targets: fork?.targets ?? [],
-      gain: swing,
+      gain: Math.max(0, swing),
     });
   }
 
-  // 7. Let a winning position slip.
+  // 7b. Allowed a tactic: after the move, the opponent's best line wins material or
+  // starts with a strong fork, and the best move didn't lose that material anyway.
+  if (reply && bestSwing > -2) {
+    const opponent = opposite(mover);
+    const oppSwing = lineMaterialSwing(fenAfter, reply.pv, opponent);
+    const oppFork = findForkInLine(fenAfter, reply.pv, true);
+    if (oppSwing >= 2 || (oppFork && serious)) {
+      return result('allowed_tactic', {
+        kind: 'allowed_tactic',
+        motifSan: oppFork?.san ?? null,
+        targets: oppFork?.targets ?? [],
+        gain: Math.max(0, oppSwing),
+        line: replyLine,
+      });
+    }
+  }
+
+  // 8. Missed trade: the best move was an even capture and the player didn't trade.
+  if (serious && bestCapture && captureGain >= 0 && !captureTarget(beforePos, ctx.playedUci)) {
+    return result('missed_trade', {
+      kind: 'missed_trade',
+      piece: bestCapture.role,
+      square: bestCapture.square,
+      winning: winBefore >= 60,
+    });
+  }
+
+  // 9. Let a winning position slip.
   if (winBefore >= 75 && winAfter <= 60) return result('missed_win', { kind: 'missed_win' });
 
+  // Small drops with no concrete reason are noise at club level: don't report them.
+  if (!serious) return null;
   return result('unclassified', { kind: 'unclassified' });
 }
 

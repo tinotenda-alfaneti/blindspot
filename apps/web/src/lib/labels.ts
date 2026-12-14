@@ -6,7 +6,9 @@ export const CATEGORY_LABEL: Record<string, string> = {
   missed_capture: 'Missed capture',
   missed_tactic: 'Missed tactic',
   missed_win: 'Missed win',
-  unclassified: 'Unclassified',
+  allowed_tactic: 'Allowed tactic',
+  missed_trade: 'Missed trade',
+  unclassified: 'Positional',
 };
 
 export const categoryLabel = (c: string) => CATEGORY_LABEL[c] ?? c;

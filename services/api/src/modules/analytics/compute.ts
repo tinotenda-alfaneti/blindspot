@@ -65,7 +65,7 @@ export interface AnalyticsInput {
 }
 
 export const TACTIC_CATEGORIES = ['missed_tactic', 'missed_capture', 'missed_mate'];
-export const THREAT_CATEGORIES = ['missed_threat', 'allowed_mate'];
+export const THREAT_CATEGORIES = ['missed_threat', 'allowed_mate', 'allowed_tactic'];
 const SERIOUS = (m: AMistake) => m.severity !== 'inaccuracy';
 const LOW_CLOCK_FRACTION = 0.1;
 const DAY = 86_400_000;

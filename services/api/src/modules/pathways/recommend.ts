@@ -34,7 +34,7 @@ export const NEEDS: NeedDef[] = [
   {
     key: 'threat_recognition',
     label: "Seeing your opponent's threats",
-    categories: ['missed_threat', 'allowed_mate'],
+    categories: ['missed_threat', 'allowed_mate', 'allowed_tactic'],
     order: 2,
   },
   {
@@ -48,7 +48,7 @@ export const NEEDS: NeedDef[] = [
   {
     key: 'converting',
     label: 'Converting a winning position',
-    categories: ['missed_win'],
+    categories: ['missed_win', 'missed_trade'],
     order: 4,
   },
 ];

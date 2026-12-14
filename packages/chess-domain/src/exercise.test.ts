@@ -22,11 +22,21 @@ describe('buildExercise', () => {
 
   it('accepts near-equal alternatives', () => {
     const ex = buildExercise(
-      { fenBefore: fen, category: 'unclassified', severity: 'mistake', winBefore: 70 },
+      { fenBefore: fen, category: 'missed_tactic', severity: 'mistake', winBefore: 70 },
       [L(['c4f7'], 380), L(['h5f7'], 370), L(['d2d3'], 50)],
       18,
     )!;
     expect(ex.acceptableUci).toEqual(['c4f7', 'h5f7']);
+  });
+
+  it('keeps positional mistakes out of the exercises', () => {
+    expect(
+      buildExercise(
+        { fenBefore: fen, category: 'unclassified', severity: 'blunder', winBefore: 70 },
+        [L(['c4f7'], 380)],
+        18,
+      ),
+    ).toBeNull();
   });
 
   it('skips unreliable, decided or minor cases', () => {

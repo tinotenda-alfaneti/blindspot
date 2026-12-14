@@ -35,6 +35,8 @@ const PROMPTS: Record<string, string> = {
   missed_capture: 'You can win material. Find the move.',
   missed_tactic: 'There is a tactic that wins material. Find the first move.',
   missed_win: 'You are better here. Find the strongest continuation.',
+  allowed_tactic: 'Careful: a natural move here walks into a tactic. Find the best move.',
+  missed_trade: 'A trade is the best option here. Find it.',
   unclassified: 'Find the best move.',
 };
 
@@ -46,6 +48,8 @@ const DIFFICULTY: Record<string, 1 | 2 | 3> = {
   missed_threat: 2,
   missed_tactic: 2,
   missed_win: 3,
+  allowed_tactic: 2,
+  missed_trade: 2,
   unclassified: 3,
 };
 
@@ -61,6 +65,8 @@ export function buildExercise(
   const best = beforeLines[0];
   if (!best?.pv[0] || depth < MIN_EXERCISE_DEPTH) return null;
   if (m.severity === 'inaccuracy' && m.category !== 'missed_mate') return null;
+  // Exercises drill concrete patterns; quiet positional mistakes stay in the game review.
+  if (m.category === 'unclassified') return null;
 
   // Already lost: finding the "best" move teaches little. Already completely won: same,
   // unless there was a mate to find.

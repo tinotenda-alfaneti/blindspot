@@ -69,6 +69,7 @@ export interface AnalysesTable {
   createdAt: Generated<Date>;
   startedAt: Date | null;
   finishedAt: Date | null;
+  classifierVersion: Generated<number>;
 }
 
 /** One engine line, from White's point of view. Exactly one of cp / mate is set. */

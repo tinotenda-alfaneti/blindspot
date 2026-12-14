@@ -1,9 +1,10 @@
 import { PgBoss } from 'pg-boss';
 import pino from 'pino';
 import { ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS, AnalyseGameJob } from '@chesslab/api-contracts';
-import { createDb } from '@chesslab/db';
+import { createDb, migrateToLatest } from '@chesslab/db';
 import { analyseGame } from './analysis/analyse-game.js';
 import { dbAnalysisStore } from './analysis/store.js';
+import { reviewOutdated } from './analysis/review.js';
 import { loadConfig } from './config.js';
 import { EnginePool } from './engine/pool.js';
 
@@ -21,6 +22,13 @@ const pool = new EnginePool(config.ENGINE_CONCURRENCY, {
 const probe = await pool.acquire();
 log.info({ engine: probe.engine.id }, 'engine ready');
 probe.release();
+
+// The API also migrates on start; Kysely's migration lock makes running both safe, and
+// the worker must not read new columns before they exist.
+await migrateToLatest(db as never);
+// Mistake rules changed since some games were analysed: re-review them from stored evals.
+const rereviewed = await reviewOutdated(db);
+if (rereviewed) log.info({ games: rereviewed }, 're-reviewed games with updated mistake rules');
 
 const boss = new PgBoss(config.DATABASE_URL);
 boss.on('error', (err) => log.error({ err }, 'queue error'));

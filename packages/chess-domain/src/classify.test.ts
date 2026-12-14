@@ -139,7 +139,7 @@ describe('assessMove', () => {
     expect(templateExplanations.explain(a)).toContain('Nc7+ was a fork');
   });
 
-  it('stays unclassified without board evidence', () => {
+  it('drops small drops without board evidence', () => {
     const a = assessMove(
       ctx({
         fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
@@ -147,9 +147,62 @@ describe('assessMove', () => {
         before: [L(['e2e4'], 30)],
         after: [L(['d7d5'], -150)],
       }),
+    );
+    expect(a).toBeNull();
+  });
+
+  it('calls a big drop without board evidence positional', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        playedUci: 'g1h3',
+        before: [L(['e2e4'], 30)],
+        after: [L(['d7d5'], -400)],
+      }),
     )!;
-    expect(a).toMatchObject({ category: 'unclassified', severity: 'inaccuracy' });
-    expect(templateExplanations.explain(a)).toContain("There's no simple tactical reason");
+    expect(a).toMatchObject({ category: 'unclassified', severity: 'blunder' });
+    expect(templateExplanations.explain(a)).toContain('positional blunder');
+  });
+
+  it('allowed tactic: a quiet move lets the opponent fork king and rook', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: '4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1',
+        playedUci: 'h2h3',
+        before: [L(['e1d2'], 0)],
+        after: [L(['b4c2', 'e1d2', 'c2a1'], -500)],
+      }),
+    )!;
+    expect(a.category).toBe('allowed_tactic');
+    expect(a.evidence).toMatchObject({ motifSan: 'Nc2+', gain: 5 });
+    expect(templateExplanations.explain(a)).toContain('Nc2+ forks the king and a rook');
+  });
+
+  it('missed trade: the best move was an even exchange', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: '3r4/2k5/8/8/8/8/4K2P/3R4 w - - 0 1',
+        playedUci: 'h2h3',
+        before: [L(['d1d8', 'c7d8'], 300)],
+        after: [L(['d8d1', 'e2d1'], -50)],
+      }),
+    )!;
+    expect(a.category).toBe('missed_trade');
+    expect(a.evidence).toMatchObject({ piece: 'rook', square: 'd8', winning: true });
+    expect(templateExplanations.explain(a)).toContain('trading pieces when ahead');
+  });
+
+  it('missed tactic: a strong fork counts even before material changes hands', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1',
+        playedUci: 'e1e2',
+        before: [L(['b5c7'], 300)],
+        after: [L(['e8d8'], -50)],
+      }),
+    )!;
+    expect(a.category).toBe('missed_tactic');
+    expect(a.evidence).toMatchObject({ motif: 'fork', motifSan: 'Nc7+' });
   });
 
   it('does not call an even trade a hanging piece', () => {

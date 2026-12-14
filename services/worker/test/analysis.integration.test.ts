@@ -2,10 +2,11 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { parseGame } from '@chesslab/chess-domain';
+import { CLASSIFIER_VERSION, parseGame } from '@chesslab/chess-domain';
 import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
 import { analyseGame } from '../src/analysis/analyse-game.js';
 import { dbAnalysisStore } from '../src/analysis/store.js';
+import { reviewOutdated } from '../src/analysis/review.js';
 import { UciEngine } from '../src/engine/uci-engine.js';
 
 const local = fileURLToPath(
@@ -115,5 +116,123 @@ describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () =>
     expect(
       await db.selectFrom('exercises').select('id').where('gameId', '=', game.id).execute(),
     ).toEqual([{ id: ex[0]!.id }]);
+  });
+});
+
+describe.skipIf(!url)('reviewOutdated (postgres, stored evals only)', () => {
+  const db = createDb(url ?? '');
+  afterAll(async () => {
+    await db.destroy();
+  });
+
+  it('re-reviews old analyses with the current rules and retires stale exercises', async () => {
+    await migrateToLatest(db as never);
+    await sql`truncate games cascade`.execute(db);
+    const parsed = parseGame(
+      '[FEN "4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1"]\n[SetUp "1"]\n\n1. h3 Nc2+ *',
+    );
+    if (!parsed.ok) throw new Error(parsed.error);
+    const g = parsed.game;
+    const game = await db
+      .insertInto('games')
+      .values({
+        userId: LOCAL_USER_ID,
+        pgn: g.pgn,
+        headers: '{}',
+        hash: 'rereview',
+        white: 'me',
+        black: 'them',
+        result: '*',
+        source: 'other',
+        playedAt: null,
+        eco: null,
+        opening: null,
+        timeControl: null,
+        playerColor: 'white',
+        startFen: g.startFen,
+        plies: 2,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('positions')
+      .values(g.positions.map((p) => ({ ...p, gameId: game.id })))
+      .execute();
+    const analysis = await db
+      .insertInto('analyses')
+      .values({
+        userId: LOCAL_USER_ID,
+        gameId: game.id,
+        status: 'done',
+        limits: JSON.stringify({ depth: 18, multipv: 1 }),
+        total: 3,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const line = (pv: string[], cp: number) => JSON.stringify([{ pv, cp, mate: null }]);
+    await db
+      .insertInto('positionEvals')
+      .values([
+        { analysisId: analysis.id, ply: 0, depth: 18, nodes: 1, lines: line(['e1d2'], 0) },
+        {
+          analysisId: analysis.id,
+          ply: 1,
+          depth: 18,
+          nodes: 1,
+          lines: line(['b4c2', 'e1d2', 'c2a1'], -500),
+        },
+        { analysisId: analysis.id, ply: 2, depth: 18, nodes: 1, lines: line(['e1d2'], -500) },
+      ] as never)
+      .execute();
+    // An exercise left over from older rules, with no mistake behind it any more.
+    const stale = await db
+      .insertInto('exercises')
+      .values({
+        userId: LOCAL_USER_ID,
+        gameId: game.id,
+        mistakeId: null,
+        ply: 99,
+        sideToMove: 'white',
+        fen: g.startFen,
+        positionKey: 'stale',
+        category: 'unclassified',
+        prompt: 'Find the best move.',
+        bestUci: 'e1d2',
+        bestSan: 'Kd2',
+        acceptableUci: '[]',
+        solutionLine: '[]',
+        explanation: 'old',
+        difficulty: 3,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('trainingCards')
+      .values({ exerciseId: stale.id, userId: LOCAL_USER_ID })
+      .execute();
+
+    expect(await reviewOutdated(db)).toBe(1);
+
+    const mistakes = await db
+      .selectFrom('mistakes')
+      .select(['ply', 'category'])
+      .where('gameId', '=', game.id)
+      .execute();
+    expect(mistakes).toEqual([{ ply: 1, category: 'allowed_tactic' }]);
+    const cards = await db
+      .selectFrom('trainingCards')
+      .innerJoin('exercises', 'exercises.id', 'trainingCards.exerciseId')
+      .select(['exercises.category', 'exercises.ply'])
+      .where('exercises.gameId', '=', game.id)
+      .execute();
+    expect(cards).toEqual([{ category: 'allowed_tactic', ply: 1 }]);
+    const row = await db
+      .selectFrom('analyses')
+      .select('classifierVersion')
+      .where('id', '=', analysis.id)
+      .executeTakeFirstOrThrow();
+    expect(row.classifierVersion).toBe(CLASSIFIER_VERSION);
+    // Up to date now: nothing to do on the next start.
+    expect(await reviewOutdated(db)).toBe(0);
   });
 });
