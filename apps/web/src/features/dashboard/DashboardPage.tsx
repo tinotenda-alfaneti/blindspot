@@ -6,6 +6,8 @@ import { nameOf, outcomeFor } from '../../lib/format';
 import { insightText } from '../../lib/insight';
 import { categoryLabel } from '../../lib/labels';
 import { SystemStatus } from './SystemStatus';
+import { PLAN_KEYS, type PlanResponse } from '@chesslab/api-contracts';
+import { PLAN_LABELS, planCompletion } from '../plan/PlanPage';
 import { Icon, type IconName } from '../../components/Icon';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
@@ -13,6 +15,7 @@ const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%
 export function DashboardPage() {
   const overview = useQuery({ queryKey: ['dashboard', 'overview'], queryFn: api.overview });
   const games = useQuery({ queryKey: ['games', 'recent'], queryFn: () => api.games(5) });
+  const plan = useQuery({ queryKey: ['plan'], queryFn: api.plan });
   const o = overview.data;
 
   return (
@@ -44,6 +47,7 @@ export function DashboardPage() {
           </div>
 
           {o.lastGame && <LastGameCard g={o.lastGame} />}
+          {plan.data && <WeekCard p={plan.data} />}
 
           <div className="grid">
             <Tile icon="clock" label="Exercises due" value={o.training.due} to="/training" />
@@ -189,6 +193,29 @@ function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) 
           )}
           {analyse.isError && <p className="error">{analyse.error.message}</p>}
         </>
+      )}
+    </div>
+  );
+}
+
+/** How much of this week's plan is done, and the items still open. */
+function WeekCard({ p }: { p: PlanResponse }) {
+  const open = PLAN_KEYS.filter((k) => (p.targets[k] ?? 0) > (p.done[k] ?? 0)).slice(0, 4);
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h2>This week</h2>
+        <Link to="/plan">{Math.round(planCompletion(p) * 100)}% of your plan · open it</Link>
+      </div>
+      {open.length === 0 ? (
+        <p>Everything on this week's plan is done.</p>
+      ) : (
+        <p className="muted">
+          Still to do:{' '}
+          {open
+            .map((k) => `${p.targets[k]! - (p.done[k] ?? 0)} ${PLAN_LABELS[k].unit}`)
+            .join(' · ')}
+        </p>
       )}
     </div>
   );

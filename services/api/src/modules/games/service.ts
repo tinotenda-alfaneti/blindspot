@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { gameIdentity, gameMeta, parseGames, type PlayerIdentity } from '@chesslab/chess-domain';
+import {
+  gameIdentity,
+  gameMeta,
+  parseGames,
+  pgnComments,
+  type PlayerIdentity,
+} from '@chesslab/chess-domain';
 import type { ImportResponse } from '@chesslab/api-contracts';
 import type { DB } from '@chesslab/db';
 import { insertGame } from './repository.js';
@@ -84,8 +90,29 @@ export async function importPgn(
       out.results.push({ index, status: 'imported', gameId: id, label: label(g.headers) });
     } else {
       out.duplicates++;
-      out.results.push({ index, status: 'duplicate', label: label(g.headers) });
+      // A copy with the player's own notes (e.g. from a study) adds them to the stored game.
+      const added = await addAnnotations(db, userId, hash, g.pgn);
+      out.results.push({
+        index,
+        status: added ? 'annotated' : 'duplicate',
+        gameId: added ?? undefined,
+        label: label(g.headers),
+      });
     }
   }
   return out;
+}
+
+/** Replace a stored game's PGN with an annotated copy of the same game, if it had no notes. */
+async function addAnnotations(db: DB, userId: string, hash: string, pgn: string) {
+  if (pgnComments(pgn).size === 0) return null;
+  const existing = await db
+    .selectFrom('games')
+    .select(['id', 'pgn'])
+    .where('userId', '=', userId)
+    .where('hash', '=', hash)
+    .executeTakeFirst();
+  if (!existing || pgnComments(existing.pgn).size > 0) return null;
+  await db.updateTable('games').set({ pgn }).where('id', '=', existing.id).execute();
+  return existing.id;
 }

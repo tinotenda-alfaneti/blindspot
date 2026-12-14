@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { cctvLetter, sanLine, type CctvLetter } from '@chesslab/chess-domain';
-import type { AnalysisDto, GameDetail } from '@chesslab/api-contracts';
+import type { AnalysisDto, GameDetail, SelfReviewResponse } from '@chesslab/api-contracts';
 import { Board } from '../../components/Board';
 import { EvalGraph, type EvalPoint } from '../../components/charts/EvalGraph';
 import { api } from '../../lib/api';
@@ -11,6 +11,7 @@ import { nameOf, outcomeFor } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
+import { moveLabel, ReviewComparison, SelfReviewPanel } from './SelfReview';
 
 const LETTERS: { key: CctvLetter; letter: string; title: string; miss: string }[] = [
   { key: 'checks', letter: 'C', title: 'Checks', miss: 'missed check' },
@@ -88,9 +89,6 @@ function CctvScorecard({
   );
 }
 
-const moveLabel = (ply: number, san: string | null) =>
-  san ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${san}` : 'Start';
-
 export function GamePage() {
   const { id = '' } = useParams();
   const qc = useQueryClient();
@@ -111,12 +109,16 @@ export function GamePage() {
     },
   });
 
-  if (game.isPending) return <p className="muted">Loading…</p>;
+  const review = useQuery({ queryKey: ['review', id], queryFn: () => api.selfReview(id) });
+
+  if (game.isPending || review.isPending) return <p className="muted">Loading…</p>;
   if (game.isError) return <p className="error">{game.error.message}</p>;
+  if (review.isError) return <p className="error">{review.error.message}</p>;
   return (
     <GameView
       game={game.data}
-      analysis={analysis.data?.analysis ?? null}
+      review={review.data}
+      fullAnalysis={analysis.data?.analysis ?? null}
       onAnalyse={() => analyse.mutate()}
       analysing={analyse.isPending}
       analyseError={analyse.error?.message ?? null}
@@ -126,14 +128,19 @@ export function GamePage() {
 
 interface ViewProps {
   game: GameDetail;
-  analysis: AnalysisDto | null;
+  review: SelfReviewResponse;
+  fullAnalysis: AnalysisDto | null;
   onAnalyse: () => void;
   analysing: boolean;
   analyseError: string | null;
 }
 
-function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewProps) {
+function GameView({ game, review, fullAnalysis, onAnalyse, analysing, analyseError }: ViewProps) {
   const last = game.positions.length - 1;
+  // Until the player has reviewed the game themselves, the engine stays hidden.
+  const [skipped, setSkipped] = useState(false);
+  const selfMode = !review.submittedAt && !skipped && game.playerColor !== null;
+  const analysis = selfMode ? null : fullAnalysis;
   const [params] = useSearchParams();
   const [ply, setPly] = useState(() => Math.max(0, Math.min(last, Number(params.get('ply')) || 0)));
   const go = (p: number) => setPly(Math.max(0, Math.min(last, p)));
@@ -208,13 +215,15 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
         <div className="board-col">
           <PlayerBar game={game} color={top} />
           <div className="board-row">
-            <div
-              className={`eval-bar${orientation === 'black' ? ' flipped' : ''}`}
-              aria-label="Evaluation bar"
-              title={formatEvalForPosition(ev)}
-            >
-              <div className="eval-bar-white" style={{ height: `${win ?? 50}%` }} />
-            </div>
+            {!selfMode && (
+              <div
+                className={`eval-bar${orientation === 'black' ? ' flipped' : ''}`}
+                aria-label="Evaluation bar"
+                title={formatEvalForPosition(ev)}
+              >
+                <div className="eval-bar-white" style={{ height: `${win ?? 50}%` }} />
+              </div>
+            )}
             <Board fen={pos.fen} orientation={orientation} lastMove={lastMove} />
           </div>
           <PlayerBar game={game} color={orientation} />
@@ -291,33 +300,46 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
             />
           </div>
 
-          <div className="card">
-            <h2>Analysis</h2>
-            {!analysis && <p className="muted">This game hasn't been analysed yet.</p>}
-            {running && (
-              <p>
-                {status === 'queued' ? 'Waiting for the engine…' : 'Analysing…'}{' '}
-                {analysis!.progress}/{analysis!.total}{' '}
-                <progress value={analysis!.progress} max={analysis!.total} />
-              </p>
-            )}
-            {status === 'failed' && <p className="error">Analysis failed: {analysis!.error}</p>}
-            {status === 'done' && (
-              <p className="muted">
-                {analysis!.engine} · depth {analysis!.limits.depth} · {mistakes.length} mistake
-                {mistakes.length === 1 ? '' : 's'} found
-              </p>
-            )}
-            {!running && (
-              <button className="button" onClick={onAnalyse} disabled={analysing}>
-                {analysis ? 'Analyse again' : 'Analyse with Stockfish'}
-              </button>
-            )}
-            {analyseError && <p className="error">{analyseError}</p>}
-            {analysis && analysis.evals.length > 0 && (
-              <EvalGraph points={points} mistakes={mistakes} currentPly={ply} onSelect={go} />
-            )}
-          </div>
+          {selfMode && (
+            <SelfReviewPanel
+              game={game}
+              review={review}
+              ply={ply}
+              go={go}
+              onSkip={() => setSkipped(true)}
+            />
+          )}
+          {!selfMode && <ReviewComparison game={game} review={review} go={go} />}
+
+          {!selfMode && (
+            <div className="card">
+              <h2>Analysis</h2>
+              {!analysis && <p className="muted">This game hasn't been analysed yet.</p>}
+              {running && (
+                <p>
+                  {status === 'queued' ? 'Waiting for the engine…' : 'Analysing…'}{' '}
+                  {analysis!.progress}/{analysis!.total}{' '}
+                  <progress value={analysis!.progress} max={analysis!.total} />
+                </p>
+              )}
+              {status === 'failed' && <p className="error">Analysis failed: {analysis!.error}</p>}
+              {status === 'done' && (
+                <p className="muted">
+                  {analysis!.engine} · depth {analysis!.limits.depth} · {mistakes.length} mistake
+                  {mistakes.length === 1 ? '' : 's'} found
+                </p>
+              )}
+              {!running && (
+                <button className="button" onClick={onAnalyse} disabled={analysing}>
+                  {analysis ? 'Analyse again' : 'Analyse with Stockfish'}
+                </button>
+              )}
+              {analyseError && <p className="error">{analyseError}</p>}
+              {analysis && analysis.evals.length > 0 && (
+                <EvalGraph points={points} mistakes={mistakes} currentPly={ply} onSelect={go} />
+              )}
+            </div>
+          )}
 
           {lines.length > 0 && (
             <div className="card">

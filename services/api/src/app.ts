@@ -13,6 +13,11 @@ import { syncRoutes } from './modules/sync/routes.js';
 import { cctvRoutes } from './modules/cctv/routes.js';
 import { repertoireRoutes } from './modules/repertoire/routes.js';
 import { pathwaysRoutes } from './modules/pathways/routes.js';
+import { puzzlesRoutes } from './modules/puzzles/routes.js';
+import { playoutRoutes } from './modules/playout/routes.js';
+import type { MovePlayer } from './modules/playout/engine.js';
+import { reviewRoutes } from './modules/review/routes.js';
+import { coachRoutes } from './modules/coach/routes.js';
 import type { ResourceFile } from '@chesslab/api-contracts';
 import type { FetchLike } from './modules/sync/clients.js';
 
@@ -26,6 +31,8 @@ export interface AppDeps {
   fetch?: FetchLike;
   /** Verified learning resources (see modules/pathways/catalogue.ts). */
   resources?: ResourceFile[];
+  /** Engine moves for play-outs; tests pass a fake. */
+  player?: MovePlayer;
 }
 
 export function dbProbe(db: DB): HealthProbe {
@@ -71,6 +78,10 @@ export async function buildApp(deps: AppDeps) {
         await v1.register(cctvRoutes, { db: deps.db });
         await v1.register(repertoireRoutes, { db: deps.db });
         await v1.register(pathwaysRoutes, { db: deps.db, resources: deps.resources ?? [] });
+        await v1.register(puzzlesRoutes, { db: deps.db });
+        await v1.register(playoutRoutes, { db: deps.db, player: deps.player });
+        await v1.register(reviewRoutes, { db: deps.db });
+        await v1.register(coachRoutes, { db: deps.db });
         await v1.register(syncRoutes, {
           db: deps.db,
           fetch: deps.fetch ?? ((url, init) => fetch(url, init)),

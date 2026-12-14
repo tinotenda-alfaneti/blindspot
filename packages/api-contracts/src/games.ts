@@ -12,7 +12,7 @@ export type ImportRequest = z.infer<typeof ImportRequest>;
 
 export const ImportResult = z.object({
   index: z.number().int(),
-  status: z.enum(['imported', 'duplicate', 'failed']),
+  status: z.enum(['imported', 'duplicate', 'annotated', 'failed']),
   gameId: z.string().optional(),
   label: z.string(),
   error: z.string().optional(),

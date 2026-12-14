@@ -14,3 +14,6 @@ export * from './pieces.js';
 export * from './cctv.js';
 export * from './repertoire.js';
 export * from './puzzle.js';
+export * from './lichess-puzzles.js';
+export * from './playout.js';
+export * from './critical.js';

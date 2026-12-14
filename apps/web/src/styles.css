@@ -1768,3 +1768,99 @@ cg-board square.hint {
 .nowrap {
   white-space: nowrap;
 }
+.drill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.drill h3 {
+  margin: 0 0 0.3rem;
+}
+.drill .row {
+  justify-content: space-between;
+  align-items: center;
+}
+.self-review .mark-box {
+  margin: 0.6rem 0;
+}
+.self-review textarea {
+  display: block;
+  width: 100%;
+  margin: 0.3rem 0;
+}
+.self-review .marks li {
+  padding: 0.15rem 0;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.routine h3 {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.95rem;
+}
+.routine ol,
+.routine ul {
+  padding-left: 1.2rem;
+  margin: 0.3rem 0;
+}
+.routine li {
+  margin: 0.35rem 0;
+}
+.week li {
+  margin: 0.55rem 0;
+}
+.week-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+.week-row .good {
+  color: var(--accent);
+  font-weight: 600;
+}
+.bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  margin-top: 0.25rem;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.target-row {
+  display: grid;
+  grid-template-columns: 1fr 5rem auto;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.35rem 0;
+}
+.chart .bar {
+  fill: var(--series-1, #338ced);
+}
+.plain.week li {
+  display: block;
+}
+.stat-tiles .tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.stat-tiles .tile strong {
+  font-size: 1.6rem;
+}
+.card-head select {
+  width: auto;
+}

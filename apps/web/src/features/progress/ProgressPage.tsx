@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { AnalyticsOverview } from '@chesslab/api-contracts';
 import { BarList } from '../../components/charts/TrendChart';
+import { RatingLine, WeekBars } from '../../components/charts/RatingChart';
 import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';
 import { categoryLabel } from '../../lib/labels';
@@ -29,11 +30,13 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'cctv' | 'pieces' | 'training' | 'games';
+type Tab = 'mistakes' | 'cctv' | 'pieces' | 'time' | 'rating' | 'training' | 'games';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
   ['cctv', 'CCTV'],
   ['pieces', 'Pieces'],
+  ['time', 'Clock'],
+  ['rating', 'Rating'],
   ['training', 'Training'],
   ['games', 'Games'],
 ];
@@ -90,6 +93,8 @@ function Progress({ o }: { o: AnalyticsOverview }) {
         {tab === 'mistakes' && <MistakesTab o={o} />}
         {tab === 'cctv' && <CctvTab o={o} />}
         {tab === 'pieces' && <PiecesTab o={o} />}
+        {tab === 'time' && <TimeTab />}
+        {tab === 'rating' && <RatingTab />}
         {tab === 'training' && <TrainingTab o={o} />}
         {tab === 'games' && <GamesTab o={o} />}
       </div>
@@ -593,6 +598,175 @@ function CctvTab({ o }: { o: AnalyticsOverview }) {
             </p>
           </>
         )}
+      </div>
+    </>
+  );
+}
+
+const secs = (ms: number | null) => (ms === null ? '—' : `${Math.round(ms / 1000)} s`);
+
+/** Is time spent where it matters? Critical moments vs the rest, from the PGN clocks. */
+function TimeTab() {
+  const q = useQuery({ queryKey: ['analytics', 'time'], queryFn: api.timeUse });
+  if (q.isPending) return <p className="muted">Loading…</p>;
+  if (q.isError) return <p className="error">{q.error.message}</p>;
+  const t = q.data;
+  if (t.games === 0)
+    return (
+      <div className="card">
+        <p className="muted">No analysed games with clock times yet.</p>
+      </div>
+    );
+  const ratio = t.avgCriticalMs && t.avgOtherMs ? t.avgCriticalMs / t.avgOtherMs : null;
+  return (
+    <>
+      <div className="card">
+        <h2>Where your time goes</h2>
+        <p className="takeaway">
+          Over your last {t.games} analysed games you spent {secs(t.avgCriticalMs)} on critical
+          moves and {secs(t.avgOtherMs)} on the rest.{' '}
+          {ratio !== null &&
+            (ratio < 1.5
+              ? 'Strong players slow down a lot more at the critical moments: those are the moves to spend your time on.'
+              : 'Good: you slow down when it matters.')}
+        </p>
+        <div className="grid stat-tiles">
+          <div className="card tile">
+            <span className="muted small">Critical moves rushed</span>
+            <strong>
+              {t.rushedCritical} / {t.criticalMoves}
+            </strong>
+          </div>
+          <div className="card tile">
+            <span className="muted small">Mistakes played in under 10 s</span>
+            <strong>
+              {t.fastMistakes} / {t.mistakes}
+            </strong>
+          </div>
+          <div className="card tile">
+            <span className="muted small">Long thinks on easy moves</span>
+            <strong>{t.slowEasy}</strong>
+          </div>
+        </div>
+        <p className="muted small">
+          Critical moments: your mistakes, positions where only one move held, and moves right after
+          your opponent slipped. Rushed means under half your usual time per move. Easy moves are
+          forced moves and recaptures.
+        </p>
+      </div>
+      <div className="card">
+        <h2>Recent games</h2>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Game</th>
+              <th className="num">Critical</th>
+              <th className="num">Other</th>
+              <th className="num">Rushed</th>
+              <th className="num">Fast mistakes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.perGame.map((g) => (
+              <tr key={g.gameId}>
+                <td>
+                  <Link to={`/games/${g.gameId}`}>{g.gameName}</Link>
+                </td>
+                <td className="num">{secs(g.avgCriticalMs)}</td>
+                <td className="num">{secs(g.avgOtherMs)}</td>
+                <td className="num">{g.rushedCritical}</td>
+                <td className="num">{g.fastMistakes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** The rating line per site and time class, above training volume per week. */
+function RatingTab() {
+  const q = useQuery({ queryKey: ['analytics', 'rating'], queryFn: api.rating });
+  const [pick, setPick] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  if (q.isPending) return <p className="muted">Loading…</p>;
+  if (q.isError) return <p className="error">{q.error.message}</p>;
+  const { points, weeks } = q.data;
+  const site = (s: string) => (s === 'chesscom' ? 'Chess.com' : s === 'lichess' ? 'Lichess' : s);
+  const key = (p: { source: string; timeClass: string | null }) =>
+    `${p.source}|${p.timeClass ?? '?'}`;
+  const series = [...new Set(points.map(key))]
+    .map((k) => ({ k, n: points.filter((p) => key(p) === k).length }))
+    .sort((a, b) => b.n - a.n);
+  const chosen = pick ?? series[0]?.k ?? null;
+  const sixMonths = weeks[0] ? new Date(weeks[0].weekStart).getTime() : now;
+  const mine = points.filter((p) => key(p) === chosen && new Date(p.date).getTime() >= sixMonths);
+  // Start where the data starts (at most six months back), a few days before the first game.
+  const from = mine[0]
+    ? Math.max(sixMonths, new Date(mine[0].date).getTime() - 4 * 86_400_000)
+    : sixMonths;
+  const to = now;
+  const pts = mine.map((p) => ({
+    t: new Date(p.date).getTime(),
+    value: p.rating,
+    label: `${shortDate(p.date)}: ${p.rating}`,
+  }));
+  const bars = weeks
+    .filter((w) => new Date(w.weekStart).getTime() + 7 * 86_400_000 > from)
+    .map((w) => {
+      const total = w.exercises + w.puzzles + w.cctv + w.playouts;
+      return {
+        t: new Date(w.weekStart).getTime(),
+        value: total,
+        label: `Week of ${shortDate(w.weekStart)}: ${total} (exercises ${w.exercises}, puzzles ${w.puzzles}, CCTV ${w.cctv}, play-outs ${w.playouts}) · ${w.games} games`,
+      };
+    });
+  const first = pts[0]?.value;
+  const lastPt = pts.at(-1)?.value;
+  return (
+    <>
+      <div className="card">
+        <div className="card-head">
+          <h2>Rating</h2>
+          {series.length > 1 && (
+            <select
+              value={chosen ?? ''}
+              onChange={(e) => setPick(e.target.value)}
+              aria-label="Rating pool"
+            >
+              {series.map((s) => {
+                const [src, tc] = s.k.split('|');
+                return (
+                  <option key={s.k} value={s.k}>
+                    {site(src!)} {tc} ({s.n} games)
+                  </option>
+                );
+              })}
+            </select>
+          )}
+        </div>
+        {pts.length >= 2 ? (
+          <>
+            <RatingLine points={pts} from={from} to={to} ariaLabel="Rating over time" />
+            <p className="takeaway">
+              {first !== undefined &&
+                lastPt !== undefined &&
+                `${lastPt - first >= 0 ? 'Up' : 'Down'} ${Math.abs(lastPt - first)} points over ${pts.length} games.`}{' '}
+              Ratings move slowly and jump around; judge the trend over months, not days.
+            </p>
+          </>
+        ) : (
+          <p className="muted">Not enough rated games in the last 6 months.</p>
+        )}
+      </div>
+      <div className="card">
+        <h2>Training per week</h2>
+        <WeekBars bars={bars} from={from} to={to} ariaLabel="Training items per week" />
+        <p className="muted small">
+          Exercises, puzzles, CCTV positions and play-outs done in ChessLab each week. Hover a bar
+          for the breakdown.
+        </p>
       </div>
     </>
   );

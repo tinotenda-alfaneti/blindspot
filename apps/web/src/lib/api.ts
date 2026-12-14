@@ -35,6 +35,26 @@ import {
   SyncResponse,
   SyncStatus,
   type SyncSource,
+  PuzzleStatusResponse,
+  PuzzleNextResponse,
+  PuzzleAttemptResponse,
+  type PuzzleAttemptRequest,
+  type PuzzleMode,
+  PlayoutListResponse,
+  PlayoutMoveResponse,
+  type PlayoutMoveRequest,
+  type PlayoutFinishRequest,
+  SelfReviewResponse,
+  type SelfReviewMarkDto,
+  PlanResponse,
+  type PlanTargetsPatch,
+  type LogActivityRequest,
+  GuessListResponse,
+  GuessGameDto,
+  GuessGameDetail,
+  type CreateGuessGameRequest,
+  RatingResponse,
+  TimeResponse,
 } from '@chesslab/api-contracts';
 
 export class ApiError extends Error {
@@ -115,4 +135,48 @@ export const api = {
     request(`/pathways/resources/${id}`, SetResourceStatusResponse, json('PUT', { status })),
   syncStatus: () => request('/sync/status', SyncStatus),
   sync: (source: SyncSource) => request(`/sync/${source}`, SyncResponse, { method: 'POST' }),
+
+  puzzles: () => request('/puzzles', PuzzleStatusResponse),
+  puzzleNext: (mode: PuzzleMode, setId?: string) =>
+    request(`/puzzles/next?mode=${mode}${setId ? `&setId=${setId}` : ''}`, PuzzleNextResponse),
+  libraryCheck: (id: string, moves: string[]) =>
+    request(`/puzzles/${id}/check`, PuzzleCheckResponse, json('POST', { moves })),
+  libraryHint: (id: string, done: number) =>
+    request(`/puzzles/${id}/hint?done=${done}`, PuzzleHintResponse),
+  puzzleAttempt: (a: PuzzleAttemptRequest) =>
+    request('/puzzles/attempts', PuzzleAttemptResponse, json('POST', a)),
+  createWoodpecker: (size: number, name?: string) =>
+    request(
+      '/puzzles/woodpecker',
+      z.object({ id: z.string(), size: z.number() }),
+      json('POST', { size, name }),
+    ),
+
+  playouts: () => request('/playouts', PlayoutListResponse),
+  playoutMove: (m: PlayoutMoveRequest) =>
+    request('/playouts/move', PlayoutMoveResponse, json('POST', m)),
+  playoutFinish: (f: PlayoutFinishRequest) =>
+    request('/playouts', z.object({ id: z.string() }), json('POST', f)),
+
+  selfReview: (gameId: string) => request(`/games/${gameId}/review`, SelfReviewResponse),
+  saveSelfReview: (gameId: string, marks: SelfReviewMarkDto[]) =>
+    request(`/games/${gameId}/review`, SelfReviewResponse, json('PUT', { marks })),
+  submitSelfReview: (gameId: string, marks: SelfReviewMarkDto[]) =>
+    request(`/games/${gameId}/review/submit`, SelfReviewResponse, json('POST', { marks })),
+
+  plan: () => request('/plan', PlanResponse),
+  savePlanTargets: (t: PlanTargetsPatch) => request('/plan/targets', z.unknown(), json('PUT', t)),
+  logActivity: (a: LogActivityRequest) =>
+    request('/plan/log', z.object({ id: z.string() }), json('POST', a)),
+  deleteActivity: (id: string) => request(`/plan/log/${id}`, z.unknown(), { method: 'DELETE' }),
+
+  studyGames: () => request('/study', GuessListResponse),
+  studyGame: (id: string) => request(`/study/${id}`, GuessGameDetail),
+  createStudyGame: (g: CreateGuessGameRequest) => request('/study', GuessGameDto, json('POST', g)),
+  studyResult: (id: string, matched: number) =>
+    request(`/study/${id}/result`, GuessGameDto, json('POST', { matched })),
+  deleteStudyGame: (id: string) => request(`/study/${id}`, z.unknown(), { method: 'DELETE' }),
+
+  rating: () => request('/analytics/rating', RatingResponse),
+  timeUse: () => request('/analytics/time', TimeResponse),
 };

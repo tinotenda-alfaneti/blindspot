@@ -16,6 +16,12 @@ export interface SearchResult {
   timedOut: boolean;
 }
 
+/** Full strength by default; elo (1320+) or skill (0-20) weakens the engine. */
+export interface PlayStrength {
+  elo?: number;
+  skill?: number;
+}
+
 export interface EngineOptions {
   path: string;
   threads?: number;
@@ -82,6 +88,35 @@ export class UciEngine {
     timeoutMs: number,
   ): Promise<SearchResult> {
     if (this.busy) throw new Error('Engine is busy');
+    this.send('setoption name UCI_LimitStrength value false');
+    this.send('setoption name Skill Level value 20');
+    return this.run(fen, `go depth ${depth}`, multipv, timeoutMs);
+  }
+
+  /**
+   * Choose a move to play against a person, optionally weakened. Strength is either a
+   * UCI_Elo (Stockfish accepts 1320 and up) or a Skill Level 0-20 for weaker play.
+   */
+  async play(fen: string, strength: PlayStrength, movetimeMs = 400): Promise<SearchResult> {
+    if (this.busy) throw new Error('Engine is busy');
+    if (strength.elo !== undefined) {
+      this.send('setoption name Skill Level value 20');
+      this.send('setoption name UCI_LimitStrength value true');
+      this.send(`setoption name UCI_Elo value ${strength.elo}`);
+    } else {
+      this.send('setoption name UCI_LimitStrength value false');
+      this.send(`setoption name Skill Level value ${strength.skill ?? 20}`);
+    }
+    return this.run(fen, `go movetime ${movetimeMs}`, 1, movetimeMs + 10_000);
+  }
+
+  private async run(
+    fen: string,
+    go: string,
+    multipv: number,
+    timeoutMs: number,
+  ): Promise<SearchResult> {
+    if (this.busy) throw new Error('Engine is busy');
     this.busy = true;
     const latest = new Map<number, UciInfo>();
     let maxDepth = 0;
@@ -96,7 +131,7 @@ export class UciEngine {
     try {
       this.send(`setoption name MultiPV value ${multipv}`);
       this.send(`position fen ${fen}`);
-      this.send(`go depth ${depth}`);
+      this.send(go);
       let timedOut = false;
       let best: string;
       try {

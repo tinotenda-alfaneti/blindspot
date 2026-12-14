@@ -17,7 +17,8 @@
     "pino": "^10.4.0",
     "zod": "^4.6.7",
     "@chesslab/db": "*",
-    "@chesslab/api-contracts": "*"
+    "@chesslab/api-contracts": "*",
+    "@chesslab/engine": "*"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

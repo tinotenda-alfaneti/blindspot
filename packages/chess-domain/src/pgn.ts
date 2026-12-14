@@ -141,3 +141,23 @@ export function parseGames(text: string): GameParseResult[] {
 function withoutBom(text: string): string {
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 }
+
+/**
+ * The text comments on the mainline (the player's own notes), by ply. Engine and clock
+ * commands such as [%clk] and [%eval] are stripped; comments left empty are skipped.
+ */
+export function pgnComments(pgn: string): Map<number, string> {
+  const out = new Map<number, string>();
+  const game = parsePgn(pgn)[0];
+  if (!game) return out;
+  let ply = 0;
+  for (const node of game.moves.mainline()) {
+    ply++;
+    const text = (node.comments ?? [])
+      .map((c) => parseComment(c).text.trim())
+      .filter(Boolean)
+      .join(' ');
+    if (text) out.set(ply, text);
+  }
+  return out;
+}

@@ -12,6 +12,7 @@ import * as m0010 from './0010_resources.js';
 import * as m0011 from './0011_classifier_version.js';
 import * as m0012 from './0012_drop_academy.js';
 import * as m0013 from './0013_cctv_letters.js';
+import * as m0014 from './0014_coach.js';
 
 // Static list, so migrations bundle cleanly. Add new migrations here in order.
 export const migrations: Record<string, Migration> = {
@@ -28,4 +29,5 @@ export const migrations: Record<string, Migration> = {
   '0011_classifier_version': m0011,
   '0012_drop_academy': m0012,
   '0013_cctv_letters': m0013,
+  '0014_coach': m0014,
 };

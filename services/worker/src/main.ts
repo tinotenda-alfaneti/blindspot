@@ -6,7 +6,7 @@ import { analyseGame } from './analysis/analyse-game.js';
 import { dbAnalysisStore } from './analysis/store.js';
 import { reviewOutdated } from './analysis/review.js';
 import { loadConfig } from './config.js';
-import { EnginePool } from './engine/pool.js';
+import { EnginePool } from '@chesslab/engine';
 
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL });

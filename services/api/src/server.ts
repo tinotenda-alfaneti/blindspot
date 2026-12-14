@@ -3,6 +3,7 @@ import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createPgBossQueue } from './modules/analysis/queue.js';
 import { findResourcesFile, loadCatalogue } from './modules/pathways/catalogue.js';
+import { LazyEnginePlayer } from './modules/playout/engine.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -15,8 +16,10 @@ const jobs = await createPgBossQueue(config.DATABASE_URL, (e) => onQueueError.ha
 
 const catalogue = await loadCatalogue(findResourcesFile());
 
+const player = new LazyEnginePlayer(config.STOCKFISH_PATH);
 const app = await buildApp({
   db,
+  player,
   resources: catalogue.resources,
   queue: jobs.queue,
   limits: { depth: config.ANALYSIS_DEPTH, multipv: config.ANALYSIS_MULTIPV },
@@ -34,6 +37,7 @@ app.log.info({ resources: catalogue.resources.length }, 'learning resources load
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, 'shutting down');
   await app.close();
+  await player.close();
   await jobs.stop();
   await db.destroy();
   process.exit(0);

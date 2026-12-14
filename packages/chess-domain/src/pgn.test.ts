@@ -106,3 +106,16 @@ describe('splitPgn', () => {
     expect(splitPgn('﻿1. e4 *')).toEqual(['1. e4 *']);
   });
 });
+
+describe('pgnComments', () => {
+  it('keeps the player’s notes and drops clock and eval commands', async () => {
+    const { pgnComments } = await import('./pgn.js');
+    const c = pgnComments(
+      '[White "a"]\n[Black "b"]\n\n1. e4 { [%clk 0:10:00] } e5 { [%eval 0.2] I expected this } 2. Nf3 { Here I should have checked Bb5 } *',
+    );
+    expect([...c.entries()]).toEqual([
+      [2, 'I expected this'],
+      [3, 'Here I should have checked Bb5'],
+    ]);
+  });
+});

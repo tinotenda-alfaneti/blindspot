@@ -7,3 +7,4 @@ export * from './sync.js';
 export * from './cctv.js';
 export * from './repertoire.js';
 export * from './pathways.js';
+export * from './coach.js';

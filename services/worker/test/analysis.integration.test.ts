@@ -7,7 +7,7 @@ import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
 import { analyseGame } from '../src/analysis/analyse-game.js';
 import { dbAnalysisStore } from '../src/analysis/store.js';
 import { reviewOutdated } from '../src/analysis/review.js';
-import { UciEngine } from '../src/engine/uci-engine.js';
+import { UciEngine } from '@chesslab/engine';
 
 const local = fileURLToPath(
   new URL('../../../.stockfish/stockfish/stockfish-windows-x86-64-universal.exe', import.meta.url),

@@ -7,6 +7,8 @@ const Env = z.object({
   /** Stockfish search depth per position for new analyses. */
   ANALYSIS_DEPTH: z.coerce.number().int().min(8).max(40).default(18),
   ANALYSIS_MULTIPV: z.coerce.number().int().min(1).max(5).default(3),
+  /** Stockfish binary for play-outs (started on first use). */
+  STOCKFISH_PATH: z.string().default('stockfish'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

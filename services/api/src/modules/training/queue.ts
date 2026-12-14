@@ -75,7 +75,7 @@ const startOfDay = (now: Date) =>
 export async function loadSession(db: DB, userId: string, now: Date): Promise<SessionPlan> {
   const settings = await getSettings(db, userId);
   const timeClasses = settings.timeClasses ?? DEFAULT_TIME_CLASSES;
-  const [cards, introduced, recent] = await Promise.all([
+  const [cards, introduced, tally] = await Promise.all([
     db
       .selectFrom('exercises')
       .innerJoin('trainingCards', 'trainingCards.exerciseId', 'exercises.id')
@@ -104,39 +104,10 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
       .where('attemptNumber', '=', 1)
       .where('createdAt', '>=', startOfDay(now))
       .executeTakeFirstOrThrow(),
-    db
-      .selectFrom('games')
-      .select(['id', 'timeControl'])
-      .where('userId', '=', userId)
-      .where((eb) =>
-        eb.exists(
-          eb
-            .selectFrom('analyses')
-            .select('analyses.id')
-            .whereRef('analyses.gameId', '=', 'games.id')
-            .where('analyses.status', '=', 'done'),
-        ),
-      )
-      .orderBy(sql`coalesce(played_at, imported_at)`, 'desc')
-      .execute(),
+    recentWeaknesses(db, userId, timeClasses),
   ]);
 
-  const recentIds = recent
-    .filter((g) => countsForTimeClasses(g.timeControl, timeClasses))
-    .slice(0, WEAKNESS_WINDOW)
-    .map((g) => g.id);
-  const tally = recentIds.length
-    ? await db
-        .selectFrom('mistakes')
-        .select(['category', (eb) => eb.fn.countAll<string>().as('n')])
-        .where('userId', '=', userId)
-        .where('gameId', 'in', recentIds)
-        .where('severity', '!=', 'inaccuracy')
-        .where('category', '!=', 'unclassified')
-        .groupBy('category')
-        .execute()
-    : [];
-  const focus = tally.sort((a, b) => Number(b.n) - Number(a.n)).map((t) => t.category);
+  const focus = tally.map((t) => t.category);
 
   return planSession(
     cards.map((c) => ({
@@ -155,4 +126,45 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
       timeClasses,
     },
   );
+}
+
+/**
+ * Serious mistakes by category in the player's last WEAKNESS_WINDOW analysed games
+ * (in the chosen time classes), most frequent first.
+ */
+export async function recentWeaknesses(
+  db: DB,
+  userId: string,
+  timeClasses: readonly string[],
+): Promise<{ category: string; n: number }[]> {
+  const recent = await db
+    .selectFrom('games')
+    .select(['id', 'timeControl'])
+    .where('userId', '=', userId)
+    .where((eb) =>
+      eb.exists(
+        eb
+          .selectFrom('analyses')
+          .select('analyses.id')
+          .whereRef('analyses.gameId', '=', 'games.id')
+          .where('analyses.status', '=', 'done'),
+      ),
+    )
+    .orderBy(sql`coalesce(played_at, imported_at)`, 'desc')
+    .execute();
+  const ids = recent
+    .filter((g) => countsForTimeClasses(g.timeControl, timeClasses))
+    .slice(0, WEAKNESS_WINDOW)
+    .map((g) => g.id);
+  if (!ids.length) return [];
+  const rows = await db
+    .selectFrom('mistakes')
+    .select(['category', (eb) => eb.fn.countAll<string>().as('n')])
+    .where('userId', '=', userId)
+    .where('gameId', 'in', ids)
+    .where('severity', '!=', 'inaccuracy')
+    .where('category', '!=', 'unclassified')
+    .groupBy('category')
+    .execute();
+  return rows.map((r) => ({ category: r.category, n: Number(r.n) })).sort((a, b) => b.n - a.n);
 }

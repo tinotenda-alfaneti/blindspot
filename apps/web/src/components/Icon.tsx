@@ -23,6 +23,10 @@ const paths: Record<string, string> = {
   check: 'M4 12l5 5L20 6',
   clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  plan: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14l2 2 4-4',
+  puzzle: 'M5 5h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 1 0-4z',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  study: 'M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5',
 };
 
 export type IconName = keyof typeof paths;

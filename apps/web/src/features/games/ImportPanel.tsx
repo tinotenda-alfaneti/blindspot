@@ -64,11 +64,18 @@ export function ImportPanel() {
 
 export function ImportSummary({ res }: { res: ImportResponse }) {
   const failed = res.results.filter((r) => r.status === 'failed');
+  const annotated = res.results.filter((r) => r.status === 'annotated').length;
   return (
     <div className="import-summary" role="status">
       <p>
         {res.imported} imported · {res.duplicates} already imported · {res.failed} failed
       </p>
+      {annotated > 0 && (
+        <p>
+          Your notes were added to {annotated} game{annotated === 1 ? '' : 's'} you already had.
+          They show up when you review those games yourself.
+        </p>
+      )}
       {failed.length > 0 && (
         <ul className="error-list">
           {failed.map((r) => (

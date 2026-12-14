@@ -139,3 +139,13 @@ export function gameName(
   const two = (n: number) => String(n).padStart(2, '0');
   return `${w} vs ${b} - ${two(d.getUTCDate())}${two(d.getUTCMonth() + 1)}${two(d.getUTCFullYear() % 100)}`;
 }
+
+/** The player's rating in a game, from the WhiteElo / BlackElo headers. */
+export function playerRating(
+  headers: Record<string, string>,
+  color: 'white' | 'black' | null | undefined,
+): number | null {
+  if (!color) return null;
+  const v = Number.parseInt(headers[color === 'white' ? 'WhiteElo' : 'BlackElo'] ?? '', 10);
+  return Number.isFinite(v) && v > 0 ? v : null;
+}

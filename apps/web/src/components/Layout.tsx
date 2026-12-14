@@ -10,19 +10,28 @@ interface NavItem {
 }
 
 const groups: { title: string | null; items: NavItem[] }[] = [
-  { title: null, items: [{ to: '/', label: 'Home', icon: 'home' }] },
+  {
+    title: null,
+    items: [
+      { to: '/', label: 'Home', icon: 'home' },
+      { to: '/plan', label: 'Plan', icon: 'plan' },
+    ],
+  },
   { title: 'Review', items: [{ to: '/games', label: 'Games', icon: 'games' }] },
   {
     title: 'Train',
     items: [
       { to: '/training', label: 'Exercises', icon: 'training' },
+      { to: '/puzzles', label: 'Puzzles', icon: 'puzzle' },
       { to: '/cctv', label: 'CCTV', icon: 'cctv' },
+      { to: '/playout', label: 'Play it out', icon: 'flag' },
       { to: '/repertoire', label: 'Repertoire', icon: 'repertoire' },
     ],
   },
   {
     title: 'Learn',
     items: [
+      { to: '/study', label: 'Guess the move', icon: 'study' },
       { to: '/learn', label: 'Resources', icon: 'learn' },
       { to: '/progress', label: 'Progress', icon: 'progress' },
     ],

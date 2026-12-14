@@ -1,7 +1,7 @@
 # Progress
 
 **Current stage:** All 13 stages built.
-**Next step:** The user tries the new CCTV trainer and the play-one, review-one loop (Home → last game scorecard); tune the 30 s target and the V checks from their feedback.
+**Next step:** The user follows the weekly plan (Plan page): self-review each game before the engine, puzzles from the imported library, play-outs. Tune targets and puzzle filters from their feedback.
 
 ## Stage checklist
 
@@ -67,3 +67,16 @@ Games are named "Me vs Black - ddmmyy" or "White vs Me - ddmmyy" everywhere (ful
 ## CCTV habit (Checks, Captures, Threats, Vulnerabilities)
 
 CCTV trainer rebuilt around the user's routine, in order C → C → T → V, with a timer and a 30 s target. For C, C and T you play the moves on the board, and each step is checked from the board alone (no engine): every check, every capture that wins or trades, and the strongest threat. For V you pick your move and say whether it's safe; it counts as safe when nothing is left hanging and it allows no mate in one and no real fork. Migration 0013 stores v2 attempts (version 2 rows; old ones are ignored by stats). Every mistake now carries its CCTV letter (cctvLetter), shown on the game page with a per-game CCTV scorecard. Progress has a CCTV tab: misses per game per letter, last 10 games against the 10 before, plus per-step trainer rates and average time. Home has a "Your last game" card (letter counts, Review it, or Analyse it if needed). Real data: Vulnerabilities is the most common miss (0.7 a game). lint, typecheck and build pass; 204 tests pass (one training integration test flaked once in the parallel run, then passed).
+
+## Coach (plan, puzzles, play-outs, self-review, clock, rating)
+
+- **Plan page:** the user's routine (evening game, then review, then a second game; bus puzzles on Lichess themes from their weaknesses; Logical Chess with Guess the move; a Sunday check). Weekly targets with bars, a streak, and a log for bus puzzles and reading. Home has a This week card.
+- **Puzzle library:** imports the Lichess puzzle DB (`npm run puzzles:import -- <file>`; keeps plays ≥ 300, popularity ≥ 80, rated 400–2400). Modes: your weaknesses, mixed, missed before (1/3/7/21-day reviews) and Woodpecker sets. Has its own puzzle rating.
+  - The dump is written by pzstd: 36 frames, each behind a skippable size header. Node's zstd decoder rejects skippable frames and stops after the first frame, so `zstdFileDecoder` decodes frame by frame. Imported 14 Dec at the user's request: 6.2 M read, 3.29 M kept, 6 min; picking a puzzle takes about 0.25 s.
+- **Play it out:** 9 endgame drills (checked by local Stockfish in tests), plus convert and hold positions from the user's games, played against a lazily started Stockfish in the API, at 4 levels.
+- **Self-review:** on the game page the engine stays hidden until the user marks critical moments, or skips. Then it shows found/missed/extra moments and clock use. Lichess study PGN comments merge into existing games on import (status annotated).
+- **Progress:** a Clock tab (critical vs other moves, rushed critical moves, fast mistakes, long thinks on easy moves) and a Rating tab (rating line and training per week).
+- **Guess the move:** for book games (Logical Chess).
+- **Migration:** 0014_coach.
+- **Real data:** 32 s on critical moves vs 23 s on the rest; 12 of 81 critical moves rushed; Chess.com rapid down 12 over 48 games.
+- **Verification:** lint, typecheck and build pass; 244 tests pass.

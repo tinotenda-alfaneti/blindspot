@@ -2,8 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { toWhiteLine } from '@chesslab/chess-domain';
-import { EnginePool } from '../src/engine/pool.js';
-import { parseEngineId, UciEngine } from '../src/engine/uci-engine.js';
+import { EnginePool, parseEngineId, UciEngine } from '@chesslab/engine';
 
 const local = fileURLToPath(
   new URL('../../../.stockfish/stockfish/stockfish-windows-x86-64-universal.exe', import.meta.url),

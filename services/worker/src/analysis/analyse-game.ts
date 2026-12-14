@@ -1,5 +1,5 @@
 import { terminalState, toWhiteLine, type EngineLine, type Side } from '@chesslab/chess-domain';
-import type { EngineId, SearchResult } from '../engine/uci-engine.js';
+import type { EngineId, SearchResult } from '@chesslab/engine';
 
 export interface AnalysisLimits {
   depth: number;
