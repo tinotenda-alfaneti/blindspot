@@ -47,10 +47,29 @@ export function TrainingPage() {
   );
 }
 
+type Outcome = { kind: 'solved'; alternative: boolean } | { kind: 'revealed' };
+
+/** A move shown on the board while solving: the player's or the opponent's reply. */
+interface Shown {
+  uci: string;
+  fen: string;
+}
+
 function Exercise({ exercise }: { exercise: ExerciseDto }) {
   const qc = useQueryClient();
   const [started] = useState(() => Date.now());
-  const [played, setPlayed] = useState<{ uci: string; fen: string } | null>(null);
+  // Correct player moves so far, and every move on the board (player + replies).
+  const [mine, setMine] = useState<string[]>([]);
+  const [shown, setShown] = useState<Shown[]>([]);
+  const [pending, setPending] = useState<Shown | null>(null);
+  const [firstTry, setFirstTry] = useState<string | null>(null);
+  const [retries, setRetries] = useState(0);
+  const [hints, setHints] = useState(0);
+  const [hint, setHint] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const attempt = useMutation({
     mutationFn: api.submitAttempt,
@@ -58,38 +77,93 @@ function Exercise({ exercise }: { exercise: ExerciseDto }) {
   });
   const result = attempt.data;
 
+  const currentFen = shown.at(-1)?.fen ?? exercise.fen;
   const solution = useMemo(
     () => (result ? replaySan(exercise.fen, result.solutionLine) : []),
     [result, exercise.fen],
   );
 
-  function onMove(uci: string) {
-    if (attempt.isPending || result) return;
-    const after = fenAfterUci(exercise.fen, uci);
-    setPlayed({ uci, fen: after ?? exercise.fen });
-    attempt.mutate({ exerciseId: exercise.id, moveUci: uci, timeMs: Date.now() - started });
+  const finish = (o: Outcome, first: string | null, tries: number) => {
+    setOutcome(o);
+    attempt.mutate({
+      exerciseId: exercise.id,
+      moveUci: first,
+      timeMs: Date.now() - started,
+      retries: tries,
+      hints,
+      revealed: o.kind === 'revealed',
+    });
+  };
+
+  async function onMove(uci: string) {
+    if (busy || outcome) return;
+    const after = fenAfterUci(currentFen, uci);
+    if (!after) return;
+    const first = firstTry ?? uci;
+    if (!firstTry) setFirstTry(uci);
+    setPending({ uci, fen: after });
+    setBusy(true);
+    setError(null);
+    try {
+      const check = await api.puzzleCheck(exercise.id, [...mine, uci]);
+      setHint(null);
+      if (check.status === 'wrong') {
+        setRetries((r) => r + 1);
+        setMessage({ tone: 'bad', text: 'Not the move. Try again.' });
+        await wait(550);
+        setPending(null);
+        return;
+      }
+      setPending(null);
+      const played = [...shown, { uci, fen: after }];
+      setMine((m) => [...m, uci]);
+      if (check.status === 'solved') {
+        setShown(played);
+        setMessage(null);
+        finish({ kind: 'solved', alternative: check.alternative }, first, retries);
+        return;
+      }
+      setShown(played);
+      setMessage({ tone: 'good', text: `Good. ${check.reply.san} is the reply. Keep going.` });
+      await wait(450);
+      const replyFen = fenAfterUci(after, check.reply.uci) ?? after;
+      setShown([...played, { uci: check.reply.uci, fen: replyFen }]);
+    } catch (e) {
+      setPending(null);
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
-  // Board shows: the puzzle, then the player's move, then (when stepping) the solution line.
-  let fen = exercise.fen;
-  let lastMove: [string, string] | null = null;
+  async function onHint() {
+    const r = await api.puzzleHint(exercise.id, mine.length);
+    setHints((h) => h + 1);
+    setHint(r.square);
+  }
+
+  // Board: the solving position (with any move being checked), or the solution when stepping.
+  let fen = pending?.fen ?? currentFen;
+  let last: Shown | undefined = pending ?? shown.at(-1);
   if (result && step > 0 && solution[step - 1]) {
     const s = solution[step - 1]!;
     fen = s.fen;
-    lastMove = [s.uci.slice(0, 2), s.uci.slice(2, 4)];
-  } else if (played) {
-    fen = played.fen;
-    lastMove = [played.uci.slice(0, 2), played.uci.slice(2, 4)];
+    last = { uci: s.uci, fen: s.fen };
   }
+  const lastMove: [string, string] | null = last
+    ? [last.uci.slice(0, 2), last.uci.slice(2, 4)]
+    : null;
+  const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
 
   return (
     <div className="training">
       <Board
         fen={fen}
         orientation={exercise.sideToMove}
-        interactive={!played && !attempt.isPending}
+        interactive={!outcome && !busy && yourTurn}
         lastMove={lastMove}
-        onMove={onMove}
+        hint={outcome ? null : hint}
+        onMove={(u) => void onMove(u)}
       />
       <div>
         <div className="card">
@@ -103,26 +177,46 @@ function Exercise({ exercise }: { exercise: ExerciseDto }) {
             <Link to={`/games/${exercise.gameId}`}>{exercise.opponent}</Link>
             {exercise.playedAt ? ` (${formatDate(exercise.playedAt)})` : ''}
           </p>
-          {attempt.isError && (
-            <p className="error">
-              {attempt.error.message}{' '}
-              <button
-                className="button secondary"
-                onClick={() => {
-                  attempt.reset();
-                  setPlayed(null);
-                }}
-              >
-                Try again
-              </button>
-            </p>
+          {!outcome && (
+            <>
+              <div className="puzzle-progress" aria-label="Moves found">
+                {Array.from({ length: exercise.movesToFind }, (_, i) => (
+                  <span key={i} className={i < mine.length ? 'done' : ''} />
+                ))}
+                <span className="muted">
+                  {exercise.movesToFind === 1
+                    ? 'Find the move'
+                    : `Find all ${exercise.movesToFind} moves of the sequence`}
+                </span>
+              </div>
+              {message && (
+                <p className={`puzzle-msg ${message.tone}`} role="status">
+                  {message.text}
+                </p>
+              )}
+              <div className="row">
+                <button className="button secondary" onClick={() => void onHint()} disabled={busy}>
+                  Hint
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => finish({ kind: 'revealed' }, firstTry, retries)}
+                  disabled={busy}
+                >
+                  Show solution
+                </button>
+              </div>
+            </>
           )}
+          {(error || attempt.isError) && <p className="error">{error ?? attempt.error?.message}</p>}
         </div>
-        {result && (
+        {result && outcome && (
           <Feedback
             fen={exercise.fen}
             orientation={exercise.sideToMove}
             result={result}
+            outcome={outcome}
+            helped={retries > 0 || hints > 0}
             step={step}
             setStep={setStep}
             onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
@@ -133,16 +227,21 @@ function Exercise({ exercise }: { exercise: ExerciseDto }) {
   );
 }
 
-const GRADE_TITLE = {
-  best: 'Correct, that was the best move.',
-  acceptable: 'Good move, that works too.',
-  incorrect: 'Not quite.',
-} as const;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function feedbackTitle(outcome: Outcome, helped: boolean, grade: AttemptResponse['grade']) {
+  if (outcome.kind === 'revealed') return 'Here is the solution.';
+  if (helped) return 'Solved, with some help. It will come back tomorrow.';
+  if (outcome.alternative || grade === 'acceptable') return 'Solved. Your move works too.';
+  return 'Solved!';
+}
 
 function Feedback({
   fen,
   orientation,
   result,
+  outcome,
+  helped,
   step,
   setStep,
   onNext,
@@ -150,24 +249,19 @@ function Feedback({
   fen: string;
   orientation: 'white' | 'black';
   result: AttemptResponse;
+  outcome: Outcome;
+  helped: boolean;
   step: number;
   setStep: (n: number) => void;
   onNext: () => void;
 }) {
+  const solved = outcome.kind === 'solved';
   return (
-    <div className={`card feedback-${result.grade}`} role="status">
-      <h2>{GRADE_TITLE[result.grade]}</h2>
+    <div className={`card feedback-${solved && !helped ? 'best' : 'incorrect'}`} role="status">
+      <h2>{feedbackTitle(outcome, helped, result.grade)}</h2>
       <p>
-        You played <strong>{result.playedSan}</strong>.{' '}
-        {result.grade !== 'best' && (
-          <>
-            Best was <strong>{result.bestSan}</strong>
-            {result.acceptableSan.length > 0 && (
-              <> (also fine: {result.acceptableSan.join(', ')})</>
-            )}
-            .
-          </>
-        )}
+        Best was <strong>{result.bestSan}</strong>
+        {result.acceptableSan.length > 0 && <> (also fine: {result.acceptableSan.join(', ')})</>}.
         {result.gameMoveSan && <> In the game you played {result.gameMoveSan}.</>}
       </p>
       <p>{result.explanation}</p>

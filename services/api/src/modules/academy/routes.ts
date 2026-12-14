@@ -84,14 +84,25 @@ export async function academyRoutes(
     const body = validate(CheckRequest, req.body);
     const task = byId.get(id)?.[body.section][body.index];
     if (!task) throw notFound('Task');
+    const solution = () => sanLine(task.fen, task.solution, task.solution.length);
+    if (body.reveal)
+      return {
+        status: 'revealed',
+        reply: null,
+        explanation: task.explanation,
+        solutionSan: solution(),
+      };
+    if (body.moves.length === 0)
+      throw new HttpError(400, 'NO_MOVE', 'Play a move or ask for the solution');
     const r = checkSteps(task, body.moves);
     if (!r) throw new HttpError(400, 'ILLEGAL_MOVE', 'That move is not legal in this position');
-    const over = r.status !== 'continue';
+    // A wrong move reveals nothing: the learner can try again or ask for the solution.
+    const solved = r.status === 'solved';
     return {
       status: r.status,
       reply: r.status === 'continue' ? r.reply : null,
-      explanation: over ? task.explanation : null,
-      solutionSan: over ? sanLine(task.fen, task.solution, task.solution.length) : null,
+      explanation: solved ? task.explanation : null,
+      solutionSan: solved ? solution() : null,
     };
   });
 

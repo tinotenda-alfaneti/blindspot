@@ -18,6 +18,8 @@ export interface BoardProps {
   onMove?: (uci: string) => void;
   /** Squares to highlight (e.g. pieces the player has marked). */
   marked?: string[];
+  /** A square to highlight as a hint (e.g. the piece to move). */
+  hint?: string | null;
   /** Called with the square name whenever a square is clicked. */
   onSquareClick?: (square: string) => void;
 }
@@ -30,6 +32,7 @@ export function Board({
   lastMove,
   onMove,
   marked,
+  hint,
   onSquareClick,
 }: BoardProps) {
   const el = useRef<HTMLDivElement>(null);
@@ -69,7 +72,10 @@ export function Board({
       check: pos.isCheck() ? turn : false,
       lastMove: (lastMove as Key[] | null | undefined) ?? undefined,
       highlight: {
-        custom: new Map((markedKey ? markedKey.split(',') : []).map((k) => [k as Key, 'marked'])),
+        custom: new Map([
+          ...(markedKey ? markedKey.split(',') : []).map((k) => [k as Key, 'marked'] as const),
+          ...(hint ? [[hint as Key, 'hint'] as const] : []),
+        ]),
       },
       movable: {
         free: false,
@@ -87,7 +93,7 @@ export function Board({
         },
       },
     });
-  }, [fen, orientation, interactive, lastMove, pos, markedKey]);
+  }, [fen, orientation, interactive, lastMove, pos, markedKey, hint]);
 
   return (
     <div className="board-wrap">

@@ -45,6 +45,10 @@ Small drops with no concrete reason are no longer reported. New categories: allo
 
 A floating mini-board plays any engine line move by move: it autoplays, steps back and forward, has clickable moves, takes the arrow keys and closes with Esc. "Play" buttons sit on the game page's engine lines, the mistake card ("Best line" and "Their reply"), training feedback and CCTV engine lines. Checked in a real browser over the DevTools protocol. 205 tests pass.
 
+## Multi-move exercises
+
+Training exercises are puzzles: the player finds every move of the sequence and the opponent's replies play automatically. puzzleLine trims the engine line to mate, to the move that completes the material gain, or to the end of a run of checks and captures. Each step goes through POST /training/exercises/:id/check, which records nothing and reveals nothing. A wrong move is taken back with "try again". There's a Hint (highlights the piece to move) and Show solution (give up). Retries, hints or giving up grade the attempt incorrect, so it's reviewed tomorrow. Academy tasks match: a wrong move reveals nothing, and the solution comes only on request ("reveal"); the first try still counts for scoring. 217 tests pass.
+
 ## Last verification (stage 13)
 
 lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.

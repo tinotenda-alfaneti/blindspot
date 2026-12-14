@@ -18,6 +18,8 @@ export const ExerciseDto = z.object({
   playedAt: z.string().nullable(),
   /** True when this exercise has been attempted before. */
   seenBefore: z.boolean(),
+  /** How many of their own moves the player must find. */
+  movesToFind: z.number().int().min(1),
 });
 export type ExerciseDto = z.infer<typeof ExerciseDto>;
 
@@ -30,12 +32,22 @@ export type NextExerciseResponse = z.infer<typeof NextExerciseResponse>;
 
 export const AttemptRequest = z.object({
   exerciseId: z.guid(),
-  moveUci: z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/, 'Invalid UCI move'),
+  /** The player's first try at the first move; null when they gave up without moving. */
+  moveUci: z
+    .string()
+    .regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/, 'Invalid UCI move')
+    .nullable()
+    .default(null),
   timeMs: z
     .number()
     .int()
     .min(0)
     .max(24 * 60 * 60 * 1000),
+  /** Wrong moves made before solving (each was taken back). */
+  retries: z.number().int().min(0).default(0),
+  hints: z.number().int().min(0).default(0),
+  /** The player gave up and asked for the solution. */
+  revealed: z.boolean().default(false),
 });
 export type AttemptRequest = z.infer<typeof AttemptRequest>;
 
@@ -52,6 +64,25 @@ export const AttemptResponse = z.object({
   intervalDays: z.number(),
 });
 export type AttemptResponse = z.infer<typeof AttemptResponse>;
+
+const Uci = z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/, 'Invalid UCI move');
+
+/** The player's own moves so far, checked one step at a time without revealing the line. */
+export const PuzzleCheckRequest = z.object({ moves: z.array(Uci).min(1).max(20) });
+export type PuzzleCheckRequest = z.infer<typeof PuzzleCheckRequest>;
+
+export const PuzzleCheckResponse = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('continue'),
+    reply: z.object({ san: z.string(), uci: z.string() }),
+  }),
+  z.object({ status: z.literal('solved'), alternative: z.boolean() }),
+  z.object({ status: z.literal('wrong') }),
+]);
+export type PuzzleCheckResponse = z.infer<typeof PuzzleCheckResponse>;
+
+export const PuzzleHintResponse = z.object({ square: z.string().nullable() });
+export type PuzzleHintResponse = z.infer<typeof PuzzleHintResponse>;
 
 export const HistoryItem = z.object({
   id: z.string(),

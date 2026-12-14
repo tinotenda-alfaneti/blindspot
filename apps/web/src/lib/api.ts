@@ -26,6 +26,8 @@ import {
   CctvNextResponse,
   type CctvAttemptRequest,
   type AttemptRequest,
+  PuzzleCheckResponse,
+  PuzzleHintResponse,
   ErrorResponse,
   GameDetail,
   GameList,
@@ -87,6 +89,10 @@ export const api = {
   trainingNext: () => request('/training/next', NextExerciseResponse),
   submitAttempt: (a: AttemptRequest) =>
     request('/training/attempts', AttemptResponse, json('POST', a)),
+  puzzleCheck: (id: string, moves: string[]) =>
+    request(`/training/exercises/${id}/check`, PuzzleCheckResponse, json('POST', { moves })),
+  puzzleHint: (id: string, done: number) =>
+    request(`/training/exercises/${id}/hint?done=${done}`, PuzzleHintResponse),
   trainingHistory: (limit = 50) => request(`/training/history?limit=${limit}`, HistoryResponse),
   overview: () => request('/analytics/overview', AnalyticsOverview),
   settings: () => request('/settings', Settings),

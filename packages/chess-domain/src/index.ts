@@ -13,3 +13,4 @@ export * from './phase.js';
 export * from './cctv.js';
 export * from './repertoire.js';
 export * from './academy.js';
+export * from './puzzle.js';

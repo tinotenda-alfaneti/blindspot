@@ -1,15 +1,29 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { gradeAttempt, sanLine, scheduleNext } from '@chesslab/chess-domain';
+import {
+  checkPuzzle,
+  gradeAttempt,
+  playerMoveCount,
+  puzzleHint,
+  puzzleLine,
+  sanLine,
+  scheduleNext,
+} from '@chesslab/chess-domain';
 import {
   AttemptRequest,
   type AttemptResponse,
+  PuzzleCheckRequest,
+  type PuzzleCheckResponse,
+  type PuzzleHintResponse,
   type HistoryResponse,
   type NextExerciseResponse,
 } from '@chesslab/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@chesslab/db';
 import { HttpError, notFound, validate } from '../../http.js';
 import { dueStats, exerciseForAttempt, gameMoveSan, history, nextDue } from './repository.js';
+
+const IdParams = z.object({ id: z.guid() });
+const HintQuery = z.object({ done: z.coerce.number().int().min(0).max(20).default(0) });
 
 const HistoryQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(50) });
 
@@ -34,6 +48,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
             opponent: ex.playerColor === 'black' ? ex.white : ex.black,
             playedAt: ex.playedAt?.toISOString() ?? null,
             seenBefore: Number(ex.attempts ?? 0) > 0,
+            movesToFind: playerMoveCount(puzzleLine(ex.fen, ex.solutionLine)),
           }
         : null,
       dueCount: stats.dueCount,
@@ -41,13 +56,43 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
     };
   });
 
+  const puzzleFor = async (id: string) => {
+    const ex = await exerciseForAttempt(db, LOCAL_USER_ID, id);
+    if (!ex) throw notFound('Exercise');
+    return { fen: ex.fen, solution: ex.solutionLine, acceptableUci: ex.acceptableUci };
+  };
+
+  // Checks a step of the sequence. Nothing is recorded; the attempt is stored at the end.
+  app.post('/training/exercises/:id/check', async (req): Promise<PuzzleCheckResponse> => {
+    const { id } = validate(IdParams, req.params);
+    const { moves } = validate(PuzzleCheckRequest, req.body);
+    const step = checkPuzzle(await puzzleFor(id), moves);
+    if (step.status === 'illegal')
+      throw new HttpError(400, 'ILLEGAL_MOVE', 'That move is not legal in this position');
+    return step;
+  });
+
+  app.get('/training/exercises/:id/hint', async (req): Promise<PuzzleHintResponse> => {
+    const { id } = validate(IdParams, req.params);
+    const { done } = validate(HintQuery, req.query);
+    return { square: puzzleHint(await puzzleFor(id), done) };
+  });
+
   app.post('/training/attempts', async (req): Promise<AttemptResponse> => {
     const body = validate(AttemptRequest, req.body);
     const ex = await exerciseForAttempt(db, LOCAL_USER_ID, body.exerciseId);
     if (!ex) throw notFound('Exercise');
-    const result = gradeAttempt(ex, body.moveUci);
-    if (!result)
+    if (body.moveUci === null && !body.revealed)
+      throw new HttpError(400, 'NO_MOVE', 'Play a move or ask for the solution');
+    const graded =
+      body.moveUci === null
+        ? { grade: 'incorrect' as const, moveUci: '', moveSan: '—' }
+        : gradeAttempt(ex, body.moveUci);
+    if (!graded)
       throw new HttpError(400, 'ILLEGAL_MOVE', 'That move is not legal in this position');
+    // Needing a retry, a hint or the solution means it isn't known yet: review it soon.
+    const helped = body.retries > 0 || body.hints > 0 || body.revealed;
+    const result = helped ? { ...graded, grade: 'incorrect' as const } : graded;
 
     const next = scheduleNext(ex, result.grade, body.timeMs);
     await db.transaction().execute(async (trx) => {

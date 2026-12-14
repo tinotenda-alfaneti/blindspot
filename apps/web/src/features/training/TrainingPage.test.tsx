@@ -1,14 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { TrainingPage } from './TrainingPage';
 
 vi.mock('../../components/Board', () => ({
-  Board: ({ onMove, interactive }: { onMove?: (uci: string) => void; interactive?: boolean }) => (
-    <button disabled={!interactive} onClick={() => onMove?.('d2d3')}>
-      play d3
-    </button>
+  Board: ({
+    onMove,
+    interactive,
+    hint,
+  }: {
+    onMove?: (uci: string) => void;
+    interactive?: boolean;
+    hint?: string | null;
+  }) => (
+    <div data-hint={hint ?? ''} data-testid="board">
+      {['d2d3', 'c4f7', 'h5e5'].map((u) => (
+        <button key={u} disabled={!interactive} onClick={() => onMove?.(u)}>
+          play {u}
+        </button>
+      ))}
+    </div>
   ),
 }));
 
@@ -24,6 +36,7 @@ const exercise = {
   opponent: 'rival',
   playedAt: null,
   seenBefore: false,
+  movesToFind: 2,
 };
 
 function mockApi(next: unknown) {
@@ -33,6 +46,18 @@ function mockApi(next: unknown) {
     vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (url.endsWith('/training/next')) return new Response(JSON.stringify(next));
+      if (url.includes('/hint')) return new Response(JSON.stringify({ square: 'h5' }));
+      if (url.endsWith('/check')) {
+        const moves = (JSON.parse(String(init!.body)) as { moves: string[] }).moves;
+        const last = moves.at(-1);
+        const body =
+          last === 'd2d3'
+            ? { status: 'wrong' }
+            : moves.length === 1
+              ? { status: 'continue', reply: { san: 'Ke7', uci: 'e8e7' } }
+              : { status: 'solved', alternative: false };
+        return new Response(JSON.stringify(body));
+      }
       return new Response(
         JSON.stringify({
           grade: 'incorrect',
@@ -66,18 +91,51 @@ function renderPage() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('TrainingPage', () => {
-  it('submits a move and shows feedback with the solution', async () => {
+  it('says try again on a wrong move and reveals only when asked', async () => {
     const calls = mockApi({ exercise, dueCount: 3, nextDueAt: null });
     renderPage();
     expect(await screen.findByText(exercise.prompt)).toBeTruthy();
-    fireEvent.click(screen.getByText('play d3'));
-    expect(await screen.findByText('Not quite.')).toBeTruthy();
+    fireEvent.click(screen.getByText('play d2d3'));
+    expect(await screen.findByText('Not the move. Try again.')).toBeTruthy();
+    // Nothing is revealed or recorded yet.
+    expect(screen.queryByText(/forced mate in one/)).toBeNull();
+    expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
+
+    await waitFor(() =>
+      expect((screen.getByText('Hint') as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(screen.getByText('Hint'));
+    await waitFor(() => expect(screen.getByTestId('board').dataset.hint).toBe('h5'));
+
+    fireEvent.click(screen.getByText('Show solution'));
+    expect(await screen.findByText('Here is the solution.')).toBeTruthy();
     expect(screen.getByText(/forced mate in one/)).toBeTruthy();
-    expect(screen.getByText('Next review in 1 day.')).toBeTruthy();
     const post = calls.find((c) => c.url.endsWith('/training/attempts'));
-    expect(post?.body).toMatchObject({ exerciseId: exercise.id, moveUci: 'd2d3' });
-    // The board is locked after answering.
-    expect((screen.getByText('play d3') as HTMLButtonElement).disabled).toBe(true);
+    expect(post?.body).toMatchObject({
+      exerciseId: exercise.id,
+      moveUci: 'd2d3',
+      retries: 1,
+      hints: 1,
+      revealed: true,
+    });
+  });
+
+  it('needs the whole sequence: the reply is played, then the next move solves it', async () => {
+    const calls = mockApi({ exercise, dueCount: 3, nextDueAt: null });
+    renderPage();
+    expect(await screen.findByText('Find all 2 moves of the sequence')).toBeTruthy();
+    fireEvent.click(screen.getByText('play c4f7'));
+    expect(await screen.findByText(/Ke7 is the reply. Keep going./)).toBeTruthy();
+    expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
+    await waitFor(() =>
+      expect((screen.getByText('play h5e5') as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(screen.getByText('play h5e5'));
+    expect(await screen.findByText('Solved!')).toBeTruthy();
+    const post = calls.find((c) => c.url.endsWith('/training/attempts'));
+    expect(post?.body).toMatchObject({ moveUci: 'c4f7', retries: 0, hints: 0, revealed: false });
+    const checks = calls.filter((c) => c.url.endsWith('/check')).map((c) => c.body);
+    expect(checks).toEqual([{ moves: ['c4f7'] }, { moves: ['c4f7', 'h5e5'] }]);
   });
 
   it('shows an empty state when nothing is due', async () => {

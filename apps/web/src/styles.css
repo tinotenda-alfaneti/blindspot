@@ -1578,3 +1578,42 @@ a.tile:hover,
 .chips .play-line {
   margin-left: 0;
 }
+cg-board square.hint {
+  background: radial-gradient(rgb(129 182 76 / 0) 45%, rgb(129 182 76 / 0.85) 47%);
+  animation: hint-pulse 1.2s ease-in-out infinite;
+}
+@keyframes hint-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.puzzle-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.puzzle-progress > span:not(.muted) {
+  width: 22px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  transition: background 0.25s var(--ease);
+}
+.puzzle-progress > span.done {
+  background: var(--accent);
+}
+.puzzle-progress .muted {
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+}
+.puzzle-msg {
+  font-weight: 600;
+  animation: page-in 0.2s;
+}
+.puzzle-msg.good {
+  color: var(--accent);
+}
+.puzzle-msg.bad {
+  color: var(--bad);
+}

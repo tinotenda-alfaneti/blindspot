@@ -96,6 +96,46 @@ describe.skipIf(!url)('training API (postgres)', () => {
     ]);
   });
 
+  it('checks puzzle steps and hints without recording or revealing', async () => {
+    const check = (moves: string[]) =>
+      app.inject({
+        method: 'POST',
+        url: `/api/v1/training/exercises/${exerciseId}/check`,
+        payload: { moves },
+      });
+    expect((await check(['d2d3'])).json()).toEqual({ status: 'wrong' });
+    expect((await check(['h5f7'])).json()).toEqual({ status: 'solved', alternative: false });
+    expect((await check(['h5h8'])).statusCode).toBe(400);
+    const hint = (await app.inject(`/api/v1/training/exercises/${exerciseId}/hint?done=0`)).json();
+    expect(hint).toEqual({ square: 'h5' });
+    const next = (await app.inject('/api/v1/training/next')).json();
+    expect(next.exercise.movesToFind).toBe(1);
+    expect(next.dueCount).toBe(1);
+    const hist = (await app.inject('/api/v1/training/history')).json();
+    expect(hist.attempts).toEqual([]);
+  });
+
+  it('schedules tomorrow when solved with help or given up', async () => {
+    const helped = await app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId, moveUci: 'h5f7', timeMs: 4000, hints: 1 },
+    });
+    expect(helped.json()).toMatchObject({ grade: 'incorrect', intervalDays: 1 });
+    const gaveUp = await app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId, moveUci: null, timeMs: 4000, revealed: true },
+    });
+    expect(gaveUp.json()).toMatchObject({ grade: 'incorrect', solutionLine: ['Qxf7#'] });
+    const noMove = await app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId, moveUci: null, timeMs: 1 },
+    });
+    expect(noMove.statusCode).toBe(400);
+  });
+
   it('rejects illegal moves and unknown exercises', async () => {
     const illegal = await attempt('h5h8');
     expect(illegal.statusCode).toBe(400);

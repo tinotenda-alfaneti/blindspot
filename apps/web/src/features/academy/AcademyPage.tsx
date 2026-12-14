@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { fenAfterUci, positionFromFen } from '@chesslab/chess-domain';
 import type { CheckResponse, LessonDto, Section, TaskDto } from '@chesslab/api-contracts';
+import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 
@@ -184,32 +185,61 @@ function Task(props: {
   const [fen, setFen] = useState(task.fen);
   const [last, setLast] = useState<[string, string] | null>(null);
   const [result, setResult] = useState<CheckResponse | null>(null);
+  const [wrong, setWrong] = useState(false);
+  const [missed, setMissed] = useState(false);
   const check = useMutation({
-    mutationFn: (m: string[]) =>
-      api.checkTask(props.lessonId, { section: props.section, index: props.index, moves: m }),
+    mutationFn: (req: { moves: string[]; reveal: boolean }) =>
+      api.checkTask(props.lessonId, { section: props.section, index: props.index, ...req }),
   });
 
   function onMove(uci: string) {
+    const before = { fen, last };
     const next = [...moves, uci];
     const afterMine = fenAfterUci(fen, uci) ?? fen;
     setFen(afterMine);
     setLast([uci.slice(0, 2), uci.slice(2, 4)]);
-    check.mutate(next, {
-      onSuccess: (r) => {
-        if (r.status === 'continue' && r.reply) {
-          setMoves(next);
-          setFen(fenAfterUci(afterMine, r.reply.uci) ?? afterMine);
-          setLast([r.reply.uci.slice(0, 2), r.reply.uci.slice(2, 4)]);
-        } else {
+    setWrong(false);
+    check.mutate(
+      { moves: next, reveal: false },
+      {
+        onSuccess: (r) => {
+          if (r.status === 'continue' && r.reply) {
+            setMoves(next);
+            setFen(fenAfterUci(afterMine, r.reply.uci) ?? afterMine);
+            setLast([r.reply.uci.slice(0, 2), r.reply.uci.slice(2, 4)]);
+          } else if (r.status === 'wrong') {
+            // The first try is what counts; then take the move back and let them think again.
+            if (!missed) props.onFinish('wrong');
+            setMissed(true);
+            setWrong(true);
+            setTimeout(() => {
+              setFen(before.fen);
+              setLast(before.last);
+            }, 500);
+          } else {
+            setResult(r);
+            if (!missed) props.onFinish('solved');
+          }
+        },
+        onError: () => {
+          setFen(before.fen);
+          setLast(before.last);
+        },
+      },
+    );
+  }
+
+  function reveal() {
+    check.mutate(
+      { moves, reveal: true },
+      {
+        onSuccess: (r) => {
           setResult(r);
-          props.onFinish(r.status === 'solved' ? 'solved' : 'wrong');
-        }
+          if (!missed) props.onFinish('wrong');
+          setMissed(true);
+        },
       },
-      onError: () => {
-        setFen(fen);
-        setLast(null);
-      },
-    });
+    );
   }
 
   function reset() {
@@ -217,6 +247,7 @@ function Task(props: {
     setFen(task.fen);
     setLast(null);
     setResult(null);
+    setWrong(false);
   }
 
   return (
@@ -234,16 +265,54 @@ function Task(props: {
           {task.moves > 1 ? ` · ${task.moves} moves` : ''}
         </p>
         <p>{task.prompt}</p>
+        {!result && (
+          <>
+            {wrong && (
+              <p className="puzzle-msg bad" role="status">
+                Not the move. Try again.
+              </p>
+            )}
+            {moves.length > 0 && !wrong && (
+              <p className="puzzle-msg good" role="status">
+                Good. Keep going.
+              </p>
+            )}
+            <div className="row">
+              <button className="button secondary" onClick={reveal} disabled={check.isPending}>
+                Show solution
+              </button>
+            </div>
+          </>
+        )}
         {result && (
           <div role="status">
             <p>
-              <strong>{result.status === 'solved' ? '✓ Correct' : '✗ Not quite'}</strong>
+              <strong>
+                {result.status === 'solved'
+                  ? missed
+                    ? '✓ Solved on a later try'
+                    : '✓ Correct'
+                  : 'Here is the solution'}
+              </strong>
             </p>
-            {result.solutionSan && <p>Solution: {result.solutionSan.join(' ')}</p>}
+            {result.solutionSan && (
+              <p>
+                Solution: {result.solutionSan.join(' ')}{' '}
+                <PlayLineButton
+                  label="Play line"
+                  line={{
+                    fen: task.fen,
+                    san: result.solutionSan,
+                    title: task.prompt,
+                    orientation: side,
+                  }}
+                />
+              </p>
+            )}
             {result.explanation && <p className="muted">{result.explanation}</p>}
-            {props.retry && result.status === 'wrong' && (
+            {props.retry && result.status === 'revealed' && (
               <button className="button secondary" onClick={reset}>
-                Try again
+                Try it yourself
               </button>
             )}
           </div>

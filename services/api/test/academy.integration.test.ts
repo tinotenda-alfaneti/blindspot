@@ -49,7 +49,22 @@ describe.skipIf(!url)('academy API (postgres)', () => {
     });
     const solved = (await check('exercises', 0, ['b5c7', 'c7a8'])).json();
     expect(solved).toMatchObject({ status: 'solved', solutionSan: ['Nc7+', 'Kd7', 'Nxa8'] });
-    expect((await check('exercises', 0, ['b5d6'])).json().status).toBe('wrong');
+    // A wrong move reveals nothing; the solution only comes on request.
+    expect((await check('exercises', 0, ['b5d6'])).json()).toEqual({
+      status: 'wrong',
+      reply: null,
+      explanation: null,
+      solutionSan: null,
+    });
+    const revealed = await app.inject({
+      method: 'POST',
+      url: '/api/v1/academy/tactics-basics/check',
+      payload: { section: 'exercises', index: 0, moves: [], reveal: true },
+    });
+    expect(revealed.json()).toMatchObject({
+      status: 'revealed',
+      solutionSan: ['Nc7+', 'Kd7', 'Nxa8'],
+    });
     expect((await check('exercises', 0, ['b5b6'])).statusCode).toBe(400);
     expect((await check('exercises', 99, ['b5c7'])).statusCode).toBe(404);
   });

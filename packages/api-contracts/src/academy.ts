@@ -74,14 +74,17 @@ export type Section = z.infer<typeof Section>;
 export const CheckRequest = z.object({
   section: Section,
   index: z.number().int().min(0),
-  moves: z.array(Uci).min(1).max(20),
+  /** The player's moves so far (may be empty when asking for the solution). */
+  moves: z.array(Uci).max(20),
+  /** Give up and get the solution. */
+  reveal: z.boolean().default(false),
 });
 export type CheckRequest = z.infer<typeof CheckRequest>;
 
 export const CheckResponse = z.object({
-  status: z.enum(['continue', 'solved', 'wrong']),
+  status: z.enum(['continue', 'solved', 'wrong', 'revealed']),
   reply: z.object({ uci: z.string(), san: z.string() }).nullable(),
-  /** Shown once the task is over (solved or wrong). */
+  /** Shown once the task is solved or the solution is asked for; never on a wrong move. */
   explanation: z.string().nullable(),
   solutionSan: z.array(z.string()).nullable(),
 });
