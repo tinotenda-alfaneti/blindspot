@@ -55,7 +55,7 @@ export function EvalGraph({ points, mistakes, currentPly, onSelect }: Props) {
         {hover !== null && (
           <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={PAD} y2={H - PAD} />
         )}
-        <path className="series" d={path} />
+        <path className="series" pathLength={1} d={path} />
         {mistakes.map((m) => {
           const p = byPly.get(m.ply);
           if (!p || p.win === null) return null;

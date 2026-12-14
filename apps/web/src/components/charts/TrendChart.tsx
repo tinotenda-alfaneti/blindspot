@@ -49,7 +49,7 @@ export function TrendChart({
         <text x={PAD.l - 4} y={y(max / 1.2) + 4} textAnchor="end">
           {format(max / 1.2)}
         </text>
-        <path className="series" d={d} />
+        <path className="series" pathLength={1} d={d} />
         {points.map((p, i) =>
           p.value === null ? null : (
             <circle key={i} className="dot" cx={x(i)} cy={y(p.value)} r={hover === i ? 6 : 4.5} />

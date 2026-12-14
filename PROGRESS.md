@@ -35,7 +35,7 @@
 
 ## UI redesign (after stage 13)
 
-Dark, board-first design: grouped left sidebar with icons (drawer on mobile), chunky green buttons, green board (own colours), player bars, an eval bar that flips with the board, a two-column move table, a hero card with stat tiles on Home, pill badges, step counters and segmented tabs. Pages keep their class names. Checked by screenshots (1440px and 600px): Home, Games, Game, Training, CCTV, Repertoire, Progress. lint, typecheck and build pass; 196 tests pass.
+Dark, board-first design: grouped left sidebar with icons (drawer on mobile), chunky green buttons, green board (own colours), player bars, an eval bar that flips with the board, a two-column move table, a hero card with stat tiles on Home, pill badges, step counters and segmented tabs. Pages keep their class names. Checked by screenshots (1440px and 600px): Home, Games, Game, Training, CCTV, Repertoire, Progress. Progress pass 2: stats strip with sparklines and better/worse chips, details split into Mistakes / Training / Games tabs. Softer cards. Motion: cards rise in sequence, bars grow, numbers count up, chart lines draw in; elements holding a board only fade, since chessground caches its bounds. Everything is off with reduced motion. lint, typecheck and build pass; 197 tests pass.
 
 ## Last verification (stage 13)
 

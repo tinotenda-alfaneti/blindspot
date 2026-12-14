@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import type { AnalyticsOverview, TrendBucket } from '@chesslab/api-contracts';
-import { BarList, TrendChart } from '../../components/charts/TrendChart';
+import type { AnalyticsOverview } from '@chesslab/api-contracts';
+import { BarList } from '../../components/charts/TrendChart';
+import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';
-import { trendTakeaway } from '../../lib/insight';
 import { categoryLabel } from '../../lib/labels';
 
 type TrendKey = 'blunders' | 'missedTactics' | 'missedThreats' | 'hangingPieces';
@@ -28,72 +29,89 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
+type Tab = 'mistakes' | 'training' | 'games';
+const TABS: [Tab, string][] = [
+  ['mistakes', 'Mistakes'],
+  ['training', 'Training'],
+  ['games', 'Games'],
+];
+
 function Progress({ o }: { o: AnalyticsOverview }) {
-  const label = (t: TrendBucket) => `${shortDate(t.from)}–${shortDate(t.to)}`;
+  const [tab, setTab] = useState<Tab>('mistakes');
   return (
     <section>
-      <h1>Progress</h1>
-      <p className="muted">
-        Based on {o.games.analysed} analysed game{o.games.analysed === 1 ? '' : 's'}, grouped in
-        tens (oldest first).
-      </p>
+      <div className="page-head">
+        <h1>Progress</h1>
+        <span className="muted">
+          {o.games.analysed} analysed game{o.games.analysed === 1 ? '' : 's'} · grouped in tens
+        </span>
+      </div>
 
-      <div className="grid">
+      <div className="kpis">
         {TRENDS.map(({ key, title }) => (
-          <div className="card" key={key}>
-            <h2>{title}</h2>
-            <p className="takeaway">{trendTakeaway(o.trends, key)}</p>
-            {o.trends.length >= 2 ? (
-              <TrendChart
-                ariaLabel={title}
-                points={o.trends.map((t) => ({ label: label(t), value: t[key] }))}
-                format={(v) => v.toFixed(1)}
-              />
-            ) : o.trends.length === 1 ? (
-              <p>
-                <span className="stat">{num(o.trends[0]![key])}</span>{' '}
-                <span className="muted">so far</span>
-              </p>
-            ) : (
-              <p className="muted">No analysed games yet.</p>
-            )}
-          </div>
+          <Kpi key={key} title={title} values={o.trends.map((t) => t[key])} />
         ))}
       </div>
 
-      <div className="grid">
-        <div className="card">
-          <h2>Recurring mistakes</h2>
-          <p className="takeaway muted">
-            Per game, before vs after you started training each kind of mistake.
-          </p>
-          {o.recurring.length === 0 ? (
-            <p className="muted">Train some exercises to start measuring this.</p>
-          ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Mistake</th>
-                  <th>Before</th>
-                  <th>After</th>
-                  <th>Games</th>
-                </tr>
-              </thead>
-              <tbody>
-                {o.recurring.map((r) => (
-                  <tr key={r.category}>
-                    <td>{categoryLabel(r.category)}</td>
-                    <td>{num(r.before, 2)}</td>
-                    <td>{num(r.after, 2)}</td>
-                    <td className="muted">
-                      {r.gamesBefore} / {r.gamesAfter}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+      <div className="segmented" role="tablist" aria-label="Progress sections">
+        {TABS.map(([t, label]) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            className={tab === t ? 'active' : ''}
+            onClick={() => setTab(t)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="tab-panel" key={tab} role="tabpanel">
+        {tab === 'mistakes' && <MistakesTab o={o} />}
+        {tab === 'training' && <TrainingTab o={o} />}
+        {tab === 'games' && <GamesTab o={o} />}
+      </div>
+    </section>
+  );
+}
+
+/** Lower is better for every tracked rate, so a drop is shown as an improvement. */
+function Kpi({ title, values }: { title: string; values: (number | null)[] }) {
+  const known = values.filter((v): v is number => v !== null);
+  const latest = known.at(-1);
+  const first = known[0];
+  const delta = known.length >= 2 ? latest! - first! : null;
+  const trend =
+    delta === null ? null : Math.abs(delta) < 0.05 ? 'flat' : delta < 0 ? 'better' : 'worse';
+  return (
+    <div className="card kpi">
+      <div className="kpi-title">{title}</div>
+      <div className="kpi-row">
+        <div className="stat">
+          {latest === undefined ? '—' : <CountUp value={latest} format={(v) => v.toFixed(1)} />}
         </div>
+        <Sparkline values={values} label={title} />
+      </div>
+      {trend ? (
+        <span className={`delta delta-${trend}`}>
+          {trend === 'flat'
+            ? 'Steady'
+            : `${trend === 'better' ? '↓' : '↑'} ${Math.abs(delta!).toFixed(1)} · ${trend}`}
+        </span>
+      ) : (
+        <span className="delta delta-flat">
+          {known.length === 1 ? 'First 10 games' : 'No games yet'}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function MistakesTab({ o }: { o: AnalyticsOverview }) {
+  return (
+    <>
+      <div className="grid two">
         <div className="card">
           <h2>Mistakes by type</h2>
           {o.mistakesByCategory.length === 0 ? (
@@ -108,11 +126,72 @@ function Progress({ o }: { o: AnalyticsOverview }) {
             />
           )}
         </div>
-      </div>
-
-      <div className="grid">
         <div className="card">
-          <h2>Exercise accuracy</h2>
+          <h2>When they happen</h2>
+          <BarList
+            rows={o.phases.map((p) => ({ label: p.phase, value: p.mistakes }))}
+            format={(v) => String(v)}
+          />
+        </div>
+      </div>
+      <div className="card">
+        <h2>Is training working?</h2>
+        <p className="takeaway">
+          Mistakes per game of each kind, before and after you started training it.
+        </p>
+        {o.recurring.length === 0 ? (
+          <p className="muted">Train some exercises to start measuring this.</p>
+        ) : (
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Mistake</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Games (before / after)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {o.recurring.map((r) => (
+                <tr key={r.category}>
+                  <td>{categoryLabel(r.category)}</td>
+                  <td>{num(r.before, 2)}</td>
+                  <td>{num(r.after, 2)}</td>
+                  <td className="muted">
+                    {r.gamesBefore} / {r.gamesAfter}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </>
+  );
+}
+
+function TrainingTab({ o }: { o: AnalyticsOverview }) {
+  const max = Math.max(1, ...o.consistency.days.map((x) => x.attempts));
+  return (
+    <>
+      <div className="grid three">
+        <Figure label="Day streak" value={o.consistency.streak} format={(v) => v.toFixed(0)} />
+        <Figure
+          label="New positions solved"
+          value={o.familiarity.firstTry.accuracy}
+          format={pctOf}
+          note={`${o.familiarity.firstTry.attempts} tries`}
+        />
+        <Figure
+          label="Reviews solved"
+          value={o.familiarity.review.accuracy}
+          format={pctOf}
+          note={`${o.familiarity.review.attempts} tries`}
+        />
+      </div>
+      <div className="grid two">
+        <div className="card">
+          <h2>Accuracy by mistake type</h2>
           {o.exerciseAccuracy.length === 0 ? (
             <p className="muted">No exercises attempted yet.</p>
           ) : (
@@ -126,45 +205,77 @@ function Progress({ o }: { o: AnalyticsOverview }) {
             />
           )}
           <p className="takeaway">
-            New positions: <strong>{pct(o.familiarity.firstTry.accuracy)}</strong> (
-            {o.familiarity.firstTry.attempts}) · Reviews:{' '}
-            <strong>{pct(o.familiarity.review.accuracy)}</strong> ({o.familiarity.review.attempts})
-          </p>
-          <p className="muted takeaway">
-            Accuracy on new positions shows real pattern recognition; reviews can also reflect
-            memory.
+            New positions show real pattern recognition; reviews can also reflect memory.
           </p>
         </div>
-        <CctvCard cctv={o.cctv} />
         <div className="card">
-          <h2>When mistakes happen</h2>
-          <BarList
-            rows={o.phases.map((p) => ({ label: p.phase, value: p.mistakes }))}
-            format={(v) => String(v)}
-          />
-          <p className="takeaway">
-            {o.endgame.games === 0
-              ? 'No analysed game has reached an endgame yet.'
-              : `Endgames reached: ${o.endgame.games} · you scored ${pct(o.endgame.score)} · ${num(o.endgame.mistakesPerGame)} mistakes per endgame.`}
-          </p>
-          <p className="takeaway">
-            {o.timePressure.lowClockMoves === 0
-              ? 'No moves played with under 10% of your clock left yet.'
-              : `With under 10% of your clock left: ${num(o.timePressure.lowClockRate)} mistakes per 100 moves (${o.timePressure.lowClockMoves} moves), vs ${num(o.timePressure.normalRate)} otherwise.`}
-          </p>
+          <h2>Last 14 days</h2>
+          <div className="days" role="img" aria-label="Exercises attempted per day, last 14 days">
+            {o.consistency.days.map((d) => (
+              <div
+                key={d.date}
+                className="day"
+                title={`${shortDate(d.date)}: ${d.attempts} attempt${d.attempts === 1 ? '' : 's'}`}
+              >
+                <span
+                  style={{ height: `${d.attempts ? Math.max(8, (d.attempts / max) * 100) : 0}%` }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="legend">
+            <span>{shortDate(o.consistency.days[0]?.date ?? null)}</span>
+            <span style={{ marginLeft: 'auto' }}>today · {o.training.due} due</span>
+          </div>
         </div>
       </div>
+      <CctvCard cctv={o.cctv} />
+    </>
+  );
+}
 
-      <div className="grid">
-        <div className="card">
-          <h2>Openings</h2>
+function GamesTab({ o }: { o: AnalyticsOverview }) {
+  return (
+    <>
+      <div className="grid three">
+        <Figure
+          label="Endgame score"
+          value={o.endgame.games ? o.endgame.score : null}
+          format={pctOf}
+          note={
+            o.endgame.games
+              ? `${o.endgame.games} endgame${o.endgame.games === 1 ? '' : 's'} · ${num(o.endgame.mistakesPerGame)} mistakes each`
+              : 'No endgames reached yet'
+          }
+        />
+        <Figure
+          label="Mistakes / 100 moves, low clock"
+          value={o.timePressure.lowClockMoves ? o.timePressure.lowClockRate : null}
+          format={(v) => v.toFixed(1)}
+          note={
+            o.timePressure.lowClockMoves
+              ? `${o.timePressure.lowClockMoves} moves under 10% of your clock`
+              : 'No moves under 10% of your clock yet'
+          }
+        />
+        <Figure
+          label="Mistakes / 100 moves, otherwise"
+          value={o.timePressure.normalRate}
+          format={(v) => v.toFixed(1)}
+        />
+      </div>
+      <div className="card">
+        <h2>Openings</h2>
+        {o.openings.length === 0 ? (
+          <p className="muted">No analysed games yet.</p>
+        ) : (
           <table className="table">
             <thead>
               <tr>
                 <th>Opening</th>
                 <th>Games</th>
                 <th>Score</th>
-                <th>Mistakes in first 15 moves</th>
+                <th>Early mistakes</th>
               </tr>
             </thead>
             <tbody>
@@ -178,36 +289,31 @@ function Progress({ o }: { o: AnalyticsOverview }) {
               ))}
             </tbody>
           </table>
-        </div>
-        <div className="card">
-          <h2>Training consistency</h2>
-          <p className="takeaway">
-            Streak: <strong>{o.consistency.streak}</strong> day
-            {o.consistency.streak === 1 ? '' : 's'} · {o.training.due} exercises due
-          </p>
-          <div className="days" role="img" aria-label="Exercises attempted per day, last 14 days">
-            {o.consistency.days.map((d) => {
-              const max = Math.max(1, ...o.consistency.days.map((x) => x.attempts));
-              return (
-                <div
-                  key={d.date}
-                  className="day"
-                  title={`${shortDate(d.date)}: ${d.attempts} attempt${d.attempts === 1 ? '' : 's'}`}
-                >
-                  <span
-                    style={{ height: `${d.attempts ? Math.max(8, (d.attempts / max) * 100) : 0}%` }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-          <div className="legend">
-            <span>{shortDate(o.consistency.days[0]?.date ?? null)}</span>
-            <span style={{ marginLeft: 'auto' }}>today</span>
-          </div>
-        </div>
+        )}
       </div>
-    </section>
+    </>
+  );
+}
+
+const pctOf = (v: number) => `${Math.round(v * 100)}%`;
+
+function Figure({
+  label,
+  value,
+  format,
+  note,
+}: {
+  label: string;
+  value: number | null;
+  format: (v: number) => string;
+  note?: string;
+}) {
+  return (
+    <div className="card figure">
+      <div className="kpi-title">{label}</div>
+      <div className="stat">{value === null ? '—' : <CountUp value={value} format={format} />}</div>
+      {note && <div className="muted small">{note}</div>}
+    </div>
   );
 }
 
