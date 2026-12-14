@@ -79,5 +79,243 @@
     "why": "The two rook-ending positions every player should know.",
     "learn": "Build a bridge to win; defend on the third rank to draw.",
     "lastVerified": null
+  },
+  {
+    "id": "lichess-hanging-piece",
+    "title": "Lichess puzzles: Hanging piece",
+    "url": "https://lichess.org/training/hangingPiece",
+    "source": "official",
+    "topic": "tactics",
+    "subtopic": "hanging pieces",
+    "needs": [
+      "hanging_pieces",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Puzzles built around undefended pieces train you to notice what is loose on the board, yours and your opponent's.",
+    "learn": "Before every move, check which pieces are attacked and which are defended.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-defensive-move",
+    "title": "Lichess puzzles: Defensive move",
+    "url": "https://lichess.org/training/defensiveMove",
+    "source": "official",
+    "topic": "defence",
+    "subtopic": "threats",
+    "needs": [
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "In these puzzles the only good move answers the opponent's threat, which is exactly the skill that was missing in your games.",
+    "learn": "Ask what your opponent threatens before you look for your own plans.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-fork",
+    "title": "Lichess puzzles: Fork",
+    "url": "https://lichess.org/training/fork",
+    "source": "official",
+    "topic": "tactics",
+    "subtopic": "forks",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Forks are the most common way to win material at club level.",
+    "learn": "Look for moves that attack two things at once, especially with checks.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-pin",
+    "title": "Lichess puzzles: Pin",
+    "url": "https://lichess.org/training/pin",
+    "source": "official",
+    "topic": "tactics",
+    "subtopic": "pins",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Pins win material when the pinned piece is attacked again.",
+    "learn": "Spot pieces lined up with their king or queen, and pile up on the pinned piece.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-skewer",
+    "title": "Lichess puzzles: Skewer",
+    "url": "https://lichess.org/training/skewer",
+    "source": "official",
+    "topic": "tactics",
+    "subtopic": "skewers",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Skewers win the piece behind a valuable one, often the queen behind the king.",
+    "learn": "Look for king and queen, or king and rook, on the same line.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-discovered-attack",
+    "title": "Lichess puzzles: Discovered attack",
+    "url": "https://lichess.org/training/discoveredAttack",
+    "source": "official",
+    "topic": "tactics",
+    "subtopic": "discovered attacks",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Discovered attacks are easy to miss because the attacking piece is not the one that moves.",
+    "learn": "When a piece moves, check what it uncovers behind it.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-mate-in-1",
+    "title": "Lichess puzzles: Mate in 1",
+    "url": "https://lichess.org/training/mateIn1",
+    "source": "official",
+    "topic": "checkmate",
+    "subtopic": "mate in 1",
+    "needs": [
+      "checkmates"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Fast pattern practice for spotting mates you are currently missing.",
+    "learn": "Check every check: count the king's escape squares.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-mate-in-2",
+    "title": "Lichess puzzles: Mate in 2",
+    "url": "https://lichess.org/training/mateIn2",
+    "source": "official",
+    "topic": "checkmate",
+    "subtopic": "mate in 2",
+    "needs": [
+      "checkmates"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Two-move mates train you to calculate forcing lines to the end.",
+    "learn": "Look at checks first, then captures, then threats.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-back-rank-mate",
+    "title": "Lichess puzzles: Back rank mate",
+    "url": "https://lichess.org/training/backRankMate",
+    "source": "official",
+    "topic": "checkmate",
+    "subtopic": "back rank",
+    "needs": [
+      "checkmates",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "The back-rank mate is one of the most common ways games end suddenly, for both sides.",
+    "learn": "Watch kings trapped behind their own pawns, and give your own king an escape square.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-advantage",
+    "title": "Lichess puzzles: Advantage",
+    "url": "https://lichess.org/training/advantage",
+    "source": "official",
+    "topic": "calculation",
+    "subtopic": "converting",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "These puzzles reward finding the move that turns a better position into a winning one.",
+    "learn": "When you are better, look for the most forcing continuation before playing a quiet move.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-pawn-endgame",
+    "title": "Lichess puzzles: Pawn endgame",
+    "url": "https://lichess.org/training/pawnEndgame",
+    "source": "official",
+    "topic": "endgame",
+    "subtopic": "king and pawn",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Pawn endings are decided by exact calculation and a few key rules.",
+    "learn": "Use the king actively and count tempi.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-rook-endgame",
+    "title": "Lichess puzzles: Rook endgame",
+    "url": "https://lichess.org/training/rookEndgame",
+    "source": "official",
+    "topic": "endgame",
+    "subtopic": "rook endings",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [],
+    "type": "puzzles",
+    "why": "Rook endings are the most common endings; small technique makes a big difference.",
+    "learn": "Activate the rook, cut off the enemy king, and check from a distance.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
+  },
+  {
+    "id": "lichess-practice",
+    "title": "Lichess Practice",
+    "url": "https://lichess.org/practice",
+    "source": "official",
+    "topic": "fundamentals",
+    "subtopic": "practice",
+    "needs": [
+      "tactics",
+      "checkmates",
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "practice",
+    "why": "Lichess Practice has interactive lessons on checkmate patterns, fundamental tactics and endgames.",
+    "learn": "Work through the chapter that matches your weakness.",
+    "lastVerified": "2026-12-13",
+    "verifiedBy": "source"
   }
 ]

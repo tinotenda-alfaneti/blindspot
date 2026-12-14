@@ -21,6 +21,7 @@ export default tseslint.config(
         fetch: 'readonly',
         AbortSignal: 'readonly',
         setTimeout: 'readonly',
+        process: 'readonly',
       },
     },
   },

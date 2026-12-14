@@ -26,11 +26,13 @@ export const ResourceFile = z.object({
   /** Why it helps and what to take from it, shown with the recommendation. */
   why: z.string().min(1),
   learn: z.string().min(1),
-  /** ISO date the URL was last fetched and checked; required for external resources. */
+  /** ISO date the URL was last checked; required for external resources. */
   lastVerified: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
+  /** fetch: the page answered 200. source: the path was confirmed in the site's open-source code. */
+  verifiedBy: z.enum(['fetch', 'source']).optional(),
 });
 export type ResourceFile = z.infer<typeof ResourceFile>;
 export const ResourceCatalogue = z.array(ResourceFile);

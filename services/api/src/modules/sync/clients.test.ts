@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fetchChesscomPgns, fetchLichessPgn, SyncError, type FetchLike } from './clients.js';
+import {
+  fetchChesscomPgns,
+  fetchLichessPgn,
+  SyncError,
+  USER_AGENT,
+  type FetchLike,
+} from './clients.js';
 import { isFinishedStandardGame } from './service.js';
 
 type Routes = Record<string, { status?: number; body: unknown }>;
@@ -53,6 +59,25 @@ describe('lichess client', () => {
     await expect(fetchLichessPgn(fetch, 'slow', null)).rejects.toMatchObject({
       code: 'RATE_LIMITED',
     });
+  });
+});
+
+describe('client identity', () => {
+  it('does not look like a crawler or bare HTTP library to Lichess', () => {
+    // From lila's HttpFilter crawler list; a match turns the games export into a 404.
+    const crawler =
+      /bot\/|Bot\/|HeadlessChrome|okhttp|axios|undici|wget|curl|python-requests|aiohttp|python-urllib|python-httpx|Bot|bot|Spider|spider|crawler|Crawler/;
+    expect(USER_AGENT).not.toMatch(crawler);
+  });
+
+  it('explains a 403 from bot protection', async () => {
+    const fetch: FetchLike = async () => ({
+      ok: false,
+      status: 403,
+      text: async () => '',
+      json: async () => ({}),
+    });
+    await expect(fetchLichessPgn(fetch, 'th3atarist', null)).rejects.toThrow(/bot protection/);
   });
 });
 

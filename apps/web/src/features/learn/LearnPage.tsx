@@ -249,7 +249,10 @@ function Catalogue({
                     ? 'Lichess'
                     : 'Community'}
                 {r.lastVerified && (
-                  <div className="muted">checked {formatDate(r.lastVerified)}</div>
+                  <div className="muted">
+                    {r.verifiedBy === 'source' ? 'confirmed in Lichess source' : 'checked'}{' '}
+                    {formatDate(r.lastVerified)}
+                  </div>
                 )}
               </td>
               <td>{statuses[r.id] ? STATUS[statuses[r.id]!] : '—'}</td>

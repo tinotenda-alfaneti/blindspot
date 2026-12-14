@@ -19,8 +19,12 @@ export class SyncError extends Error {
   }
 }
 
-/** Generic client identity: no personal details are sent to either site. */
-const USER_AGENT = 'ChessLab (self-hosted, open source)';
+/**
+ * Generic client identity: no personal details are sent to either site. It must not look like a
+ * crawler or a bare HTTP library: Lichess answers the games export with 404 to user agents that
+ * match its crawler list (which includes curl, wget, axios, undici, okhttp and anything with bot/).
+ */
+export const USER_AGENT = 'ChessLab (self-hosted, open source)';
 const TIMEOUT_MS = 120_000;
 
 async function get(fetch: FetchLike, url: string, accept: string, site: string, user: string) {
@@ -34,6 +38,12 @@ async function get(fetch: FetchLike, url: string, accept: string, site: string, 
     throw new SyncError('UPSTREAM', `Could not reach ${site}: ${(err as Error).message}`);
   }
   if (res.status === 404) throw new SyncError('USER_NOT_FOUND', `${site} has no user "${user}"`);
+  if (res.status === 403) {
+    throw new SyncError(
+      'UPSTREAM',
+      `${site} refused the request (HTTP 403), probably its bot protection. Try again later, or download your games as PGN on ${site} and import the file.`,
+    );
+  }
   if (res.status === 429) {
     throw new SyncError('RATE_LIMITED', `${site} is rate limiting requests; try again in a minute`);
   }

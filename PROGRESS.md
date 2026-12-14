@@ -1,7 +1,7 @@
 # Progress
 
 **Current stage:** All 13 stages built.
-**Next step:** With the user's OK, run node scripts/verify-resources.mjs. It fetches 13 lichess.org pages once each, 1 per second, no account or API; then review the titles it prints and commit content/resources.json. After that: polish from real use (user's chess review of Academy content, clicking through CCTV, Repertoire and Academy in a browser).
+**Next step:** Polish from real use: the user's chess review of Academy content; clicking through CCTV, Repertoire, Academy and Learn in a browser; the first real Lichess sync by the user.
 
 ## Stage checklist
 
@@ -21,14 +21,14 @@
 
 ## Open issues
 
-- **Lichess resources are not verified yet**: 13 candidates in content/resources.candidates.json; the served catalogue has only the 5 internal Academy lessons until the verify script runs (needs user OK).
+- Lichess pages answer automated fetches with a 403 bot challenge, so the 13 resources were verified with `node scripts/verify-resources.mjs --source`, against lila's routes and puzzle-theme list on GitHub (verifiedBy: source).
 - **Academy content needs the user's chess review** (6 lessons in content/academy/). Rules check: legal, mates, material. Stockfish check: every accepted answer within 10 win% of best, plus a control that a known wrong move is flagged.
 - **User rule:** never call the Chess.com/Lichess APIs or run analysis unasked (risk of looking like cheating during live games). Stage 9 sync must be manual, finished games only, auto-sync off.
 
 - npm 11 blocks esbuild's postinstall script (harmless).
 - `docs/product/spec.md` is a condensed copy of the spec.
 - Analysis speed: about 2.5 s per position at depth 18 with 1 thread in Docker on Windows (~3 min for a 40-move game). Tune with ANALYSIS_DEPTH / ENGINE_THREADS if it's too slow.
-- Lichess game export (/api/games/user/th3atarist) returned 404 although the account exists (60 games). Investigate in stage 9. Chess.com archives work.
+- Lichess games export 404, explained: lila wraps /api/games/user in NoCrawlers, and my curl test request's user agent matched its crawler list. The ChessLab sync user agent does not match (there is a test for this). Not yet tried live. A 403 (bot protection) now gives a clear message suggesting a PGN download.
 - Your 3 most recent Chess.com games are imported and analysed in the local Docker DB (real-data check of the classifier).
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
