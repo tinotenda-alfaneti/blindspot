@@ -6,7 +6,24 @@ import { ProgressPage } from './ProgressPage';
 
 afterEach(() => vi.unstubAllGlobals());
 
+const piece = (piece: string, moves: number, mistakes: number, missed: number) => ({
+  piece,
+  moves,
+  mistakes,
+  blunders: mistakes,
+  rate: moves ? Math.round((mistakes * 1000) / moves) / 10 : null,
+  missed,
+});
 const overview = {
+  scope: { timeClasses: ['rapid', 'classical'], excludedGames: 37 },
+  pieces: [
+    piece('pawn', 80, 1, 0),
+    piece('knight', 40, 2, 5),
+    piece('bishop', 30, 1, 1),
+    piece('rook', 25, 1, 0),
+    piece('queen', 30, 4, 1),
+    piece('king', 10, 0, 0),
+  ],
   games: { total: 63, analysed: 4, pendingAnalyses: 0 },
   training: { exercises: 5, due: 0, attempts: 5, accuracy: 0.8 },
   trends: [
@@ -107,6 +124,13 @@ describe('ProgressPage', () => {
     );
     expect(await screen.findByText('Blunders per game')).toBeTruthy();
     expect(screen.getByText('Mistakes by type')).toBeTruthy();
+    expect(screen.getByText(/Counting rapid and classical games only/)).toBeTruthy();
+    expect(screen.getByText(/37 other games left out/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
+    // Queen: 4 mistakes in 30 moves; the better move was most often a knight move.
+    expect(await screen.findByText('Riskiest piece to move')).toBeTruthy();
+    expect(screen.getByText(/mistakes per 100 queen moves/)).toBeTruthy();
+    expect(screen.getByText(/the better move was a knight move/)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Training' }));
     expect(screen.getByText('Day streak')).toBeTruthy();
     expect(screen.queryByText('Mistakes by type')).toBeNull();

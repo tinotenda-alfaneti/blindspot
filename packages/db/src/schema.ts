@@ -8,6 +8,8 @@ export interface UserSettings {
   lichessUsername?: string;
   chesscomUsername?: string;
   analyseSynced?: boolean;
+  /** Time classes that count in the metrics (default rapid + classical). */
+  timeClasses?: string[];
   /** ISO time each source was last synced successfully. */
   sync?: { lichess?: string; chesscom?: string };
 }

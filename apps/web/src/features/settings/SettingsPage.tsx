@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Settings } from '@chesslab/api-contracts';
+import type { Settings, TimeClass } from '@chesslab/api-contracts';
+
+const TIME_CLASSES: [TimeClass, string][] = [
+  ['bullet', 'Bullet (under 3 min)'],
+  ['blitz', 'Blitz (3–8 min)'],
+  ['rapid', 'Rapid (8–25 min)'],
+  ['classical', 'Classical (25 min+)'],
+  ['daily', 'Daily / correspondence'],
+];
 import { api } from '../../lib/api';
 
 export function SettingsPage() {
@@ -23,7 +31,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [form, setForm] = useState<Settings>(initial);
   const save = useMutation({
     mutationFn: api.saveSettings,
-    onSuccess: (s) => qc.setQueryData(['settings'], s),
+    onSuccess: (s) => {
+      qc.setQueryData(['settings'], s);
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: ['pathways'] });
+    },
   });
 
   return (
@@ -57,6 +69,31 @@ function SettingsForm({ initial }: { initial: Settings }) {
         />
         Analyse synced games automatically with Stockfish
       </label>
+      <fieldset className="time-classes">
+        <legend>Games that count in Progress, Learn and “Analyse all”</legend>
+        <p className="muted small">
+          Estimated length is base time + 40 × increment, as Lichess counts it. Blitz is too rushed
+          to calculate and daily too slow to miss things, so they are off by default.
+        </p>
+        {TIME_CLASSES.map(([tc, label]) => (
+          <label key={tc} className="check">
+            <input
+              type="checkbox"
+              checked={form.timeClasses.includes(tc)}
+              disabled={form.timeClasses.length === 1 && form.timeClasses.includes(tc)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  timeClasses: e.target.checked
+                    ? [...form.timeClasses, tc]
+                    : form.timeClasses.filter((x) => x !== tc),
+                })
+              }
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
       <div className="row">
         <button className="button" disabled={save.isPending}>
           Save

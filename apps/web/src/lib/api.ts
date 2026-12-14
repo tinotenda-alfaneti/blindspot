@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AnalyseAllResponse,
   AnalyseResponse,
   AnalyticsOverview,
   AnalysisResponse,
@@ -79,6 +80,7 @@ export const api = {
   games: (limit = 50, offset = 0) => request(`/games?limit=${limit}&offset=${offset}`, GameList),
   game: (id: string) => request(`/games/${id}`, GameDetail),
   analyse: (id: string) => request(`/games/${id}/analyse`, AnalyseResponse, { method: 'POST' }),
+  analyseAll: () => request('/games/analyse-all', AnalyseAllResponse, { method: 'POST' }),
   analysis: (id: string) => request(`/games/${id}/analysis`, AnalysisResponse),
   trainingNext: () => request('/training/next', NextExerciseResponse),
   submitAttempt: (a: AttemptRequest) =>

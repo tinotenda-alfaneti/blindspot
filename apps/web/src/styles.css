@@ -22,6 +22,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* Chart roles (dataviz reference palette, dark steps). */
   --series-1: #338ced;
+  --series-2: #e0823d;
   --grid: #3a3834;
   --status-warning: #fbb315;
   --status-serious: #f18a59;
@@ -1632,4 +1633,69 @@ cg-board square.hint {
 .status-dot.bad {
   background: var(--bad);
   box-shadow: 0 0 0 4px var(--bad-soft);
+}
+
+/* Progress: scope line and the piece-by-piece table. */
+.scope-note {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.85rem;
+}
+.pieces-table td,
+.pieces-table th {
+  vertical-align: middle;
+}
+.pieces-table th:nth-child(3),
+.pieces-table th:nth-child(4) {
+  width: 36%;
+}
+.pieces-table .glyph {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.inline-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.inline-bar .track {
+  flex: 1;
+  min-width: 40px;
+}
+.inline-bar .bar {
+  display: block;
+  height: 10px;
+  background: var(--series-1);
+  border-radius: 0 4px 4px 0;
+  transform-origin: left;
+  animation: grow-x 0.8s 0.2s var(--ease) both;
+}
+.inline-bar.missed .bar {
+  background: var(--series-2);
+}
+.inline-bar .num {
+  min-width: 7.5rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.inline-bar.faint {
+  opacity: 0.45;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.time-classes {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.time-classes legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
 }

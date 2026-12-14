@@ -29,9 +29,10 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'training' | 'games';
+type Tab = 'mistakes' | 'pieces' | 'training' | 'games';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
+  ['pieces', 'Pieces'],
   ['training', 'Training'],
   ['games', 'Games'],
 ];
@@ -46,6 +47,23 @@ function Progress({ o }: { o: AnalyticsOverview }) {
           {o.games.analysed} analysed game{o.games.analysed === 1 ? '' : 's'} · grouped in tens
         </span>
       </div>
+      <p className="muted scope-note">
+        Counting {listOf(o.scope.timeClasses)} games only
+        {o.scope.excludedGames > 0 && (
+          <>
+            {' '}
+            · {o.scope.excludedGames} other game{o.scope.excludedGames === 1 ? '' : 's'} left out
+          </>
+        )}{' '}
+        · <Link to="/settings">change</Link>
+        {o.games.analysed < o.games.total && (
+          <>
+            {' '}
+            · {o.games.total - o.games.analysed} not analysed yet
+            {o.games.pendingAnalyses > 0 && ` (${o.games.pendingAnalyses} in the queue)`}
+          </>
+        )}
+      </p>
 
       <div className="kpis">
         {TRENDS.map(({ key, title }) => (
@@ -69,6 +87,7 @@ function Progress({ o }: { o: AnalyticsOverview }) {
 
       <div className="tab-panel" key={tab} role="tabpanel">
         {tab === 'mistakes' && <MistakesTab o={o} />}
+        {tab === 'pieces' && <PiecesTab o={o} />}
         {tab === 'training' && <TrainingTab o={o} />}
         {tab === 'games' && <GamesTab o={o} />}
       </div>
@@ -167,6 +186,143 @@ function MistakesTab({ o }: { o: AnalyticsOverview }) {
         )}
       </div>
     </>
+  );
+}
+
+const listOf = (xs: string[]) =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+const GLYPH: Record<string, string> = {
+  pawn: '♙',
+  knight: '♘',
+  bishop: '♗',
+  rook: '♖',
+  queen: '♕',
+  king: '♔',
+};
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+/** Below this many moves with a piece, its rate is too noisy to single out. */
+const MIN_MOVES = 20;
+
+function PiecesTab({ o }: { o: AnalyticsOverview }) {
+  const ps = o.pieces;
+  const totalMistakes = ps.reduce((a, p) => a + p.mistakes, 0);
+  const totalMissed = ps.reduce((a, p) => a + p.missed, 0);
+  const totalMoves = ps.reduce((a, p) => a + p.moves, 0);
+  if (totalMistakes === 0 && totalMissed === 0) {
+    return (
+      <div className="card">
+        <p className="muted">Analyse some games to see which pieces your mistakes come from.</p>
+      </div>
+    );
+  }
+  const overall = totalMoves > 0 ? (totalMistakes * 100) / totalMoves : null;
+  const riskiest = [...ps]
+    .filter((p) => p.moves >= MIN_MOVES && p.rate !== null)
+    .sort((a, b) => b.rate! - a.rate!)[0];
+  const mostMissed = [...ps].sort((a, b) => b.missed - a.missed)[0]!;
+  const maxRate = Math.max(...ps.map((p) => p.rate ?? 0), 1e-9);
+  const maxMissed = Math.max(...ps.map((p) => p.missed), 1);
+  return (
+    <>
+      <div className="grid three">
+        <Figure
+          label="Riskiest piece to move"
+          value={riskiest?.rate ?? null}
+          format={(v) => `${riskiest ? cap(riskiest.piece) : ''} ${v.toFixed(1)}`}
+          note={
+            riskiest
+              ? `mistakes per 100 ${riskiest.piece} moves (average ${num(overall)})`
+              : `needs ${MIN_MOVES}+ moves with a piece`
+          }
+        />
+        <Figure
+          label="Piece you overlook most"
+          value={mostMissed.missed}
+          format={(v) => `${cap(mostMissed.piece)} ${v.toFixed(0)}`}
+          note={`of ${totalMissed} mistakes, the better move was a ${mostMissed.piece} move`}
+        />
+        <Figure
+          label="Mistakes and blunders counted"
+          value={totalMistakes}
+          format={(v) => v.toFixed(0)}
+          note={`over ${totalMoves} of your moves`}
+        />
+      </div>
+      <div className="card">
+        <h2>Piece by piece</h2>
+        <p className="takeaway">
+          <strong>Moved</strong> is the piece you were moving when it went wrong, per 100 moves with
+          that piece, so pieces you move often are not unfairly blamed. <strong>Missed</strong> is
+          the piece the better move belonged to: a high number means you tend not to look for that
+          piece's moves.
+        </p>
+        <table className="table pieces-table">
+          <thead>
+            <tr>
+              <th>Piece</th>
+              <th className="num">Your moves</th>
+              <th>Moved: mistakes per 100 moves</th>
+              <th>Missed: better move was this piece</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ps.map((p) => (
+              <tr key={p.piece}>
+                <td>
+                  <span className="glyph" aria-hidden="true">
+                    {GLYPH[p.piece]}
+                  </span>{' '}
+                  {cap(p.piece)}
+                </td>
+                <td className="num">{p.moves}</td>
+                <td>
+                  <InlineBar
+                    value={p.rate ?? 0}
+                    max={maxRate}
+                    text={
+                      p.rate === null
+                        ? '—'
+                        : `${p.rate.toFixed(1)} · ${p.mistakes} (${p.blunders} blunder${p.blunders === 1 ? '' : 's'})`
+                    }
+                    faint={p.moves < MIN_MOVES}
+                  />
+                </td>
+                <td>
+                  <InlineBar value={p.missed} max={maxMissed} text={`${p.missed}`} tone="missed" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="muted small">
+          Counts only mistakes and blunders in analysed games. Faded rows have fewer than{' '}
+          {MIN_MOVES} moves, too few to read much into.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function InlineBar({
+  value,
+  max,
+  text,
+  faint,
+  tone,
+}: {
+  value: number;
+  max: number;
+  text: string;
+  faint?: boolean;
+  tone?: 'missed';
+}) {
+  return (
+    <div className={`inline-bar${faint ? ' faint' : ''}${tone ? ` ${tone}` : ''}`}>
+      <span className="track">
+        <span className="bar" style={{ width: `${Math.max(2, (value / max) * 100)}%` }} />
+      </span>
+      <span className="num">{text}</span>
+    </div>
   );
 }
 

@@ -69,6 +69,22 @@ describe.skipIf(!url)('analysis API (postgres)', () => {
     expect(body.analysis.evals[0].lines[0].cp).toBe(30);
   });
 
+  it('analyses all games in the chosen time classes, once', async () => {
+    const pgn = (tc: string, n: number) =>
+      `[White "a${n}"]\n[Black "b"]\n[TimeControl "${tc}"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 ${n}. a3 1-0`;
+    await app.inject({
+      method: 'POST',
+      url: '/api/v1/games/import',
+      payload: { pgn: [pgn('900+10', 3), pgn('300+3', 4), pgn('1/86400', 5)].join('\n\n') },
+    });
+    const first = (await app.inject({ method: 'POST', url: '/api/v1/games/analyse-all' })).json();
+    // The untimed game and the rapid one; blitz and daily are left out by default.
+    expect(first).toEqual({ queued: 2, skipped: 0 });
+    expect(queued).toHaveLength(2);
+    const again = (await app.inject({ method: 'POST', url: '/api/v1/games/analyse-all' })).json();
+    expect(again).toEqual({ queued: 0, skipped: 2 });
+  });
+
   it('rejects unknown games', async () => {
     const res = await app.inject({
       method: 'POST',

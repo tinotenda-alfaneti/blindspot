@@ -26,7 +26,7 @@ services:
     build: { context: ., dockerfile: deployments/docker/worker.Dockerfile }
     environment:
       DATABASE_URL: postgres://chesslab:chesslab@postgres:5432/chesslab
-      ENGINE_CONCURRENCY: 2
+      ENGINE_CONCURRENCY: 6
     depends_on: { postgres: { condition: service_healthy }, api: { condition: service_started } }
     restart: unless-stopped
 

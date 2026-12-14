@@ -27,3 +27,5 @@ Short records of decisions that aren't obvious from the code. Add new entries at
 **D9: Game sync is manual only.** Sync runs only when the user presses a Sync button. There is no scheduled job. Only finished standard games are requested or imported, and analysis of synced games is opt-in (off by default). Why: the user doesn't want any automated contact with Chess.com or Lichess around live games. Each sync re-fetches the 24 h before the last sync, and dedupe by hash absorbs the overlap.
 
 **D10: No home-made lessons.** The Academy (stage 12) was removed. ChessLab points to real teaching instead: Lichess pages and YouTube lessons from established coaches, each verified before it enters content/resources.json (Lichess by fetch or source, YouTube by oEmbed with the channel name matching). Why: material from real coaches teaches better than lessons written by the app.
+
+**D11: Metrics count rapid and classical only by default.** Blitz is too rushed for a beginner to calculate, and daily is slow enough that missed chances aren't typical. Both would distort the weakness metrics. The user can change this in Settings. Games with no time control always count.

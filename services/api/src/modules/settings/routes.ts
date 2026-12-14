@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { Settings } from '@chesslab/api-contracts';
+import { Settings, type TimeClass } from '@chesslab/api-contracts';
+import { DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
 import type { DB } from '@chesslab/db';
 import { LOCAL_USER_ID, type UserSettings } from '@chesslab/db';
 import { validate } from '../../http.js';
@@ -9,6 +10,7 @@ const toDto = (s: UserSettings): Settings => ({
   lichessUsername: s.lichessUsername ?? '',
   chesscomUsername: s.chesscomUsername ?? '',
   analyseSynced: s.analyseSynced ?? false,
+  timeClasses: (s.timeClasses as TimeClass[] | undefined) ?? DEFAULT_TIME_CLASSES,
 });
 
 export async function settingsRoutes(app: FastifyInstance, { db }: { db: DB }) {

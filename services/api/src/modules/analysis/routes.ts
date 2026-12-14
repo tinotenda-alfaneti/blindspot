@@ -1,6 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { AnalyseResponse, AnalysisResponse } from '@chesslab/api-contracts';
+import type {
+  AnalyseAllResponse,
+  AnalyseResponse,
+  AnalysisResponse,
+} from '@chesslab/api-contracts';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
+import { getSettings } from '../settings/repository.js';
 import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@chesslab/db';
 import { notFound, validate } from '../../http.js';
 import { getGame } from '../games/repository.js';
@@ -26,6 +32,40 @@ export async function analysisRoutes(
     if (!game) throw notFound('Game');
     reply.code(202);
     return requestAnalysis(db, queue, limits, game);
+  });
+
+  // Queue every game in the chosen time classes that has no finished or pending analysis.
+  // Only runs the local engine on games already stored; nothing is fetched.
+  app.post('/games/analyse-all', async (_req, reply): Promise<AnalyseAllResponse> => {
+    const settings = await getSettings(db, LOCAL_USER_ID);
+    const classes = settings.timeClasses ?? DEFAULT_TIME_CLASSES;
+    const games = await db
+      .selectFrom('games')
+      .select(['id', 'plies', 'timeControl'])
+      .where('userId', '=', LOCAL_USER_ID)
+      .where((eb) =>
+        eb.not(
+          eb.exists(
+            eb
+              .selectFrom('analyses')
+              .select('analyses.id')
+              .whereRef('analyses.gameId', '=', 'games.id')
+              .where('analyses.status', 'in', ['done', 'queued', 'running']),
+          ),
+        ),
+      )
+      .orderBy('playedAt', 'desc')
+      .execute();
+    const wanted = games.filter((g) => countsForTimeClasses(g.timeControl, classes));
+    for (const g of wanted) await requestAnalysis(db, queue, limits, g);
+    reply.code(202);
+    const total = await db
+      .selectFrom('games')
+      .select('timeControl')
+      .where('userId', '=', LOCAL_USER_ID)
+      .execute();
+    const inScope = total.filter((g) => countsForTimeClasses(g.timeControl, classes)).length;
+    return { queued: wanted.length, skipped: inScope - wanted.length };
   });
 
   app.get('/games/:id/analysis', async (req): Promise<AnalysisResponse> => {

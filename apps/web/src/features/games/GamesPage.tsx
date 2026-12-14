@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { timeClass } from '@chesslab/chess-domain';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { formatDate, opponentOf, outcomeFor } from '../../lib/format';
@@ -13,9 +14,21 @@ const statusLabel: Record<string, string> = {
 };
 
 export function GamesPage() {
+  const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['games'],
     queryFn: () => api.games(),
+    // Keep statuses fresh while analyses are running.
+    refetchInterval: (q) =>
+      q.state.data?.games.some(
+        (g) => g.analysisStatus === 'queued' || g.analysisStatus === 'running',
+      )
+        ? 5000
+        : false,
+  });
+  const analyseAll = useMutation({
+    mutationFn: api.analyseAll,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['games'] }),
   });
 
   return (
@@ -24,7 +37,25 @@ export function GamesPage() {
       <SyncPanel />
       <ImportPanel />
       <div className="card">
-        <h2>Your games {data && <span className="muted">({data.total})</span>}</h2>
+        <div className="card-head">
+          <h2>Your games {data && <span className="muted">({data.total})</span>}</h2>
+          <button
+            className="button secondary"
+            disabled={analyseAll.isPending}
+            onClick={() => analyseAll.mutate()}
+            title="Runs Stockfish on this computer for every stored game in the time classes chosen in Settings"
+          >
+            Analyse all
+          </button>
+        </div>
+        {analyseAll.data && (
+          <p className="muted">
+            {analyseAll.data.queued > 0
+              ? `Queued ${analyseAll.data.queued} game${analyseAll.data.queued === 1 ? '' : 's'} for analysis.`
+              : 'Every game in your chosen time classes is already analysed or queued.'}
+          </p>
+        )}
+        {analyseAll.isError && <p className="error">{analyseAll.error.message}</p>}
         {isPending && <p className="muted">Loading…</p>}
         {isError && <p className="error">{error.message}</p>}
         {data && data.games.length === 0 && (
@@ -36,6 +67,7 @@ export function GamesPage() {
               <tr>
                 <th>Date</th>
                 <th>Opponent</th>
+                <th>Time</th>
                 <th>Colour</th>
                 <th>Result</th>
                 <th>Opening</th>
@@ -52,6 +84,7 @@ export function GamesPage() {
                     <td>
                       <Link to={`/games/${g.id}`}>{opponentOf(g)}</Link>
                     </td>
+                    <td className="muted">{timeClass(g.timeControl) ?? '—'}</td>
                     <td>{g.playerColor ?? '—'}</td>
                     <td>
                       <span className={`outcome outcome-${outcome}`}>

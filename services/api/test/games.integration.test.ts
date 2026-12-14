@@ -92,6 +92,19 @@ describe.skipIf(!url)('games API (postgres)', () => {
       lichessUsername: 'th3atarist',
       chesscomUsername: 'theAtarist263',
       analyseSynced: false,
+      timeClasses: ['rapid', 'classical'],
     });
+    const put2 = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/settings',
+      payload: { ...put.json(), timeClasses: ['blitz'] },
+    });
+    expect(put2.json().timeClasses).toEqual(['blitz']);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/settings',
+      payload: { ...put.json(), timeClasses: [] },
+    });
+    expect(bad.statusCode).toBe(400);
   });
 });

@@ -31,6 +31,7 @@ const mistake = (gameId: string, category: string, over: Partial<AMistake> = {})
   fenBefore: MID,
   clockMs: 300_000,
   playedSan: 'Qd5',
+  bestSan: 'Nf3',
   explanation: '…',
   ...over,
 });
@@ -38,6 +39,8 @@ const mistake = (gameId: string, category: string, over: Partial<AMistake> = {})
 function input(over: Partial<AnalyticsInput> = {}): AnalyticsInput {
   return {
     now,
+    timeClasses: ['rapid', 'classical'],
+    excludedGames: 0,
     games: Array.from({ length: 12 }, (_, i) => game(i + 1)),
     pendingAnalyses: 1,
     mistakes: [],
@@ -100,10 +103,10 @@ describe('computeOverview', () => {
           mistake('g2', 'unclassified'),
         ],
         playerMoves: [
-          { gameId: 'g1', ply: 41, fen: END, clockMs: 30_000 },
-          { gameId: 'g1', ply: 39, fen: MID, clockMs: 40_000 },
-          { gameId: 'g2', ply: 41, fen: MID, clockMs: 300_000 },
-          { gameId: 'g2', ply: 43, fen: MID, clockMs: 290_000 },
+          { gameId: 'g1', ply: 41, fen: END, clockMs: 30_000, moveSan: 'Qd5' },
+          { gameId: 'g1', ply: 39, fen: MID, clockMs: 40_000, moveSan: 'e4' },
+          { gameId: 'g2', ply: 41, fen: MID, clockMs: 300_000, moveSan: 'Qd5' },
+          { gameId: 'g2', ply: 43, fen: MID, clockMs: 290_000, moveSan: 'Nc3' },
         ],
       }),
     );
@@ -176,5 +179,55 @@ describe('computeOverview', () => {
     expect(rate.hangingRecognised).toEqual([0, 1]);
     expect(rate.replyAnticipated).toEqual([null, 0]);
     expect(rate.decisionReasonable).toEqual([1, 2]);
+  });
+
+  it('shows which piece the mistakes were made with, per move with it, and which piece was missed', () => {
+    const o = computeOverview(
+      input({
+        mistakes: [
+          mistake('g1', 'hanging_piece', { playedSan: 'Qxb7', bestSan: 'Nd5' }),
+          mistake('g2', 'missed_tactic', {
+            playedSan: 'Qh5',
+            bestSan: 'Nxe5',
+            severity: 'mistake',
+          }),
+          mistake('g3', 'missed_tactic', {
+            playedSan: 'a3',
+            bestSan: 'Bb5',
+            severity: 'inaccuracy',
+          }),
+        ],
+        playerMoves: [
+          ...['Qxb7', 'Qh5', 'Qd1', 'Qe2'].map((moveSan, i) => ({
+            gameId: 'g1',
+            ply: 2 * i + 1,
+            fen: MID,
+            clockMs: null,
+            moveSan,
+          })),
+          ...['a3', 'e4'].map((moveSan, i) => ({
+            gameId: 'g2',
+            ply: 2 * i + 1,
+            fen: MID,
+            clockMs: null,
+            moveSan,
+          })),
+        ],
+      }),
+    );
+    const by = Object.fromEntries(o.pieces.map((p) => [p.piece, p]));
+    expect(by.queen).toEqual({
+      piece: 'queen',
+      moves: 4,
+      mistakes: 2,
+      blunders: 1,
+      rate: 50,
+      missed: 0,
+    });
+    expect(by.knight).toMatchObject({ moves: 0, mistakes: 0, rate: null, missed: 2 });
+    // Inaccuracies don't count.
+    expect(by.pawn).toMatchObject({ moves: 2, mistakes: 0, rate: 0 });
+    expect(by.bishop!.missed).toBe(0);
+    expect(o.scope).toEqual({ timeClasses: ['rapid', 'classical'], excludedGames: 0 });
   });
 });

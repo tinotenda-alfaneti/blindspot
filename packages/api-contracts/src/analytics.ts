@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Severity } from './games.js';
+import { Severity, TimeClass } from './games.js';
 import { CctvStepKey } from './cctv.js';
 
 const Rate = z.number().nullable();
@@ -16,7 +16,15 @@ export const TrendBucket = z.object({
 });
 export type TrendBucket = z.infer<typeof TrendBucket>;
 
+export const PieceName = z.enum(['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']);
+
 export const AnalyticsOverview = z.object({
+  /** Which games the numbers cover. */
+  scope: z.object({
+    timeClasses: z.array(TimeClass),
+    /** Games left out because of their time class. */
+    excludedGames: z.number().int(),
+  }),
   games: z.object({
     total: z.number().int(),
     analysed: z.number().int(),
@@ -52,6 +60,20 @@ export const AnalyticsOverview = z.object({
   }),
   openings: z.array(
     z.object({ name: z.string(), games: z.number().int(), score: z.number(), earlyMistakes: Rate }),
+  ),
+  /**
+   * Per piece, over analysed games: how often you move it, the serious mistakes
+   * made moving it (rate per 100 moves), and how often the move you missed was one of its moves.
+   */
+  pieces: z.array(
+    z.object({
+      piece: PieceName,
+      moves: z.number().int(),
+      mistakes: z.number().int(),
+      blunders: z.number().int(),
+      rate: Rate,
+      missed: z.number().int(),
+    }),
   ),
   phases: z.array(
     z.object({ phase: z.enum(['opening', 'middlegame', 'endgame']), mistakes: z.number().int() }),

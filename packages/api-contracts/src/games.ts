@@ -61,11 +61,16 @@ export const GameDetail = GameSummary.extend({
 });
 export type GameDetail = z.infer<typeof GameDetail>;
 
+export const TimeClass = z.enum(['bullet', 'blitz', 'rapid', 'classical', 'daily']);
+export type TimeClass = z.infer<typeof TimeClass>;
+
 export const Settings = z.object({
   lichessUsername: z.string().trim().max(50),
   chesscomUsername: z.string().trim().max(50),
   /** Queue Stockfish analysis for games brought in by sync. Off by default. */
   analyseSynced: z.boolean().default(false),
+  /** Which games count in Progress, Learn and "Analyse all". Rapid and classical by default. */
+  timeClasses: z.array(TimeClass).min(1).default(['rapid', 'classical']),
 });
 export type Settings = z.infer<typeof Settings>;
 
@@ -122,3 +127,11 @@ export type AnalysisResponse = z.infer<typeof AnalysisResponse>;
 
 export const AnalyseResponse = z.object({ analysisId: z.string(), status: AnalysisStatus });
 export type AnalyseResponse = z.infer<typeof AnalyseResponse>;
+
+export const AnalyseAllResponse = z.object({
+  /** Games newly queued for analysis. */
+  queued: z.number().int(),
+  /** Games already analysed or already in the queue. */
+  skipped: z.number().int(),
+});
+export type AnalyseAllResponse = z.infer<typeof AnalyseAllResponse>;

@@ -1,4 +1,11 @@
-import { baseTimeMs, gamePhase, type Phase } from '@chesslab/chess-domain';
+import {
+  baseTimeMs,
+  gamePhase,
+  PIECE_NAMES,
+  pieceOfSan,
+  type Phase,
+  type TimeClass,
+} from '@chesslab/chess-domain';
 import type { AnalyticsOverview, TrendBucket } from '@chesslab/api-contracts';
 
 export interface AGame {
@@ -19,6 +26,7 @@ export interface AMistake {
   fenBefore: string;
   clockMs: number | null;
   playedSan: string;
+  bestSan: string;
   explanation: string;
 }
 /** A position after one of the player's moves (for time-pressure and phase stats). */
@@ -27,6 +35,7 @@ export interface APlayerMove {
   ply: number;
   fen: string;
   clockMs: number | null;
+  moveSan: string | null;
 }
 export interface AAttempt {
   createdAt: Date;
@@ -55,6 +64,9 @@ const CCTV_STEPS = [
 
 export interface AnalyticsInput {
   now: Date;
+  /** Time classes counted, and how many games were left out because of theirs. */
+  timeClasses: string[];
+  excludedGames: number;
   games: AGame[];
   pendingAnalyses: number;
   mistakes: AMistake[];
@@ -181,6 +193,28 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
     .sort((a, b) => b.games - a.games)
     .slice(0, 8);
 
+  // Pieces: which piece you were moving when it went wrong (per 100 moves with it),
+  // and which piece the better move belonged to.
+  const pieceMoves = new Map<string, number>();
+  for (const p of input.playerMoves) {
+    if (!analysedIds.has(p.gameId)) continue;
+    const piece = pieceOfSan(p.moveSan);
+    if (piece) pieceMoves.set(piece, (pieceMoves.get(piece) ?? 0) + 1);
+  }
+  const serious = gm.filter(SERIOUS);
+  const pieces = PIECE_NAMES.map((piece) => {
+    const made = serious.filter((m) => pieceOfSan(m.playedSan) === piece);
+    const moves = pieceMoves.get(piece) ?? 0;
+    return {
+      piece,
+      moves,
+      mistakes: made.length,
+      blunders: made.filter((m) => m.severity === 'blunder').length,
+      rate: round(ratio(made.length * 100, moves), 1),
+      missed: serious.filter((m) => pieceOfSan(m.bestSan) === piece).length,
+    };
+  });
+
   // Phases and endgames.
   const phaseCount: Record<Phase, number> = { opening: 0, middlegame: 0, endgame: 0 };
   for (const m of gm.filter(SERIOUS)) phaseCount[gamePhase(m.fenBefore)]++;
@@ -293,6 +327,10 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
     }));
 
   return {
+    scope: {
+      timeClasses: input.timeClasses as TimeClass[],
+      excludedGames: input.excludedGames,
+    },
     games: {
       total: games.length,
       analysed: analysed.length,
@@ -313,6 +351,7 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       review: acc(attempts.filter((a) => a.attemptNumber > 1)),
     },
     openings,
+    pieces,
     phases: (['opening', 'middlegame', 'endgame'] as const).map((phase) => ({
       phase,
       mistakes: phaseCount[phase],
