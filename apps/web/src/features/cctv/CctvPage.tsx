@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { fenAfterUci, sanLine } from '@chesslab/chess-domain';
 import type { CctvAttemptResponse, CctvPosition } from '@chesslab/api-contracts';
+import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -92,7 +93,7 @@ function Routine({ p }: { p: CctvPosition }) {
   let panel;
   if (result) {
     board = <Board fen={p.fen} orientation={p.sideToMove} lastMove={lastMove} />;
-    panel = <Verdict r={result} />;
+    panel = <Verdict r={result} fen={p.fen} orientation={p.sideToMove} />;
   } else if (step === 0) {
     board = (
       <Board
@@ -269,7 +270,15 @@ function Routine({ p }: { p: CctvPosition }) {
 
 const mark = (v: boolean | null) => (v === null ? '—' : v ? '✓ Yes' : '✗ No');
 
-export function Verdict({ r }: { r: CctvAttemptResponse }) {
+export function Verdict({
+  r,
+  fen,
+  orientation,
+}: {
+  r: CctvAttemptResponse;
+  fen?: string;
+  orientation?: 'white' | 'black';
+}) {
   const qc = useQueryClient();
   const t = r.truth;
   const threatText = [
@@ -338,7 +347,14 @@ export function Verdict({ r }: { r: CctvAttemptResponse }) {
           <h3>Engine lines</h3>
           <ol className="pv">
             {r.lines.map((l, i) => (
-              <li key={i}>{l.join(' ')}</li>
+              <li key={i}>
+                <span className="line">{l.join(' ')}</span>
+                {fen && (
+                  <PlayLineButton
+                    line={{ fen, san: l, title: `Engine line ${i + 1}`, orientation }}
+                  />
+                )}
+              </li>
             ))}
           </ol>
         </>

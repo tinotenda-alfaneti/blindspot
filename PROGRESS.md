@@ -41,6 +41,10 @@ Dark, board-first design: grouped left sidebar with icons (drawer on mobile), ch
 
 Small drops with no concrete reason are no longer reported. New categories: allowed_tactic (the opponent's reply wins material or starts a strong fork) and missed_trade (the best move was an even capture). A strong fork in the best line counts as a missed tactic even before material changes hands. Missed-material checks look 10 plies ahead for mistakes and blunders. "Unclassified" is labelled Positional and no longer becomes exercises. CLASSIFIER_VERSION (migration 0011): on start, the worker re-reviews outdated analyses from stored evals and retires stale cards. Real data: unclassified 6 → 1. 203 tests pass.
 
+## Line player
+
+A floating mini-board plays any engine line move by move: it autoplays, steps back and forward, has clickable moves, takes the arrow keys and closes with Esc. "Play" buttons sit on the game page's engine lines, the mistake card ("Best line" and "Their reply"), training feedback and CCTV engine lines. Checked in a real browser over the DevTools protocol. 205 tests pass.
+
 ## Last verification (stage 13)
 
 lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.

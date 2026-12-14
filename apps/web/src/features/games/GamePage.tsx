@@ -10,6 +10,7 @@ import { formatEval, formatEvalForPosition, whiteWin } from '../../lib/eval';
 import { formatDate, outcomeFor } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 import { Icon } from '../../components/Icon';
+import { PlayLineButton } from '../../components/LinePlayer';
 
 const moveLabel = (ply: number, san: string | null) =>
   san ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${san}` : 'Start';
@@ -178,6 +179,26 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
                   See the position before
                 </button>
               </p>
+              <div className="chips">
+                <PlayLineButton
+                  label={`Best line (${mistakeHere.bestSan})`}
+                  line={{
+                    fen: game.positions[ply - 1]?.fen ?? pos.fen,
+                    san: mistakeHere.bestLine,
+                    title: `Instead of ${mistakeHere.playedSan}: ${mistakeHere.bestSan}`,
+                    orientation,
+                  }}
+                />
+                <PlayLineButton
+                  label="Their reply"
+                  line={{
+                    fen: pos.fen,
+                    san: mistakeHere.replyLine,
+                    title: `After ${mistakeHere.playedSan}`,
+                    orientation,
+                  }}
+                />
+              </div>
             </div>
           )}
 
@@ -229,6 +250,14 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
                 {lines.map((l, i) => (
                   <li key={i}>
                     <strong>{l.eval}</strong> <span className="line">{l.san.join(' ')}</span>
+                    <PlayLineButton
+                      line={{
+                        fen: pos.fen,
+                        san: l.san,
+                        title: `Engine line · ${l.eval}`,
+                        orientation,
+                      }}
+                    />
                   </li>
                 ))}
               </ol>

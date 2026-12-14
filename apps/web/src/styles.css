@@ -1466,3 +1466,115 @@ a.tile:hover,
       0 0 0 10px rgb(129 182 76 / 0);
   }
 }
+
+/* ---------- Line player ---------- */
+.play-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+.play-line:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.pv li .line {
+  flex: 1;
+  min-width: 0;
+}
+.line-player {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.75);
+  animation: lp-in 0.28s var(--ease) both;
+}
+@keyframes lp-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+.line-player .board-wrap {
+  width: 100%;
+}
+.line-player .board {
+  box-shadow: none;
+}
+.lp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.lp-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lp-close:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.lp-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.2rem;
+  font-size: 0.88rem;
+  max-height: 4.6rem;
+  overflow-y: auto;
+}
+.lp-moves .move {
+  padding: 0.1rem 0.35rem;
+}
+.lp-controls {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+}
+.lp-controls .button {
+  padding: 0.45rem 0;
+}
+@media (max-width: 600px) {
+  .line-player {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: 360px;
+    margin-left: auto;
+  }
+}
+.chips .play-line {
+  margin-left: 0;
+}

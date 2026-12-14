@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { fenAfterUci, replaySan } from '@chesslab/chess-domain';
 import type { AttemptResponse, ExerciseDto } from '@chesslab/api-contracts';
 import { Icon } from '../../components/Icon';
+import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -119,6 +120,8 @@ function Exercise({ exercise }: { exercise: ExerciseDto }) {
         </div>
         {result && (
           <Feedback
+            fen={exercise.fen}
+            orientation={exercise.sideToMove}
             result={result}
             step={step}
             setStep={setStep}
@@ -137,11 +140,15 @@ const GRADE_TITLE = {
 } as const;
 
 function Feedback({
+  fen,
+  orientation,
   result,
   step,
   setStep,
   onNext,
 }: {
+  fen: string;
+  orientation: 'white' | 'black';
   result: AttemptResponse;
   step: number;
   setStep: (n: number) => void;
@@ -172,7 +179,16 @@ function Feedback({
           <button key={i} className={step === i + 1 ? 'active' : ''} onClick={() => setStep(i + 1)}>
             {san}
           </button>
-        ))}
+        ))}{' '}
+        <PlayLineButton
+          label="Play line"
+          line={{
+            fen,
+            san: result.solutionLine,
+            title: `Solution: ${result.bestSan}`,
+            orientation,
+          }}
+        />
       </p>
       <div className="row">
         <button className="button" onClick={onNext} autoFocus>

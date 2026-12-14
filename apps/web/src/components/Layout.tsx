@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { BrandMark, Icon, type IconName } from './Icon';
+import { LinePlayerProvider } from './LinePlayer';
 
 interface NavItem {
   to: string;
@@ -91,9 +92,11 @@ export function Layout() {
           <NavItemLink item={{ to: '/settings', label: 'Settings', icon: 'settings' }} />
         </div>
       </nav>
-      <main className="main" key={pathname}>
-        <Outlet />
-      </main>
+      <LinePlayerProvider>
+        <main className="main" key={pathname}>
+          <Outlet />
+        </main>
+      </LinePlayerProvider>
     </div>
   );
 }
