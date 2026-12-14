@@ -250,4 +250,90 @@ describe('findForkInLine', () => {
     expect(f?.san).toBe('Nd6+');
     expect(f?.targets.sort()).toEqual(['bishop', 'king']);
   });
+
+  // Positions below are from the player's own games that used to be "unclassified".
+  it('endgame technique: a rook ending lost without dropping material, with passed pawns', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: '6k1/6pp/2R5/4r3/p5P1/7P/5P2/6K1 w - - 0 31',
+        playedUci: 'c6c1',
+        before: [L(['c6a6', 'e5e1', 'g1g2', 'e1a1'], 0)],
+        after: [L(['a4a3', 'c1a1', 'e5a5'], -300)],
+      }),
+    );
+    expect(a?.category).toBe('endgame_technique');
+    expect(a?.evidence).toEqual({ kind: 'endgame_technique', theme: 'passed_pawn' });
+    expect(templateExplanations.explain(a!)).toMatch(/stop theirs and push yours/);
+  });
+
+  it('endgame technique: no king-activity advice while the queens are on', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: '2k4r/pp6/2p5/P1Pqp1Qp/1P1p2n1/3P2P1/6K1/2B2R2 w - - 4 34',
+        playedUci: 'g2h3',
+        before: [L(['g2g1', 'a7a6'], 0)],
+        after: [L(['d5e6', 'g5f5'], -250)],
+      }),
+    );
+    expect(a?.evidence).toEqual({ kind: 'endgame_technique', theme: null });
+  });
+
+  it('king safety: pushing a pawn in front of the castled king with queens on', () => {
+    const a = assessMove(
+      ctx({
+        mover: 'black',
+        fenBefore: '1r1qr1k1/2pn1ppp/p7/N1pbP3/5PQ1/1PBP3P/P5P1/R4RK1 b - - 0 20',
+        playedUci: 'g7g6',
+        before: [L(['b8b6', 'e5e6'], 0)],
+        after: [L(['a1e1', 'h7h6', 'a5c4'], 250)],
+      }),
+    );
+    expect(a?.category).toBe('king_safety');
+    expect(a?.evidence).toEqual({ kind: 'king_safety', reason: 'pawn_shield', square: 'g7' });
+    expect(templateExplanations.explain(a!)).toMatch(/loosens the king's cover/);
+  });
+
+  it('king safety: an uncastled king is loosened by the f-pawn, not by central pawns', () => {
+    const fenBefore = 'rnbqkb1r/ppp2ppp/4pn2/8/3Pp3/1PN5/P1P2PPP/R1BQKBNR w KQkq - 0 5';
+    const base = { fenBefore, before: [L(['c1b2', 'b8c6'], 0)] };
+    const f3 = assessMove(ctx({ ...base, playedUci: 'f2f3', after: [L(['f8b4', 'g1e2'], -250)] }));
+    expect(f3?.category).toBe('king_safety');
+    const a3 = assessMove(ctx({ ...base, playedUci: 'a2a3', after: [L(['b8c6', 'g1e2'], -250)] }));
+    expect(a3?.category).toBe('unclassified');
+  });
+
+  it('king safety: walking the king out in the middlegame', () => {
+    const a = assessMove(
+      ctx({
+        fenBefore: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 13',
+        playedUci: 'g1h1',
+        before: [L(['c1g5', 'h7h6'], 30)],
+        after: [L(['a7a6', 'a2a3'], -250)],
+      }),
+    );
+    expect(a?.evidence).toEqual({ kind: 'king_safety', reason: 'king_walk', square: 'h1' });
+  });
+
+  it('names repeated fork targets naturally', () => {
+    const text = templateExplanations.explain({
+      severity: 'blunder',
+      category: 'missed_tactic',
+      winBefore: 60,
+      winAfter: 20,
+      playedSan: 'Bd4',
+      bestUci: 'b6d7',
+      bestSan: 'Nxd7',
+      bestLine: ['Nxd7', 'Nxf3+', 'Qxf3', 'Qxd7'],
+      replyLine: [],
+      prevMoveSan: null,
+      evidence: {
+        kind: 'missed_tactic',
+        motif: 'fork',
+        motifSan: 'Nxd7',
+        targets: ['rook', 'rook'],
+        gain: 3,
+      },
+    });
+    expect(text).toMatch(/attacking both rooks at once/);
+  });
 });

@@ -8,12 +8,19 @@ export interface ExplanationProvider {
 
 const article = (role: Role) => (role === 'king' ? 'the king' : `a ${role}`);
 const line = (moves: string[], n = 5) => moves.slice(0, n).join(' ');
-/** Fork targets in reading order: the king first, then by value. */
-const targetList = (targets: Role[]) =>
-  [...targets]
-    .sort((x, y) => (y === 'king' ? 1 : 0) - (x === 'king' ? 1 : 0))
-    .map(article)
-    .join(' and ');
+/** Fork targets in reading order, the king first: "the king and a rook", "both rooks". */
+const targetList = (targets: Role[]) => {
+  const roles = [...new Set(targets)].sort(
+    (x, y) => (y === 'king' ? 1 : 0) - (x === 'king' ? 1 : 0),
+  );
+  const named = roles.map((r) => {
+    const n = targets.filter((t) => t === r).length;
+    return n === 1 ? article(r) : n === 2 ? `both ${r}s` : `${n} ${r}s`;
+  });
+  return named.length <= 2
+    ? named.join(' and ')
+    : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
+};
 const mateText = (n: number) => (n === 1 ? 'mate in one' : `mate in ${n}`);
 
 /**
@@ -62,6 +69,20 @@ export const templateExplanations: ExplanationProvider = {
           : '';
         return `${a.bestSan} was a trade: it takes ${article(e.piece)} on ${e.square}, and the material stays level.${why} ${a.playedSan} lost ground instead. ${best}`;
       }
+      case 'endgame_technique': {
+        const lesson = {
+          passed_pawn:
+            'With passed pawns on the board, every tempo counts: stop theirs and push yours.',
+          rook: 'Rooks need to be active in the endgame: behind passed pawns, giving checks, or cutting off the enemy king.',
+          king: 'In the endgame the king is a fighting piece: bring it towards the centre and the pawns.',
+        } as const;
+        const intro = `${a.playedSan} cost a lot in this endgame, with no material lost straight away.`;
+        return `${intro} ${e.theme ? `${lesson[e.theme]} ` : ''}${best}`;
+      }
+      case 'king_safety':
+        return e.reason === 'pawn_shield'
+          ? `${a.playedSan} moved a pawn from in front of your king while your opponent's queen is still on. That loosens the king's cover and gives them lines to attack (${line(a.replyLine)}). ${best}`
+          : `${a.playedSan} walked your king out while your opponent's queen is still on, which hands them attacking chances (${line(a.replyLine)}). ${best}`;
       case 'missed_win':
         return `You were clearly better here, but ${a.playedSan} let much of the advantage slip. ${best}`;
       case 'unclassified':

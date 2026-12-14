@@ -1512,10 +1512,11 @@ a.tile:hover,
   box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.75);
   animation: lp-in 0.28s var(--ease) both;
 }
+/* No scale here: the board inside measures itself, and a scaled board misplaces pieces. */
 @keyframes lp-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(16px);
   }
 }
 .line-player .board-wrap {
@@ -1579,13 +1580,15 @@ a.tile:hover,
 .chips .play-line {
   margin-left: 0;
 }
+/* Hint: a bright blue ring, so it stands out on both the cream and the green squares. */
 cg-board square.hint {
-  background: radial-gradient(rgb(129 182 76 / 0) 45%, rgb(129 182 76 / 0.85) 47%);
+  background: rgb(51 140 237 / 0.35);
+  box-shadow: inset 0 0 0 5px rgb(51 140 237);
   animation: hint-pulse 1.2s ease-in-out infinite;
 }
 @keyframes hint-pulse {
   50% {
-    opacity: 0.45;
+    opacity: 0.75;
   }
 }
 .puzzle-progress {

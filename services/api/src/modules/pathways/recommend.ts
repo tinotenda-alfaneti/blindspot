@@ -34,7 +34,7 @@ export const NEEDS: NeedDef[] = [
   {
     key: 'threat_recognition',
     label: "Seeing your opponent's threats",
-    categories: ['missed_threat', 'allowed_mate', 'allowed_tactic'],
+    categories: ['missed_threat', 'allowed_mate', 'allowed_tactic', 'king_safety'],
     order: 2,
   },
   {
@@ -44,7 +44,13 @@ export const NEEDS: NeedDef[] = [
     order: 3,
   },
   { key: 'checkmates', label: 'Finding checkmates', categories: ['missed_mate'], order: 3 },
-  { key: 'endgames', label: 'Playing endgames', categories: [], phase: 'endgame', order: 4 },
+  {
+    key: 'endgames',
+    label: 'Playing endgames',
+    categories: ['endgame_technique'],
+    phase: 'endgame',
+    order: 4,
+  },
   {
     key: 'converting',
     label: 'Converting a winning position',

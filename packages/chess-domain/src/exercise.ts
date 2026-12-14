@@ -37,6 +37,8 @@ const PROMPTS: Record<string, string> = {
   missed_win: 'You are better here. Find the strongest continuation.',
   allowed_tactic: 'Careful: a natural move here walks into a tactic. Find the best move.',
   missed_trade: 'A trade is the best option here. Find it.',
+  endgame_technique: 'Endgame: find the move that keeps the ending under control.',
+  king_safety: 'Find a good move that keeps your king safe.',
   unclassified: 'Find the best move.',
 };
 
@@ -50,6 +52,8 @@ const DIFFICULTY: Record<string, 1 | 2 | 3> = {
   missed_win: 3,
   allowed_tactic: 2,
   missed_trade: 2,
+  endgame_technique: 3,
+  king_safety: 2,
   unclassified: 3,
 };
 

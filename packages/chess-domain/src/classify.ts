@@ -2,9 +2,11 @@ import { attacks } from 'chessops/attacks';
 import type { Chess } from 'chessops/chess';
 import { makeSanAndPlay } from 'chessops/san';
 import type { Role } from 'chessops/types';
-import { makeSquare, opposite, parseSquare } from 'chessops/util';
+import { makeSquare, opposite, parseSquare, squareFile, squareRank } from 'chessops/util';
+import type { Board } from 'chessops/board';
 import type { EngineLine } from './engine.js';
 import { hangingPieces, materialBalance, PIECE_VALUE, see } from './material.js';
+import { gamePhase } from './phase.js';
 import { fenOf, positionFromFen, type Side } from './position.js';
 import { parseUciMove } from './uci.js';
 
@@ -12,7 +14,7 @@ import { parseUciMove } from './uci.js';
  * Version of the mistake rules below. Bump it when they change: the worker re-reviews
  * stored analyses from their saved engine lines (no new engine run).
  */
-export const CLASSIFIER_VERSION = 2;
+export const CLASSIFIER_VERSION = 3;
 
 export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -26,6 +28,8 @@ export type MistakeCategory =
   | 'missed_win'
   | 'allowed_tactic'
   | 'missed_trade'
+  | 'endgame_technique'
+  | 'king_safety'
   | 'unclassified';
 
 export type Evidence =
@@ -69,6 +73,17 @@ export type Evidence =
       line: string[];
     }
   | { kind: 'missed_trade'; piece: Role; square: string; winning: boolean }
+  | {
+      kind: 'endgame_technique';
+      /** What the ending turned on, from the board: advanced passed pawns, or the piece the best move used. */
+      theme: 'passed_pawn' | 'rook' | 'king' | null;
+    }
+  | {
+      kind: 'king_safety';
+      /** A pawn in front of the king moved, or the king itself walked out, with the enemy queen on. */
+      reason: 'pawn_shield' | 'king_walk';
+      square: string;
+    }
   | { kind: 'unclassified' };
 
 export interface MoveContext {
@@ -227,6 +242,26 @@ export function findForkInLine(
     pos.play(move);
   }
   return null;
+}
+
+/** Passed pawns that have reached their fifth rank or beyond (relative to their side). */
+export function advancedPassedPawns(board: Board): { square: string; color: Side }[] {
+  const out: { square: string; color: Side }[] = [];
+  for (const color of ['white', 'black'] as const) {
+    const enemyPawns = [...board.pawn.intersect(board[opposite(color)])];
+    for (const sq of board.pawn.intersect(board[color])) {
+      const file = squareFile(sq);
+      const rank = squareRank(sq);
+      const relRank = color === 'white' ? rank : 7 - rank;
+      if (relRank < 4) continue;
+      const blocked = enemyPawns.some((e) => {
+        const ahead = color === 'white' ? squareRank(e) > rank : squareRank(e) < rank;
+        return ahead && Math.abs(squareFile(e) - file) <= 1;
+      });
+      if (!blocked) out.push({ square: makeSquare(sq), color });
+    }
+  }
+  return out;
 }
 
 const captureTarget = (pos: Chess, uci: string): { square: string; role: Role } | null => {
@@ -400,9 +435,10 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
 
   // 7b. Allowed a tactic: after the move, the opponent's best line wins material or
   // starts with a strong fork, and the best move didn't lose that material anyway.
-  if (reply && bestSwing > -2) {
+  if (reply && swing > -2) {
     const opponent = opposite(mover);
-    const oppSwing = lineMaterialSwing(fenAfter, reply.pv, opponent);
+    // Look as far ahead as for missed tactics: pawn forks and pins often win material a few moves later.
+    const oppSwing = lineMaterialSwing(fenAfter, reply.pv, opponent, serious ? 10 : 6);
     const oppFork = findForkInLine(fenAfter, reply.pv, true);
     if (oppSwing >= 2 || (oppFork && serious)) {
       return result('allowed_tactic', {
@@ -427,6 +463,62 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
 
   // 9. Let a winning position slip.
   if (winBefore >= 75 && winAfter <= 60) return result('missed_win', { kind: 'missed_win' });
+
+  if (serious) {
+    const phase = gamePhase(ctx.fenBefore);
+    const movedRole = beforePos.board.getRole(parseSquare(ctx.playedUci.slice(0, 2))!);
+    const bestRole = beforePos.board.getRole(parseSquare(best.pv[0]!.slice(0, 2))!);
+
+    const enemyQueen = beforePos.board.queen.intersect(beforePos.board[opposite(mover)]).nonEmpty();
+
+    // 10. Endgame technique: no material reason, so the ending itself was misplayed.
+    // (King activity is only the lesson once the queens are off.)
+    if (phase === 'endgame') {
+      const theme =
+        advancedPassedPawns(beforePos.board).length > 0
+          ? 'passed_pawn'
+          : bestRole === 'rook'
+            ? 'rook'
+            : bestRole === 'king' && !enemyQueen
+              ? 'king'
+              : null;
+      return result('endgame_technique', { kind: 'endgame_technique', theme });
+    }
+
+    // 11. King safety: with the enemy queen on, a pawn in front of the king moved
+    // (not a capture), or the king walked out on its own.
+    const king = beforePos.board.kingOf(mover);
+    const from = parseSquare(ctx.playedUci.slice(0, 2))!;
+    const isCapture = captureTarget(beforePos, ctx.playedUci) !== null;
+    if (enemyQueen && king !== undefined && !isCapture) {
+      const kingFile = squareFile(king);
+      const relRank = (sq: number) => (mover === 'white' ? squareRank(sq) : 7 - squareRank(sq));
+      // Castled (or uncastled) king: the pawns on the files beside it. An uncastled king
+      // on d/e is only loosened by the f-pawn (f3/f6 opens the diagonal to it).
+      const shieldFiles = kingFile >= 5 ? [5, 6, 7] : kingFile <= 2 ? [0, 1, 2] : [5];
+      if (
+        movedRole === 'pawn' &&
+        shieldFiles.includes(squareFile(from)) &&
+        relRank(from) <= 2 &&
+        relRank(king) === 0
+      ) {
+        return result('king_safety', {
+          kind: 'king_safety',
+          reason: 'pawn_shield',
+          square: makeSquare(from),
+        });
+      }
+      const to = parseSquare(ctx.playedUci.slice(2, 4))!;
+      const castling = movedRole === 'king' && Math.abs(squareFile(from) - squareFile(to)) >= 2;
+      if (movedRole === 'king' && !castling) {
+        return result('king_safety', {
+          kind: 'king_safety',
+          reason: 'king_walk',
+          square: ctx.playedUci.slice(2, 4),
+        });
+      }
+    }
+  }
 
   // Small drops with no concrete reason are noise at club level: don't report them.
   if (!serious) return null;

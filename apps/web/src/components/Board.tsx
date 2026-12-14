@@ -59,7 +59,22 @@ export function Board({
       animation: { duration: 150 },
       events: { select: (key) => onClickRef.current?.(key) },
     });
-    return () => cg.current?.destroy();
+    // Chessground measures the board once. Re-measure when its size changes, and when an
+    // animation around it ends (a scale or slide-in would otherwise leave pieces and
+    // highlights off their squares).
+    const board = el.current;
+    const redraw = () => cg.current?.redrawAll();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(redraw);
+    ro?.observe(board);
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target instanceof Node && e.target.contains(board)) redraw();
+    };
+    document.addEventListener('animationend', onAnimationEnd);
+    return () => {
+      ro?.disconnect();
+      document.removeEventListener('animationend', onAnimationEnd);
+      cg.current?.destroy();
+    };
   }, []);
 
   useEffect(() => {

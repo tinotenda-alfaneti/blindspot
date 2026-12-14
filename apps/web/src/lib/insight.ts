@@ -10,6 +10,8 @@ const PHRASE: Record<string, string> = {
   missed_win: 'let a winning position slip',
   allowed_tactic: 'walked into a tactic',
   missed_trade: 'missed a good trade',
+  endgame_technique: 'misplayed an endgame',
+  king_safety: "weakened your own king's cover",
 };
 
 export function insightText(i: NonNullable<AnalyticsOverview['insight']>): string {
