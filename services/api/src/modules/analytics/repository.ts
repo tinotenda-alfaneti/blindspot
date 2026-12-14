@@ -90,14 +90,15 @@ export async function loadAnalyticsInput(
         .selectFrom('cctvAttempts')
         .select([
           'createdAt',
-          'observed',
-          'threatIdentified',
-          'hangingRecognised',
-          'candidatesRelevant',
-          'decisionReasonable',
-          'replyAnticipated',
+          'checksOk',
+          'capturesOk',
+          'threatsOk',
+          'safeMove',
+          'vulnAware',
+          'timeMs',
         ])
         .where('userId', '=', userId)
+        .where('version', '=', 2)
         .execute(),
     ]);
 
@@ -124,6 +125,14 @@ export async function loadAnalyticsInput(
     playerMoves,
     attempts,
     exercises,
-    cctv,
+    cctv: cctv.map((c) => ({
+      createdAt: c.createdAt,
+      checksOk: c.checksOk === true,
+      capturesOk: c.capturesOk === true,
+      threatsOk: c.threatsOk === true,
+      safeMove: c.safeMove === true,
+      vulnAware: c.vulnAware === true,
+      timeMs: c.timeMs,
+    })),
   };
 }

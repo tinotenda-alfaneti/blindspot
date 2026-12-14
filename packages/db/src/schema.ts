@@ -165,11 +165,20 @@ export interface CctvAttemptsTable {
   userId: string;
   exerciseId: string;
   answer: Json<unknown>;
-  observed: boolean;
-  threatIdentified: boolean;
+  /** 1: the old Observe/Threats/Candidates/Calculate steps. 2: Checks, Captures, Threats, Vulnerabilities. */
+  version: Generated<number>;
+  checksOk: boolean | null;
+  capturesOk: boolean | null;
+  threatsOk: boolean | null;
+  /** The chosen move had no vulnerabilities. */
+  safeMove: boolean | null;
+  /** The player's own verdict on their move matched the board. */
+  vulnAware: boolean | null;
+  observed: boolean | null;
+  threatIdentified: boolean | null;
   hangingRecognised: boolean | null;
-  candidatesRelevant: boolean;
-  decisionReasonable: boolean;
+  candidatesRelevant: boolean | null;
+  decisionReasonable: boolean | null;
   replyAnticipated: boolean | null;
   moveUci: string;
   timeMs: number;

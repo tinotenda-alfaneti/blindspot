@@ -24,14 +24,19 @@ export type CctvPosition = z.infer<typeof CctvPosition>;
 export const CctvNextResponse = z.object({ position: CctvPosition.nullable() });
 export type CctvNextResponse = z.infer<typeof CctvNextResponse>;
 
+/** Target time for one full CCTV run: fast enough to use on every move in a rapid game. */
+export const CCTV_TARGET_MS = 30_000;
+
 export const CctvAttemptRequest = z.object({
   exerciseId: z.guid(),
-  observed: z.array(Square).max(32),
-  threatened: z.array(Square).max(32),
-  mateThreat: z.boolean(),
-  candidates: z.array(Uci).min(1).max(3),
+  /** C, C, T: the moves the player listed for each step. */
+  checks: z.array(Uci).max(60),
+  captures: z.array(Uci).max(60),
+  threats: z.array(Uci).max(60),
+  /** V: the move chosen, the player's own verdict, and the pieces they think it leaves open. */
   move: Uci,
-  reply: Uci.nullable(),
+  claimsSafe: z.boolean(),
+  vulnerable: z.array(Square).max(16),
   timeMs: z
     .number()
     .int()
@@ -40,42 +45,58 @@ export const CctvAttemptRequest = z.object({
 });
 export type CctvAttemptRequest = z.infer<typeof CctvAttemptRequest>;
 
-export const CctvStepKey = z.enum([
-  'observed',
-  'threatIdentified',
-  'hangingRecognised',
-  'candidatesRelevant',
-  'replyAnticipated',
-  'decisionReasonable',
-]);
+/** Progress figures per step: the four letters, plus whether the player judged their move right. */
+export const CctvStepKey = z.enum(['checks', 'captures', 'threats', 'safeMove', 'vulnAware']);
 export type CctvStepKey = z.infer<typeof CctvStepKey>;
+
+const ListResult = z.object({
+  found: z.array(SanMoveDto),
+  missed: z.array(SanMoveDto),
+  wrong: z.array(SanMoveDto),
+  ok: z.boolean(),
+});
+
+export const CctvCaptureDto = SanMoveDto.extend({
+  role: z.string(),
+  gain: z.number(),
+  verdict: z.enum(['wins', 'even', 'loses']),
+});
+export const CctvThreatDto = SanMoveDto.extend({
+  kind: z.enum(['mate', 'material']),
+  target: z.string().nullable(),
+  square: z.string().nullable(),
+  gain: z.number(),
+});
 
 export const CctvAttemptResponse = z.object({
   result: z.object({
-    observed: z.boolean(),
-    threatIdentified: z.boolean(),
-    hangingRecognised: z.boolean().nullable(),
-    candidatesRelevant: z.boolean(),
-    decisionReasonable: z.boolean(),
-    replyAnticipated: z.boolean().nullable(),
+    checks: ListResult,
+    captures: ListResult,
+    threats: ListResult,
+    safeMove: z.boolean(),
+    vulnAware: z.boolean(),
     moveGrade: z.enum(['best', 'acceptable', 'incorrect']),
   }),
-  truth: z.object({
-    lastMove: SanMoveDto,
-    newlyAttacked: z.array(z.string()),
-    inCheck: z.boolean(),
-    threatened: z.array(z.object({ square: z.string(), role: z.string(), gain: z.number() })),
-    mateThreats: z.array(SanMoveDto),
+  facts: z.object({
+    checks: z.array(SanMoveDto),
+    captures: z.array(CctvCaptureDto),
+    threats: z.array(CctvThreatDto),
+  }),
+  vulnerabilities: z.object({
+    safe: z.boolean(),
+    hanging: z.array(z.object({ square: z.string(), role: z.string(), gain: z.number() })),
+    mates: z.array(SanMoveDto),
+    forks: z.array(SanMoveDto.extend({ targets: z.array(z.string()) })),
+    checks: z.array(SanMoveDto),
   }),
   moveSan: z.string(),
-  candidatesSan: z.array(z.string()),
-  replySan: z.string().nullable(),
-  expectedReply: SanMoveDto.nullable(),
   best: SanMoveDto,
   acceptableSan: z.array(z.string()),
   /** Engine lines from the position in SAN, best first. */
   lines: z.array(z.array(z.string())),
   explanation: z.string(),
   gameMoveSan: z.string().nullable(),
+  timeMs: z.number().int(),
+  targetMs: z.number().int(),
 });
 export type CctvAttemptResponse = z.infer<typeof CctvAttemptResponse>;

@@ -29,3 +29,5 @@ Short records of decisions that aren't obvious from the code. Add new entries at
 **D10: No home-made lessons.** The Academy (stage 12) was removed. ChessLab points to real teaching instead: Lichess pages and YouTube lessons from established coaches, each verified before it enters content/resources.json (Lichess by fetch or source, YouTube by oEmbed with the channel name matching). Why: material from real coaches teaches better than lessons written by the app.
 
 **D11: Metrics count rapid and classical only by default.** Blitz is too rushed for a beginner to calculate, and daily is slow enough that missed chances aren't typical. Both would distort the weakness metrics. The user can change this in Settings. Games with no time control always count.
+
+**D12: CCTV means Checks, Captures, Threats, Vulnerabilities, in that order.** It's the user's own over-the-board routine: forcing moves first, then making sure the chosen move leaves nothing open. The trainer, the per-game scorecard and the Progress CCTV tab all use these four letters. C, C and T are graded from the board alone; the engine is shown only after the run is finished.

@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AnalyticsOverview } from '@chesslab/api-contracts';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';
@@ -41,6 +42,8 @@ export function DashboardPage() {
               <Icon name="bolt" /> {o.training.due > 0 ? `Train · ${o.training.due} due` : 'Train'}
             </Link>
           </div>
+
+          {o.lastGame && <LastGameCard g={o.lastGame} />}
 
           <div className="grid">
             <Tile icon="clock" label="Exercises due" value={o.training.due} to="/training" />
@@ -124,5 +127,69 @@ function Tile({
     </Link>
   ) : (
     <div className="card tile">{body}</div>
+  );
+}
+
+const STEPS = [
+  ['checks', 'C', 'Checks'],
+  ['captures', 'C', 'Captures'],
+  ['threats', 'T', 'Threats'],
+  ['vulnerabilities', 'V', 'Vulnerabilities'],
+] as const;
+
+/** Play one, review one: the newest game and what the CCTV routine missed in it. */
+function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) {
+  const qc = useQueryClient();
+  const analyse = useMutation({
+    mutationFn: () => api.analyse(g.gameId),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
+  });
+  const misses = STEPS.reduce((n, [k]) => n + (g.letters[k] ?? 0), 0);
+  return (
+    <div className="card last-game">
+      <div className="card-head">
+        <h2>Your last game</h2>
+        <span className="muted">
+          {g.gameName} · {g.result === 'unknown' ? 'result unknown' : g.result}
+        </span>
+      </div>
+      {g.analysed ? (
+        <>
+          <p>
+            {misses === 0
+              ? 'No CCTV misses: every check, capture and threat was covered and nothing was left open.'
+              : `${misses} mistake${misses === 1 ? '' : 's'} the CCTV routine would have caught.`}
+          </p>
+          <div className="chips">
+            {STEPS.map(([k, letter, title]) => (
+              <span key={k} className={`chip${g.letters[k] ? ' miss' : ''}`}>
+                <span className="letter">{letter}</span> {title}: {g.letters[k] ?? 0}
+              </span>
+            ))}
+          </div>
+          <Link className="button" to={`/games/${g.gameId}`}>
+            Review it
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="muted">Not analysed yet. Analyse it, then go through the scorecard.</p>
+          {analyse.isSuccess ? (
+            <p>
+              Analysis queued. <Link to={`/games/${g.gameId}`}>Watch it run</Link>
+            </p>
+          ) : (
+            <button
+              className="button"
+              onClick={() => analyse.mutate()}
+              disabled={analyse.isPending}
+            >
+              Analyse it
+            </button>
+          )}
+          {analyse.isError && <p className="error">{analyse.error.message}</p>}
+        </>
+      )}
+    </div>
   );
 }

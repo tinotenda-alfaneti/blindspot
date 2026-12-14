@@ -1,14 +1,19 @@
 /**
- * Chess CCTV: a four-step pre-move routine (Observe, Threats, Candidates, Calculate).
- * The player answers every step before seeing the engine; each step is graded on its own so
- * threat-recognition problems can be told apart from calculation and decision problems.
+ * Chess CCTV: the player's pre-move routine, in this order:
+ *   C  Checks        every check you have (forcing moves first),
+ *   C  Captures      every capture, and whether it wins, trades or loses material,
+ *   T  Threats       quiet moves that threaten to win material or mate next move,
+ *   V  Vulnerabilities  the move you choose leaves nothing hanging and allows no mate or fork.
+ * Everything here is worked out from the board alone (no engine), so the first three steps
+ * can be checked the moment they are answered.
  */
 import type { Position } from 'chessops/chess';
 import { makeSanAndPlay } from 'chessops/san';
-import { makeSquare, opposite, parseSquare } from 'chessops/util';
-import { attackersTo, hangingPieces, type HangingPiece } from './material.js';
-import { positionFromFen } from './position.js';
-import { gradeAttempt, type Grade } from './training.js';
+import type { Move, NormalMove, Role } from 'chessops/types';
+import { makeSquare, opposite } from 'chessops/util';
+import { detectFork, isStrongFork } from './classify.js';
+import { hangingPieces, PIECE_VALUE, see, type HangingPiece } from './material.js';
+import { fenOf, positionFromFen } from './position.js';
 import { parseUciMove, toUci } from './uci.js';
 
 export interface SanMove {
@@ -16,182 +21,343 @@ export interface SanMove {
   san: string;
 }
 
-export interface CctvTruth {
-  /** The opponent's move that led to the position. */
-  lastMove: SanMove;
-  /** Squares of the player's pieces attacked now that were not attacked before that move. */
-  newlyAttacked: string[];
-  /** The player's king is in check. */
-  inCheck: boolean;
-  /** Pieces the opponent could win by capturing (static exchange), most valuable first. */
-  threatened: HangingPiece[];
-  /** Moves that would mate if the opponent could move again (null-move probe). */
-  mateThreats: SanMove[];
+export interface CctvCapture extends SanMove {
+  /** The piece taken. */
+  role: Role;
+  /** Material won after the best recapture (static exchange); negative when it loses. */
+  gain: number;
+  verdict: 'wins' | 'even' | 'loses';
 }
 
-function isAttacked(pos: Position, square: number): boolean {
-  const them = opposite(pos.turn);
-  return attackersTo(pos.board, square, them, pos.board.occupied).nonEmpty();
+export interface CctvThreat extends SanMove {
+  /** A mate next move, or material the move would win if ignored. */
+  kind: 'mate' | 'material';
+  /** The piece it attacks (material threats). */
+  target: Role | null;
+  square: string | null;
+  gain: number;
 }
 
-/** Opponent moves that give mate if the player "passes". Empty when the player is in check. */
-export function mateThreats(fen: string): SanMove[] {
-  const pos = positionFromFen(fen);
-  if (pos.isCheck()) return [];
-  const probe = pos.clone();
-  probe.turn = opposite(pos.turn);
-  probe.epSquare = undefined;
-  const out: SanMove[] = [];
-  for (const [from, dests] of probe.allDests()) {
+export interface CctvFacts {
+  checks: SanMove[];
+  captures: CctvCapture[];
+  threats: CctvThreat[];
+}
+
+interface Legal {
+  move: NormalMove;
+  uci: string;
+  san: string;
+  after: Position;
+}
+
+/** Every legal move with its SAN and the position after it (promotions to a queen). */
+function legalMoves(pos: Position): Legal[] {
+  const out: Legal[] = [];
+  const seen = new Set<string>();
+  for (const [from, dests] of pos.allDests()) {
     for (const to of dests) {
-      const role = probe.board.getRole(from);
+      const role = pos.board.getRole(from);
       const lastRank = to >> 3 === 0 || to >> 3 === 7;
-      const move = {
+      const move: NormalMove = {
         from,
         to,
-        promotion: role === 'pawn' && lastRank ? ('queen' as const) : undefined,
+        promotion: role === 'pawn' && lastRank ? 'queen' : undefined,
       };
-      const after = probe.clone();
-      const uci = toUci(probe, move);
+      const uci = toUci(pos, move);
+      if (seen.has(uci)) continue; // castling can appear as king-to-g1 and king-to-rook
+      seen.add(uci);
+      const after = pos.clone();
       const san = makeSanAndPlay(after, move);
-      if (after.isCheckmate()) out.push({ uci, san });
+      out.push({ move, uci, san, after });
     }
   }
   return out;
 }
 
-/** Everything the four steps are graded against. Null if the last move does not fit the FENs. */
-export function cctvTruth(prevFen: string, lastMoveUci: string, fen: string): CctvTruth | null {
-  const prev = positionFromFen(prevFen);
-  const move = parseUciMove(prev, lastMoveUci);
-  if (!move) return null;
-  const san = makeSanAndPlay(prev.clone(), move);
-  const pos = positionFromFen(fen);
-  const me = pos.turn;
+const capturedRole = (pos: Position, m: Move): Role | null => {
+  if (!('from' in m)) return null;
+  const target = pos.board.get(m.to);
+  if (target && target.color !== pos.turn) return target.role;
+  // En passant: a pawn moving diagonally to the empty ep square.
+  if (pos.board.getRole(m.from) === 'pawn' && pos.epSquare === m.to) return 'pawn';
+  return null;
+};
 
-  const newlyAttacked: string[] = [];
-  // In `prev` the opponent is to move, so view it with the player to move for the attack test.
-  const before = prev.clone();
-  before.turn = me;
-  for (const sq of pos.board[me]) {
-    if (pos.board.getRole(sq) === 'king' && !pos.isCheck()) continue;
-    if (!isAttacked(pos, sq)) continue;
-    const wasMine = prev.board.get(sq)?.color === me;
-    if (!wasMine || !isAttacked(before, sq)) newlyAttacked.push(makeSquare(sq));
+/** Gains the side to move could make by capturing each enemy piece right now. */
+function captureGains(pos: Position): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const sq of pos.board[opposite(pos.turn)]) {
+    if (pos.board.getRole(sq) === 'king') continue;
+    out.set(sq, see(pos.board, sq, pos.turn));
   }
+  return out;
+}
 
+/**
+ * The same position with the other side to move: "what if they ignored my move?". Only used
+ * after a quiet move that gives no check, so the side that just moved is never left in check.
+ */
+function passed(pos: Position): Position {
+  const probe = pos.clone();
+  probe.turn = opposite(pos.turn);
+  probe.epSquare = undefined;
+  return probe;
+}
+
+/** Checks, captures and threats available to the side to move. */
+export function cctvFacts(fen: string): CctvFacts {
+  const pos = positionFromFen(fen);
+  const moves = legalMoves(pos);
+  const checks: SanMove[] = [];
+  const captures: CctvCapture[] = [];
+  const threats: CctvThreat[] = [];
+  const before = captureGains(pos);
+
+  for (const m of moves) {
+    const isCheck = m.after.isCheck();
+    const role = capturedRole(pos, m.move);
+    if (isCheck) checks.push({ uci: m.uci, san: m.san });
+    if (role) {
+      // What the opponent wins back on that square, if anything.
+      const back = see(m.after.board, m.move.to, m.after.turn);
+      const gain = PIECE_VALUE[role] - back;
+      captures.push({
+        uci: m.uci,
+        san: m.san,
+        role,
+        gain,
+        verdict: gain > 0 ? 'wins' : gain === 0 ? 'even' : 'loses',
+      });
+    }
+    if (isCheck || role) continue;
+
+    // Quiet move: what would it win if the opponent ignored it?
+    const probe = passed(m.after);
+    const mate = legalMoves(probe).find((r) => r.after.isCheckmate());
+    if (mate) {
+      threats.push({ uci: m.uci, san: m.san, kind: 'mate', target: null, square: null, gain: 100 });
+      continue;
+    }
+    let best: { sq: number; gain: number } | null = null;
+    for (const [sq, gain] of captureGains(probe)) {
+      // Only targets the move newly makes winnable count.
+      const old = before.get(sq) ?? 0;
+      if (gain >= 1 && gain > old && (!best || gain > best.gain)) best = { sq, gain };
+    }
+    if (best) {
+      threats.push({
+        uci: m.uci,
+        san: m.san,
+        kind: 'material',
+        target: probe.board.getRole(best.sq) ?? null,
+        square: makeSquare(best.sq),
+        gain: best.gain,
+      });
+    }
+  }
+  captures.sort((a, b) => b.gain - a.gain);
+  threats.sort((a, b) => b.gain - a.gain);
+  return { checks, captures, threats };
+}
+
+export interface CctvFork extends SanMove {
+  targets: Role[];
+}
+
+export interface Vulnerabilities {
+  /** True when the move leaves nothing to win, and allows no mate in one and no fork. */
+  safe: boolean;
+  /** Your pieces the opponent can win (static exchange), most valuable first. */
+  hanging: HangingPiece[];
+  /** Opponent moves that mate at once. */
+  mates: SanMove[];
+  /** Opponent forks that hit the king or two pieces and can't just be taken. */
+  forks: CctvFork[];
+  /** Opponent checks to look at (not a vulnerability on their own). */
+  checks: SanMove[];
+}
+
+/** What the player's move allows. Null if the move is illegal. */
+export function vulnerabilitiesAfter(fen: string, uci: string): Vulnerabilities | null {
+  const pos = positionFromFen(fen);
+  const move = parseUciMove(pos, uci);
+  if (!move || !('from' in move)) return null;
+  const me = pos.turn;
+  const taken = capturedRole(pos, move);
+  const after = pos.clone();
+  after.play(move);
+
+  // A piece that captured and can be recaptured is a trade, not a loss: count the net.
+  const hanging = hangingPieces(after.board, me)
+    .map((h) =>
+      taken && h.square === makeSquare(move.to) ? { ...h, gain: h.gain - PIECE_VALUE[taken] } : h,
+    )
+    .filter((h) => h.gain >= 1)
+    .sort((a, b) => b.gain - a.gain);
+
+  const replies = after.isEnd() ? [] : legalMoves(after);
+  const mates = replies
+    .filter((r) => r.after.isCheckmate())
+    .map((r) => ({ uci: r.uci, san: r.san }));
+  const checks = replies.filter((r) => r.after.isCheck()).map((r) => ({ uci: r.uci, san: r.san }));
+  const fenAfter = fenOf(after);
+  const forks: CctvFork[] = [];
+  for (const r of replies) {
+    const targets = detectFork(fenAfter, r.uci);
+    if (!targets || !isStrongFork(targets)) continue;
+    // A fork by a piece you can simply take is no fork.
+    const forker = makeSquare(r.move.to);
+    if (hangingPieces(r.after.board, opposite(me)).some((h) => h.square === forker)) continue;
+    forks.push({ uci: r.uci, san: r.san, targets });
+  }
   return {
-    lastMove: { uci: toUci(prev, move), san },
-    newlyAttacked: newlyAttacked.sort(),
-    inCheck: pos.isCheck(),
-    threatened: hangingPieces(pos.board, me),
-    mateThreats: mateThreats(fen),
+    safe: hanging.length === 0 && mates.length === 0 && forks.length === 0,
+    hanging,
+    mates,
+    forks,
+    checks,
   };
 }
 
 export interface CctvAnswer {
-  /** Step 1: squares of own pieces the player thinks the last move newly attacks. */
-  observed: string[];
-  /** Step 2: squares of own pieces the player thinks are under threat. */
-  threatened: string[];
-  /** Step 2: the player thinks the opponent threatens mate. */
-  mateThreat: boolean;
-  /** Step 3: up to three candidate moves (UCI). */
-  candidates: string[];
-  /** Step 4: the chosen move and the opponent's expected best reply. */
+  /** Moves the player listed for each step (UCI). */
+  checks: string[];
+  captures: string[];
+  threats: string[];
+  /** The move they chose, and what they think it allows. */
   move: string;
-  reply: string | null;
+  claimsSafe: boolean;
+  /** Their own pieces they think the move leaves vulnerable. */
+  vulnerable: string[];
 }
 
-export interface CctvKey {
-  fen: string;
-  bestUci: string;
-  acceptableUci: string[];
-  /** Engine principal variations from the position, best first. */
-  lines: string[][];
+export interface CctvListResult {
+  /** Listed and right. */
+  found: string[];
+  /** Real ones not listed. */
+  missed: string[];
+  /** Listed but not one of these. */
+  wrong: string[];
+  ok: boolean;
 }
 
-export interface CctvResult {
-  observed: boolean;
-  threatIdentified: boolean;
-  /** Null when no piece was hanging. */
-  hangingRecognised: boolean | null;
-  candidatesRelevant: boolean;
-  decisionReasonable: boolean;
-  /** Null when the engine has no line for the chosen move, so its best reply is unknown. */
-  replyAnticipated: boolean | null;
-  moveGrade: Grade;
+export interface CctvGrade {
+  checks: CctvListResult;
+  captures: CctvListResult;
+  threats: CctvListResult;
+  /** The chosen move had no vulnerabilities. */
+  safeMove: boolean;
+  /** The player's own verdict on the move matched the board. */
+  vulnAware: boolean;
+  vulnerabilities: Vulnerabilities;
   moveSan: string;
-  /** The engine's best reply to the chosen move, when known. */
-  expectedReply: SanMove | null;
-}
-
-const sameSet = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((x) => b.includes(x));
-
-function normalise(fen: string, uci: string): string | null {
-  const pos = positionFromFen(fen);
-  const m = parseUciMove(pos, uci);
-  return m ? toUci(pos, m) : null;
 }
 
 export class IllegalCctvMove extends Error {}
 
-/** Grade all four steps. Throws IllegalCctvMove if a candidate, the move or the reply is illegal. */
-export function gradeCctv(truth: CctvTruth, key: CctvKey, a: CctvAnswer): CctvResult {
-  const squares = (xs: string[]) => [...new Set(xs.filter((s) => parseSquare(s) !== undefined))];
-  const observed = squares(a.observed);
-  const marked = squares(a.threatened);
+function normalise(fen: string, uci: string): string {
+  const pos = positionFromFen(fen);
+  const m = parseUciMove(pos, uci);
+  if (!m) throw new IllegalCctvMove(`Not a legal move: ${uci}`);
+  return toUci(pos, m);
+}
 
-  const graded = gradeAttempt(key, a.move);
-  if (!graded) throw new IllegalCctvMove('The chosen move is not legal');
-  const candidates = a.candidates.map((c) => {
-    const u = normalise(key.fen, c);
-    if (!u) throw new IllegalCctvMove('A candidate move is not legal');
-    return u;
-  });
+function compare(listed: string[], truth: string[], required: string[]): CctvListResult {
+  const set = new Set(listed);
+  const found = truth.filter((u) => set.has(u));
+  const missed = truth.filter((u) => !set.has(u));
+  const wrong = [...set].filter((u) => !truth.includes(u));
+  return { found, missed, wrong, ok: wrong.length === 0 && required.every((u) => set.has(u)) };
+}
 
-  let replyAnticipated: boolean | null = null;
-  let expectedReply: SanMove | null = null;
-  const line = key.lines.find((pv) => pv[0] === graded.moveUci && pv.length > 1);
-  if (line) {
-    const after = positionFromFen(key.fen);
-    after.play(parseUciMove(after, graded.moveUci)!);
-    const replyMove = parseUciMove(after, line[1]!);
-    if (replyMove) {
-      expectedReply = {
-        uci: toUci(after, replyMove),
-        san: makeSanAndPlay(after.clone(), replyMove),
-      };
-    }
+export type CctvListStep = 'checks' | 'captures' | 'threats';
+
+/**
+ * Grade one listing step. Checks: all of them, nothing else. Captures: every capture that wins
+ * or trades (losing ones are optional), nothing else. Threats: the strongest threat (when there
+ * is one), and nothing that isn't a threat.
+ */
+export function gradeCctvList(
+  fen: string,
+  facts: CctvFacts,
+  step: CctvListStep,
+  listed: string[],
+): CctvListResult {
+  const moves = [...new Set(listed.map((u) => normalise(fen, u)))];
+  if (step === 'checks') {
+    const all = facts.checks.map((m) => m.uci);
+    return compare(moves, all, all);
   }
-  if (a.reply !== null) {
-    const after = positionFromFen(key.fen);
-    after.play(parseUciMove(after, graded.moveUci)!);
-    const r = parseUciMove(after, a.reply);
-    if (!r) throw new IllegalCctvMove('The expected reply is not legal');
-    if (expectedReply) replyAnticipated = toUci(after, r) === expectedReply.uci;
-  } else if (expectedReply) {
-    replyAnticipated = false;
+  if (step === 'captures') {
+    return compare(
+      moves,
+      facts.captures.map((m) => m.uci),
+      facts.captures.filter((c) => c.verdict !== 'loses').map((c) => c.uci),
+    );
   }
+  const r = compare(
+    moves,
+    facts.threats.map((m) => m.uci),
+    [],
+  );
+  const top = facts.threats[0];
+  const strongest = top ? facts.threats.filter((t) => t.gain === top.gain).map((t) => t.uci) : [];
+  r.ok =
+    r.wrong.length === 0 && (strongest.length === 0 || strongest.some((u) => moves.includes(u)));
+  return r;
+}
 
-  const hanging = truth.threatened.map((h) => h.square);
-  const mainTarget = hanging[0];
-  const threatIdentified = truth.mateThreats.length
-    ? a.mateThreat
-    : mainTarget
-      ? marked.includes(mainTarget)
-      : marked.length === 0 && !a.mateThreat;
-
+/**
+ * Grade one CCTV run: the three listing steps (see gradeCctvList), then Vulnerabilities: the move
+ * is safe, and the player's own verdict matched (said safe when it was, or named the main piece
+ * left hanging).
+ */
+export function gradeCctv(fen: string, facts: CctvFacts, a: CctvAnswer): CctvGrade {
+  const move = normalise(fen, a.move);
+  const v = vulnerabilitiesAfter(fen, move)!;
+  const mainHanging = v.hanging[0]?.square;
+  const vulnAware = v.safe
+    ? a.claimsSafe
+    : !a.claimsSafe && (mainHanging === undefined || a.vulnerable.includes(mainHanging));
+  const pos = positionFromFen(fen);
+  const moveSan = makeSanAndPlay(pos.clone(), parseUciMove(pos, move)!);
   return {
-    observed: sameSet(observed, truth.newlyAttacked),
-    threatIdentified,
-    hangingRecognised: hanging.length ? hanging.every((s) => marked.includes(s)) : null,
-    candidatesRelevant: candidates.some((c) => key.acceptableUci.includes(c) || c === key.bestUci),
-    decisionReasonable: graded.grade !== 'incorrect',
-    replyAnticipated,
-    moveGrade: graded.grade,
-    moveSan: graded.moveSan,
-    expectedReply,
+    checks: gradeCctvList(fen, facts, 'checks', a.checks),
+    captures: gradeCctvList(fen, facts, 'captures', a.captures),
+    threats: gradeCctvList(fen, facts, 'threats', a.threats),
+    safeMove: v.safe,
+    vulnAware,
+    vulnerabilities: v,
+    moveSan,
   };
+}
+
+export type CctvLetter = 'checks' | 'captures' | 'threats' | 'vulnerabilities';
+export const CCTV_LETTERS: CctvLetter[] = ['checks', 'captures', 'threats', 'vulnerabilities'];
+
+/**
+ * Which CCTV step a mistake from a game shows was skipped. Missed chances are put under the
+ * kind of move that was missed (a check, a capture or a quiet threat); anything your move
+ * allowed is a vulnerability. Endgame technique, plans and slipped wins are not CCTV failures.
+ */
+export function cctvLetter(category: string, bestSan: string): CctvLetter | null {
+  const kindOfMove = (): CctvLetter =>
+    /[+#]/.test(bestSan) ? 'checks' : bestSan.includes('x') ? 'captures' : 'threats';
+  switch (category) {
+    case 'missed_mate':
+    case 'missed_tactic':
+      return kindOfMove();
+    case 'missed_capture':
+    case 'missed_trade':
+      return 'captures';
+    case 'missed_threat':
+    case 'hanging_piece':
+    case 'allowed_tactic':
+    case 'allowed_mate':
+    case 'king_safety':
+      return 'vulnerabilities';
+    default:
+      return null;
+  }
 }

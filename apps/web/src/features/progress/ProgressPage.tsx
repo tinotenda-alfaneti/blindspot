@@ -29,9 +29,10 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'pieces' | 'training' | 'games';
+type Tab = 'mistakes' | 'cctv' | 'pieces' | 'training' | 'games';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
+  ['cctv', 'CCTV'],
   ['pieces', 'Pieces'],
   ['training', 'Training'],
   ['games', 'Games'],
@@ -87,6 +88,7 @@ function Progress({ o }: { o: AnalyticsOverview }) {
 
       <div className="tab-panel" key={tab} role="tabpanel">
         {tab === 'mistakes' && <MistakesTab o={o} />}
+        {tab === 'cctv' && <CctvTab o={o} />}
         {tab === 'pieces' && <PiecesTab o={o} />}
         {tab === 'training' && <TrainingTab o={o} />}
         {tab === 'games' && <GamesTab o={o} />}
@@ -391,7 +393,6 @@ function TrainingTab({ o }: { o: AnalyticsOverview }) {
           </div>
         </div>
       </div>
-      <CctvCard cctv={o.cctv} />
     </>
   );
 }
@@ -480,41 +481,119 @@ function Figure({
 }
 
 const CCTV_LABELS: Record<AnalyticsOverview['cctv']['steps'][number]['step'], string> = {
-  observed: 'Saw what changed',
-  threatIdentified: 'Spotted the threat',
-  hangingRecognised: 'Saw hanging pieces',
-  candidatesRelevant: 'Considered a good move',
-  replyAnticipated: 'Anticipated the reply',
-  decisionReasonable: 'Chose a sound move',
+  checks: 'C · Found every check',
+  captures: 'C · Found the captures',
+  threats: 'T · Found the threat',
+  safeMove: 'V · Played a safe move',
+  vulnAware: 'V · Judged own move right',
+};
+const LETTER: Record<AnalyticsOverview['cctvInGames'][number]['letter'], [string, string]> = {
+  checks: ['C', 'Checks'],
+  captures: ['C', 'Captures'],
+  threats: ['T', 'Threats'],
+  vulnerabilities: ['V', 'Vulnerabilities'],
 };
 
-/** Which step of the thinking routine breaks down: threat recognition vs calculation vs decision. */
-function CctvCard({ cctv }: { cctv: AnalyticsOverview['cctv'] }) {
+/** Is the habit holding in real games, and which step breaks down in the trainer? */
+function CctvTab({ o }: { o: AnalyticsOverview }) {
+  const cctv = o.cctv;
+  const worst = [...o.cctvInGames]
+    .filter((c) => c.recent !== null)
+    .sort((a, b) => b.recent! - a.recent!)[0];
+  const max = Math.max(1e-9, ...o.cctvInGames.flatMap((c) => [c.recent ?? 0, c.previous ?? 0]));
   const graded = cctv.steps.filter((s) => s.rate !== null && s.n >= 3);
   const weakest = [...graded].sort((a, b) => a.rate! - b.rate!)[0];
   return (
-    <div className="card">
-      <h2>Chess CCTV</h2>
-      {cctv.attempts === 0 ? (
-        <p className="muted">
-          No CCTV positions done yet. <Link to="/cctv">Try one</Link>.
+    <>
+      <div className="card">
+        <h2>In your games</h2>
+        <p className="takeaway">
+          Mistakes and blunders per game, by the CCTV step that would have caught them. Lower is
+          better.
+          {worst && worst.recent! > 0 && (
+            <>
+              {' '}
+              Lately you skip <strong>{LETTER[worst.letter][1]}</strong> most:{' '}
+              {worst.recent!.toFixed(1)} a game.
+            </>
+          )}
         </p>
-      ) : (
-        <>
-          <BarList
-            max={1}
-            rows={cctv.steps
-              .filter((s) => s.rate !== null)
-              .map((s) => ({ label: CCTV_LABELS[s.step], value: s.rate! }))}
-            format={(v) => pct(v)}
-          />
-          <p className="takeaway">
-            {weakest
-              ? `Weakest step over your last ${Math.min(cctv.attempts, cctv.window)} positions: ${CCTV_LABELS[weakest.step].toLowerCase()} (${pct(weakest.rate)}).`
-              : 'Do a few more positions to see which step needs work.'}
+        <table className="table pieces-table">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Last 10 games</th>
+              <th>The 10 before</th>
+              <th className="num">All</th>
+            </tr>
+          </thead>
+          <tbody>
+            {o.cctvInGames.map((c) => {
+              const trend =
+                c.recent === null || c.previous === null
+                  ? null
+                  : c.recent < c.previous
+                    ? 'better'
+                    : c.recent > c.previous
+                      ? 'worse'
+                      : 'flat';
+              return (
+                <tr key={c.letter}>
+                  <td className="nowrap">
+                    <span className="letter">{LETTER[c.letter][0]}</span> {LETTER[c.letter][1]}
+                  </td>
+                  <td>
+                    <InlineBar
+                      value={c.recent ?? 0}
+                      max={max}
+                      text={`${num(c.recent)} a game${trend && trend !== 'flat' ? (trend === 'better' ? ' · fewer' : ' · more') : ''}`}
+                    />
+                  </td>
+                  <td>
+                    <InlineBar
+                      value={c.previous ?? 0}
+                      max={max}
+                      text={num(c.previous)}
+                      tone="missed"
+                    />
+                  </td>
+                  <td className="num">{c.total}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="muted small">
+          Missed checks, captures and threats are the moves you didn&apos;t find. Vulnerabilities
+          are what your move allowed: hanging pieces, tactics, mates and threats you ignored.
+          Endgame technique and slow plans aren&apos;t counted here.
+        </p>
+      </div>
+      <div className="card">
+        <h2>In the CCTV trainer</h2>
+        {cctv.attempts === 0 ? (
+          <p className="muted">
+            No CCTV positions done yet. <Link to="/cctv">Try one</Link>.
           </p>
-        </>
-      )}
-    </div>
+        ) : (
+          <>
+            <BarList
+              max={1}
+              rows={cctv.steps
+                .filter((s) => s.rate !== null)
+                .map((s) => ({ label: CCTV_LABELS[s.step], value: s.rate! }))}
+              format={(v) => pct(v)}
+            />
+            <p className="takeaway">
+              {cctv.avgTimeMs !== null &&
+                `Average ${Math.round(cctv.avgTimeMs / 1000)} s a position (target 30 s). `}
+              {weakest
+                ? `Weakest step over your last ${Math.min(cctv.attempts, cctv.window)} positions: ${CCTV_LABELS[weakest.step].slice(4).toLowerCase()} (${pct(weakest.rate)}).`
+                : 'Do a few more positions to see which step needs work.'}
+            </p>
+          </>
+        )}
+      </div>
+    </>
   );
 }

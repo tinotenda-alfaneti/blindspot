@@ -1,7 +1,7 @@
 # Progress
 
 **Current stage:** All 13 stages built.
-**Next step:** Polish from real use: clicking through CCTV, Repertoire and Learn in a browser; the first real Lichess sync by the user.
+**Next step:** The user tries the new CCTV trainer and the play-one, review-one loop (Home → last game scorecard); tune the 30 s target and the V checks from their feedback.
 
 ## Stage checklist
 
@@ -63,3 +63,7 @@ All 93 rapid games analysed (14 Dec, ~45 min with 6 engines). Trend buckets now 
 Classifier v3: new categories endgame_technique (theme: passed_pawn / rook / king; king only when the queens are off) and king_safety (a shield pawn moves or the king walks out, enemy queen on, not in endgames). allowed_tactic now looks 10 plies ahead for serious mistakes. Unclassified serious mistakes went from 23 to 9 (the rest are genuinely strategic). Board: chessground re-measures on resize and when an ancestor animation ends. The line-player intro no longer scales (that misplaced pieces and highlights). The hint is now a blue ring. Fork wording: "both rooks". 191 tests pass.
 
 Games are named "Me vs Black - ddmmyy" or "White vs Me - ddmmyy" everywhere (full names when the side is unknown) (the chess-domain gameName helper; DTOs carry gameName instead of opponent). The training queue (training/queue.ts, planSession) puts due reviews first. New exercises are capped per day (setting newPerDay, default 10) and ordered by the most common serious mistake types in the last 20 in-scope analysed games, then by newest game. New exercises from blitz and daily games are left out. The rest wait as backlog. "Due" on the Dashboard and Progress pages equals today's session. 197 tests pass.
+
+## CCTV habit (Checks, Captures, Threats, Vulnerabilities)
+
+CCTV trainer rebuilt around the user's routine, in order C → C → T → V, with a timer and a 30 s target. For C, C and T you play the moves on the board, and each step is checked from the board alone (no engine): every check, every capture that wins or trades, and the strongest threat. For V you pick your move and say whether it's safe; it counts as safe when nothing is left hanging and it allows no mate in one and no real fork. Migration 0013 stores v2 attempts (version 2 rows; old ones are ignored by stats). Every mistake now carries its CCTV letter (cctvLetter), shown on the game page with a per-game CCTV scorecard. Progress has a CCTV tab: misses per game per letter, last 10 games against the 10 before, plus per-step trainer rates and average time. Home has a "Your last game" card (letter counts, Review it, or Analyse it if needed). Real data: Vulnerabilities is the most common miss (0.7 a game). lint, typecheck and build pass; 204 tests pass (one training integration test flaked once in the parallel run, then passed).

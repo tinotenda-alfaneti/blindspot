@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { sanLine } from '@chesslab/chess-domain';
+import { cctvLetter, sanLine, type CctvLetter } from '@chesslab/chess-domain';
 import type { AnalysisDto, GameDetail } from '@chesslab/api-contracts';
 import { Board } from '../../components/Board';
 import { EvalGraph, type EvalPoint } from '../../components/charts/EvalGraph';
@@ -11,6 +11,82 @@ import { nameOf, outcomeFor } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
+
+const LETTERS: { key: CctvLetter; letter: string; title: string; miss: string }[] = [
+  { key: 'checks', letter: 'C', title: 'Checks', miss: 'missed check' },
+  { key: 'captures', letter: 'C', title: 'Captures', miss: 'missed capture' },
+  { key: 'threats', letter: 'T', title: 'Threats', miss: 'missed threat' },
+  { key: 'vulnerabilities', letter: 'V', title: 'Vulnerabilities', miss: 'left something open' },
+];
+const letterOf = (m: { category: string; bestSan: string }) => cctvLetter(m.category, m.bestSan);
+const letterChip = (m: { category: string; bestSan: string }) => {
+  const l = LETTERS.find((x) => x.key === letterOf(m));
+  return l ? (
+    <span className="letter" title={`CCTV: ${l.title}`}>
+      {l.letter}
+    </span>
+  ) : null;
+};
+
+/** Which step of the CCTV routine would have caught each mistake and blunder in this game. */
+function CctvScorecard({
+  mistakes,
+  onSelect,
+}: {
+  mistakes: AnalysisDto['mistakes'];
+  onSelect: (ply: number) => void;
+}) {
+  const serious = mistakes.filter((m) => m.severity !== 'inaccuracy');
+  const other = serious.filter((m) => letterOf(m) === null).length;
+  return (
+    <div className="card">
+      <h2>CCTV scorecard</h2>
+      {serious.length === 0 ? (
+        <p className="muted">No mistakes or blunders in this game: the routine held.</p>
+      ) : (
+        <table className="table verdicts scorecard">
+          <tbody>
+            {LETTERS.map((l) => {
+              const ms = serious.filter((m) => letterOf(m) === l.key);
+              return (
+                <tr key={l.key}>
+                  <td>
+                    <span className="letter">{l.letter}</span> {l.title}
+                  </td>
+                  <td>
+                    <strong className={ms.length ? 'bad' : 'good'}>
+                      {ms.length ? ms.length : '✓'}
+                    </strong>
+                  </td>
+                  <td>
+                    <div className="plies">
+                      {ms.map((m) => (
+                        <button
+                          key={m.id}
+                          className="chip link"
+                          title={l.miss}
+                          onClick={() => onSelect(m.ply)}
+                        >
+                          {moveLabel(m.ply, m.playedSan)}
+                        </button>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {other > 0 && (
+        <p className="muted small">
+          {other} more {other === 1 ? 'was' : 'were'} not a CCTV miss (endgame technique, slower
+          plans).
+        </p>
+      )}
+    </div>
+  );
+}
 
 const moveLabel = (ply: number, san: string | null) =>
   san ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${san}` : 'Start';
@@ -169,7 +245,8 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
                 <span className={`sev-badge sev-${mistakeHere.severity}`}>
                   {mistakeHere.severity}
                 </span>{' '}
-                <span className="chip">{categoryLabel(mistakeHere.category)}</span>
+                <span className="chip">{categoryLabel(mistakeHere.category)}</span>{' '}
+                {letterChip(mistakeHere)}
               </p>
               <p>{mistakeHere.explanation}</p>
               <p className="muted">
@@ -263,6 +340,8 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
             </div>
           )}
 
+          {status === 'done' && <CctvScorecard mistakes={mistakes} onSelect={go} />}
+
           {mistakes.length > 0 && (
             <div className="card">
               <h2>Your mistakes</h2>
@@ -273,7 +352,7 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
                       {moveLabel(m.ply, m.playedSan)}
                     </button>{' '}
                     <span className={`sev-badge sev-${m.severity}`}>{m.severity}</span>{' '}
-                    <span className="muted">{categoryLabel(m.category)}</span>
+                    {letterChip(m)} <span className="muted">{categoryLabel(m.category)}</span>
                   </li>
                 ))}
               </ul>

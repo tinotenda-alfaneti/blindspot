@@ -117,5 +117,9 @@ describe('GamePage', () => {
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(screen.getByTestId('board').textContent).toBe(positions[2]!.fen);
     expect(screen.getByText('Stockfish 19 · depth 18 · 1 mistake found')).toBeTruthy();
+    // allowed_mate is a Vulnerabilities miss on the CCTV scorecard.
+    const row = screen.getByText('Vulnerabilities').closest('tr')!;
+    expect(row.textContent).toMatch(/Vulnerabilities1/);
+    expect(screen.getByText('Checks').closest('tr')!.textContent).toMatch(/✓/);
   });
 });

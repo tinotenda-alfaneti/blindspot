@@ -94,15 +94,22 @@ const overview = {
   cctv: {
     attempts: 0,
     window: 20,
+    avgTimeMs: null,
     steps: [
-      { step: 'observed', n: 0, rate: null },
-      { step: 'threatIdentified', n: 0, rate: null },
-      { step: 'hangingRecognised', n: 0, rate: null },
-      { step: 'candidatesRelevant', n: 0, rate: null },
-      { step: 'replyAnticipated', n: 0, rate: null },
-      { step: 'decisionReasonable', n: 0, rate: null },
+      { step: 'checks', n: 0, rate: null },
+      { step: 'captures', n: 0, rate: null },
+      { step: 'threats', n: 0, rate: null },
+      { step: 'safeMove', n: 0, rate: null },
+      { step: 'vulnAware', n: 0, rate: null },
     ],
   },
+  cctvInGames: [
+    { letter: 'checks', recent: 0.1, previous: 0.2, total: 3 },
+    { letter: 'captures', recent: 0.5, previous: 0.4, total: 9 },
+    { letter: 'threats', recent: 0.3, previous: 0.3, total: 6 },
+    { letter: 'vulnerabilities', recent: 1.2, previous: 1.5, total: 27 },
+  ],
+  lastGame: null,
   insight: null,
   recentMistakes: [],
 };
@@ -126,6 +133,11 @@ describe('ProgressPage', () => {
     expect(screen.getByText('Mistakes by type')).toBeTruthy();
     expect(screen.getByText(/Counting rapid and classical games only/)).toBeTruthy();
     expect(screen.getByText(/37 other games left out/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'CCTV' }));
+    expect(await screen.findByText('In your games')).toBeTruthy();
+    expect(screen.getByText(/Lately you skip/).textContent).toMatch(
+      /Vulnerabilities most: 1\.2 a game/,
+    );
     fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
     // Queen: 4 mistakes in 30 moves; the better move was most often a knight move.
     expect(await screen.findByText('Riskiest piece to move')).toBeTruthy();

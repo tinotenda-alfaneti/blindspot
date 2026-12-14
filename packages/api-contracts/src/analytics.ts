@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { Severity, TimeClass } from './games.js';
 import { CctvStepKey } from './cctv.js';
 
+export const CctvLetter = z.enum(['checks', 'captures', 'threats', 'vulnerabilities']);
+export type CctvLetter = z.infer<typeof CctvLetter>;
+
 const Rate = z.number().nullable();
 
 export const TrendBucket = z.object({
@@ -94,7 +97,33 @@ export const AnalyticsOverview = z.object({
     attempts: z.number().int(),
     window: z.number().int(),
     steps: z.array(z.object({ step: CctvStepKey, rate: Rate, n: z.number().int() })),
+    /** Average time for a full run over the recent attempts (ms). */
+    avgTimeMs: z.number().nullable(),
   }),
+  /**
+   * In your games: mistakes and blunders per game by the CCTV step that was skipped, over the
+   * last 10 analysed games and the 10 before them. Shows whether the habit is holding.
+   */
+  cctvInGames: z.array(
+    z.object({
+      letter: CctvLetter,
+      recent: Rate,
+      previous: Rate,
+      total: z.number().int(),
+    }),
+  ),
+  /** Your newest game in scope, for the play-one, review-one habit. */
+  lastGame: z
+    .object({
+      gameId: z.string(),
+      gameName: z.string(),
+      result: z.string(),
+      analysed: z.boolean(),
+      letters: z.record(CctvLetter, z.number().int()),
+      /** Mistakes and blunders with no CCTV letter (endgame technique, plans). */
+      other: z.number().int(),
+    })
+    .nullable(),
   insight: z
     .object({
       category: z.string(),

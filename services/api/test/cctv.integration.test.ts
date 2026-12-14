@@ -4,7 +4,8 @@ import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
 import { buildApp } from '../src/app.js';
 
 const url = process.env.TEST_DATABASE_URL;
-// After 1. e4 e5 2. Bc4 Nc6 3. Qh5: Black (the player) must see the mate threat on f7.
+// After 1. e4 e5 2. Bc4 Nc6 3. Qh5: Black (the player) has no checks or captures; g6 and Nf6
+// both threaten the queen, but only g6 also keeps f7 safe (Nf6?? allows Qxf7#).
 const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3';
 
 describe.skipIf(!url)('CCTV API (postgres)', () => {
@@ -80,13 +81,13 @@ describe.skipIf(!url)('CCTV API (postgres)', () => {
       url: '/api/v1/cctv/attempts',
       payload: {
         exerciseId,
-        observed: ['e5', 'h7'],
-        threatened: ['f7'],
-        mateThreat: true,
-        candidates: ['g7g6', 'g8f6'],
+        checks: [],
+        captures: [],
+        threats: ['g7g6'],
         move: 'g7g6',
-        reply: 'h5f3',
-        timeMs: 30_000,
+        claimsSafe: true,
+        vulnerable: [],
+        timeMs: 25_000,
         ...over,
       },
     });
@@ -104,36 +105,37 @@ describe.skipIf(!url)('CCTV API (postgres)', () => {
     expect(JSON.stringify(body)).not.toContain('g7g6');
   });
 
-  it('grades each step, stores it, and feeds analytics', async () => {
+  it('grades Checks, Captures, Threats and Vulnerabilities, stores them, and feeds analytics', async () => {
     const res = await attempt();
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.result).toMatchObject({
-      observed: true,
-      threatIdentified: true,
-      candidatesRelevant: true,
-      decisionReasonable: true,
-      replyAnticipated: true,
+      checks: { ok: true, missed: [] },
+      captures: { ok: true },
+      threats: { ok: true, found: [{ uci: 'g7g6', san: 'g6' }] },
+      safeMove: true,
+      vulnAware: true,
       moveGrade: 'best',
     });
-    expect(body.truth.mateThreats.map((m: { san: string }) => m.san)).toEqual(['Qxf7#']);
-    expect(body).toMatchObject({
-      moveSan: 'g6',
-      candidatesSan: ['g6', 'Nf6'],
-      replySan: 'Qf3',
-      gameMoveSan: 'Nf6',
-    });
+    expect(body.facts.checks).toEqual([]);
+    expect(body.facts.threats.map((t: { san: string }) => t.san)).toContain('Nf6');
+    expect(body).toMatchObject({ moveSan: 'g6', gameMoveSan: 'Nf6', targetMs: 30_000 });
     expect(body.lines[0]).toEqual(['g6', 'Qf3', 'Nf6']);
 
-    const wrong = (
-      await attempt({ mateThreat: false, threatened: [], move: 'g8f6', reply: null })
-    ).json();
-    expect(wrong.result).toMatchObject({ threatIdentified: false, decisionReasonable: false });
+    // Nf6 threatens the queen too, but leaves f7: Qxf7#.
+    const wrong = (await attempt({ threats: ['g8f6'], move: 'g8f6' })).json();
+    expect(wrong.result).toMatchObject({
+      safeMove: false,
+      vulnAware: false,
+      moveGrade: 'incorrect',
+    });
+    expect(wrong.vulnerabilities.mates.map((m: { san: string }) => m.san)).toEqual(['Qxf7#']);
 
     const o = (await app.inject('/api/v1/analytics/overview')).json();
     expect(o.cctv.attempts).toBe(2);
-    const threat = o.cctv.steps.find((s: { step: string }) => s.step === 'threatIdentified');
-    expect(threat).toEqual({ step: 'threatIdentified', rate: 0.5, n: 2 });
+    const safe = o.cctv.steps.find((s: { step: string }) => s.step === 'safeMove');
+    expect(safe).toEqual({ step: 'safeMove', rate: 0.5, n: 2 });
+    expect(o.cctv.avgTimeMs).toBe(25_000);
 
     const next = (await app.inject('/api/v1/cctv/next')).json();
     expect(next.position.attemptsBefore).toBe(2);
@@ -143,7 +145,8 @@ describe.skipIf(!url)('CCTV API (postgres)', () => {
     const illegal = await attempt({ move: 'e8f7' });
     expect(illegal.statusCode).toBe(400);
     expect(illegal.json().error.code).toBe('ILLEGAL_MOVE');
-    expect((await attempt({ candidates: [] })).statusCode).toBe(400);
-    expect((await attempt({ observed: ['z9'] })).statusCode).toBe(400);
+    expect((await attempt({ checks: ['a1a8'] })).statusCode).toBe(400);
+    expect((await attempt({ vulnerable: ['z9'] })).statusCode).toBe(400);
+    expect((await attempt({ claimsSafe: undefined })).statusCode).toBe(400);
   });
 });

@@ -1,13 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import {
-  cctvTruth,
+  cctvFacts,
+  gameName,
+  gradeAttempt,
   gradeCctv,
   IllegalCctvMove,
   sanLine,
-  type CctvTruth,
-  gameName,
+  type CctvListResult,
 } from '@chesslab/chess-domain';
 import {
+  CCTV_TARGET_MS,
   CctvAttemptRequest,
   type CctvAttemptResponse,
   type CctvNextResponse,
@@ -24,14 +26,13 @@ export async function cctvRoutes(app: FastifyInstance, { db }: { db: DB }) {
     const ex = await nextCctvExercise(db, LOCAL_USER_ID);
     if (!ex) return { position: null };
     const last = await lastMoveInto(db, ex.gameId, ex.ply);
-    const truth: CctvTruth | null = last ? cctvTruth(last.prevFen, last.lastMoveUci, ex.fen) : null;
-    if (!last || !truth) return { position: null };
+    if (!last) return { position: null };
     return {
       position: {
         exerciseId: ex.id,
         fen: ex.fen,
         prevFen: last.prevFen,
-        lastMove: truth.lastMove,
+        lastMove: { uci: last.lastMoveUci, san: san1(last.prevFen, last.lastMoveUci) },
         sideToMove: ex.sideToMove,
         gameName: gameName(ex.white, ex.black, ex.playedAt, ex.playerColor),
         playedAt: ex.playedAt?.toISOString() ?? null,
@@ -42,72 +43,72 @@ export async function cctvRoutes(app: FastifyInstance, { db }: { db: DB }) {
     };
   });
 
+  // Grade a full run: Checks, Captures, Threats from the board, Vulnerabilities for the chosen
+  // move, and only then the engine's view of the position.
   app.post('/cctv/attempts', async (req): Promise<CctvAttemptResponse> => {
     const body = validate(CctvAttemptRequest, req.body);
     const ex = await cctvExercise(db, LOCAL_USER_ID, body.exerciseId);
     if (!ex) throw notFound('Exercise');
-    const last = await lastMoveInto(db, ex.gameId, ex.ply);
-    const truth = last && cctvTruth(last.prevFen, last.lastMoveUci, ex.fen);
-    if (!truth) throw notFound('Exercise position');
-    const lines = await engineLines(db, ex.gameId, ex.ply - 1);
 
-    let result;
+    const facts = cctvFacts(ex.fen);
+    let g;
     try {
-      result = gradeCctv(
-        truth,
-        { fen: ex.fen, bestUci: ex.bestUci, acceptableUci: ex.acceptableUci, lines },
-        body,
-      );
+      g = gradeCctv(ex.fen, facts, body);
     } catch (err) {
       if (err instanceof IllegalCctvMove) throw new HttpError(400, 'ILLEGAL_MOVE', err.message);
       throw err;
     }
+    const moveGrade = gradeAttempt(ex, body.move)!.grade;
+    const lines = await engineLines(db, ex.gameId, ex.ply - 1);
 
     await db
       .insertInto('cctvAttempts')
       .values({
         userId: LOCAL_USER_ID,
         exerciseId: ex.id,
+        version: 2,
         answer: JSON.stringify({
-          observed: body.observed,
-          threatened: body.threatened,
-          mateThreat: body.mateThreat,
-          candidates: body.candidates,
+          checks: body.checks,
+          captures: body.captures,
+          threats: body.threats,
           move: body.move,
-          reply: body.reply,
+          claimsSafe: body.claimsSafe,
+          vulnerable: body.vulnerable,
         }),
-        observed: result.observed,
-        threatIdentified: result.threatIdentified,
-        hangingRecognised: result.hangingRecognised,
-        candidatesRelevant: result.candidatesRelevant,
-        decisionReasonable: result.decisionReasonable,
-        replyAnticipated: result.replyAnticipated,
+        checksOk: g.checks.ok,
+        capturesOk: g.captures.ok,
+        threatsOk: g.threats.ok,
+        safeMove: g.safeMove,
+        vulnAware: g.vulnAware,
+        decisionReasonable: moveGrade !== 'incorrect',
         moveUci: body.move,
         timeMs: body.timeMs,
       })
       .execute();
 
-    const afterMove = sanLine(ex.fen, [body.move, ...(body.reply ? [body.reply] : [])], 2);
+    const named = (r: CctvListResult) => {
+      const s = (u: string) => ({ uci: u, san: san1(ex.fen, u) });
+      return { found: r.found.map(s), missed: r.missed.map(s), wrong: r.wrong.map(s), ok: r.ok };
+    };
     return {
       result: {
-        observed: result.observed,
-        threatIdentified: result.threatIdentified,
-        hangingRecognised: result.hangingRecognised,
-        candidatesRelevant: result.candidatesRelevant,
-        decisionReasonable: result.decisionReasonable,
-        replyAnticipated: result.replyAnticipated,
-        moveGrade: result.moveGrade,
+        checks: named(g.checks),
+        captures: named(g.captures),
+        threats: named(g.threats),
+        safeMove: g.safeMove,
+        vulnAware: g.vulnAware,
+        moveGrade,
       },
-      truth,
-      moveSan: result.moveSan,
-      candidatesSan: body.candidates.map((c) => san1(ex.fen, c)),
-      replySan: body.reply ? (afterMove[1] ?? body.reply) : null,
-      expectedReply: result.expectedReply,
+      facts,
+      vulnerabilities: g.vulnerabilities,
+      moveSan: g.moveSan,
       best: { uci: ex.bestUci, san: ex.bestSan },
       acceptableSan: ex.acceptableUci.filter((u) => u !== ex.bestUci).map((u) => san1(ex.fen, u)),
       lines: lines.map((pv) => sanLine(ex.fen, pv, 8)),
       explanation: ex.explanation,
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
+      timeMs: body.timeMs,
+      targetMs: CCTV_TARGET_MS,
     };
   });
 }

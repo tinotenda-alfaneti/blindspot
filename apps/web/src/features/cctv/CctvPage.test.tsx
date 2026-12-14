@@ -40,49 +40,48 @@ describe('CctvPage', () => {
     );
     wrap(<CctvPage />);
     expect(await screen.findByText('Qh5')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Next: threats' }));
-    fireEvent.click(screen.getByLabelText('They threaten checkmate'));
-    fireEvent.click(screen.getByRole('button', { name: 'Next: candidates' }));
-    expect(screen.getByText('No candidates yet.')).toBeTruthy();
-    const next = screen.getByRole('button', { name: 'Next: calculate' }) as HTMLButtonElement;
-    expect(next.disabled).toBe(true);
-    expect(screen.queryByText(/Engine lines/)).toBeNull();
+    // Black has no checks here: saying so is right, and feedback comes from the board alone.
+    fireEvent.click(screen.getByRole('button', { name: 'No checks' }));
+    expect(screen.getByRole('status').textContent).toMatch(/There were no checks/);
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Captures' }));
+    expect(screen.getByText('Nothing listed yet.')).toBeTruthy();
+    expect(screen.queryByText(/engine/i)).toBeNull();
   });
 });
 
 describe('Verdict', () => {
   it('reports each step separately', () => {
+    const none = { found: [], missed: [], wrong: [], ok: true };
     const r: CctvAttemptResponse = {
       result: {
-        observed: true,
-        threatIdentified: false,
-        hangingRecognised: null,
-        candidatesRelevant: true,
-        decisionReasonable: false,
-        replyAnticipated: null,
+        checks: none,
+        captures: none,
+        threats: { found: [], missed: [], wrong: [{ uci: 'b8c6', san: 'Nc6' }], ok: false },
+        safeMove: false,
+        vulnAware: false,
         moveGrade: 'incorrect',
       },
-      truth: {
-        lastMove: { uci: 'd1h5', san: 'Qh5' },
-        newlyAttacked: ['e5', 'h7'],
-        inCheck: false,
-        threatened: [],
-        mateThreats: [{ uci: 'h5f7', san: 'Qxf7#' }],
+      facts: { checks: [], captures: [], threats: [] },
+      vulnerabilities: {
+        safe: false,
+        hanging: [],
+        mates: [{ uci: 'h5f7', san: 'Qxf7#' }],
+        forks: [],
+        checks: [],
       },
       moveSan: 'Nf6',
-      candidatesSan: ['g6', 'Nf6'],
-      replySan: null,
-      expectedReply: null,
       best: { uci: 'g7g6', san: 'g6' },
       acceptableSan: ['Qe7'],
       lines: [['g6', 'Qf3']],
       explanation: 'Nf6 allowed Qxf7#.',
       gameMoveSan: 'Nf6',
+      timeMs: 42_000,
+      targetMs: 30_000,
     };
     wrap(<Verdict r={r} />);
-    expect(screen.getByText('Threats: mate with Qxf7#.')).toBeTruthy();
-    expect(screen.getByText('Best was g6.')).toBeTruthy();
-    expect(screen.getByText('Qh5 newly attacked e5, h7.')).toBeTruthy();
-    expect(screen.getByText(/not graded/)).toBeTruthy();
+    expect(screen.getByText('Qxf7# is mate.')).toBeTruthy();
+    expect(screen.getByText('The best was g6.', { exact: false })).toBeTruthy();
+    expect(screen.getByText(/Not threats: Nc6./)).toBeTruthy();
+    expect(screen.getByText('0:42')).toBeTruthy();
   });
 });
