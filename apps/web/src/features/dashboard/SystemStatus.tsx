@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 
+/** A single status dot; the wording is in its tooltip and accessible label. */
 export function SystemStatus() {
   const { data, isPending, isError } = useQuery({
     queryKey: ['readiness'],
@@ -8,11 +9,12 @@ export function SystemStatus() {
     refetchInterval: 15_000,
   });
 
-  if (isPending) return <p className="status">Checking server…</p>;
-  if (isError) return <p className="status status-bad">API unreachable</p>;
-  return data.status === 'ready' ? (
-    <p className="status status-ok">API healthy · database ready</p>
-  ) : (
-    <p className="status status-bad">API up · database unavailable</p>
-  );
+  const [tone, label] = isPending
+    ? ['pending', 'Checking server…']
+    : isError
+      ? ['bad', 'API unreachable']
+      : data.status === 'ready'
+        ? ['ok', 'API healthy · database ready']
+        : ['bad', 'API up · database unavailable'];
+  return <span className={`status-dot ${tone}`} role="img" aria-label={label} title={label} />;
 }

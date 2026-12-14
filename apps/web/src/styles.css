@@ -1617,3 +1617,19 @@ cg-board square.hint {
 .puzzle-msg.bad {
   color: var(--bad);
 }
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  align-self: center;
+  background: var(--faint);
+}
+.status-dot.ok {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.status-dot.bad {
+  background: var(--bad);
+  box-shadow: 0 0 0 4px var(--bad-soft);
+}
