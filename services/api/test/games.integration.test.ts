@@ -97,13 +97,13 @@ describe.skipIf(!url)('games API (postgres)', () => {
     const put2 = await app.inject({
       method: 'PUT',
       url: '/api/v1/settings',
-      payload: { ...put.json(), timeClasses: ['blitz'] },
+      payload: { ...(put.json() as object), timeClasses: ['blitz'] },
     });
     expect(put2.json().timeClasses).toEqual(['blitz']);
     const bad = await app.inject({
       method: 'PUT',
       url: '/api/v1/settings',
-      payload: { ...put.json(), timeClasses: [] },
+      payload: { ...(put.json() as object), timeClasses: [] },
     });
     expect(bad.statusCode).toBe(400);
   });

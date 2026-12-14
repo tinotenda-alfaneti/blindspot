@@ -106,10 +106,12 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
   for (const m of gm) byGame.set(m.gameId, [...(byGame.get(m.gameId) ?? []), m]);
   const inGame = (id: string) => byGame.get(id) ?? [];
 
-  // Trends per 10 analysed games.
+  // Trends per 10 analysed games, counted back from the newest so the latest bucket
+  // is always a full 10 (any leftover games form the oldest bucket).
   const trends: TrendBucket[] = [];
-  for (let i = 0; i < analysed.length; i += 10) {
-    const chunk = analysed.slice(i, i + 10);
+  const firstSize = analysed.length % 10 || 10;
+  for (let i = 0; i < analysed.length; i = i === 0 ? firstSize : i + 10) {
+    const chunk = analysed.slice(i, i === 0 ? firstSize : i + 10);
     const ms = chunk.flatMap((g) => inGame(g.id));
     const per = (pred: (m: AMistake) => boolean) =>
       round(ratio(ms.filter(pred).length, chunk.length));

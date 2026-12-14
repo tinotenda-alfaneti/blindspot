@@ -67,7 +67,7 @@ function Progress({ o }: { o: AnalyticsOverview }) {
 
       <div className="kpis">
         {TRENDS.map(({ key, title }) => (
-          <Kpi key={key} title={title} values={o.trends.map((t) => t[key])} />
+          <Kpi key={key} title={title} values={fullBuckets(o).map((t) => t[key])} />
         ))}
       </div>
 
@@ -188,6 +188,12 @@ function MistakesTab({ o }: { o: AnalyticsOverview }) {
     </>
   );
 }
+
+/** Headline cards compare full groups of 10 only; a short oldest group is too noisy. */
+const fullBuckets = (o: AnalyticsOverview) => {
+  const full = o.trends.filter((t) => t.games >= 10);
+  return full.length > 0 ? full : o.trends;
+};
 
 const listOf = (xs: string[]) =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;

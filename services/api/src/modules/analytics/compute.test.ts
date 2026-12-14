@@ -53,7 +53,7 @@ function input(over: Partial<AnalyticsInput> = {}): AnalyticsInput {
 }
 
 describe('computeOverview', () => {
-  it('buckets trends per 10 games, oldest first', () => {
+  it('buckets trends per 10 games, oldest first, with the latest bucket always full', () => {
     const o = computeOverview(
       input({
         mistakes: [
@@ -64,9 +64,15 @@ describe('computeOverview', () => {
         ],
       }),
     );
-    expect(o.trends.map((t) => t.games)).toEqual([10, 2]);
-    expect(o.trends[0]).toMatchObject({ blunders: 0.2, hangingPieces: 0.2, missedTactics: 0.1 });
-    expect(o.trends[1]).toMatchObject({ missedThreats: 0.5, hangingPieces: 0 });
+    // 12 games: the two oldest form a short bucket, the newest 10 a full one.
+    expect(o.trends.map((t) => t.games)).toEqual([2, 10]);
+    expect(o.trends[0]).toMatchObject({ blunders: 1, hangingPieces: 1, missedTactics: 0 });
+    expect(o.trends[1]).toMatchObject({
+      blunders: 0.1,
+      missedThreats: 0.1,
+      missedTactics: 0.1,
+      hangingPieces: 0,
+    });
     expect(o.mistakesByCategory[0]).toEqual({ category: 'hanging_piece', count: 2, games: 2 });
   });
 
