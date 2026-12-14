@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { formatEval, formatEvalForPosition, whiteWin } from '../../lib/eval';
 import { formatDate, outcomeFor } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
+import { Icon } from '../../components/Icon';
 
 const moveLabel = (ply: number, san: string | null) =>
   san ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${san}` : 'Start';
@@ -107,57 +108,92 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
     : null;
   const win = whiteWin(ev, pos.fen);
 
+  const orientation = game.playerColor ?? 'white';
+  const top = orientation === 'white' ? 'black' : 'white';
+
   return (
     <section>
-      <p>
-        <Link to="/games">← Games</Link>
-      </p>
+      <Link className="back" to="/games">
+        <Icon name="back" size={16} /> Games
+      </Link>
       <h1>
         {game.white} vs {game.black} <span className="muted">{game.result}</span>
       </h1>
-      <p className="muted">
-        {formatDate(game.playedAt)} · {game.opening ?? game.eco ?? 'Unknown opening'} ·{' '}
-        {game.timeControl ?? '—'}
+      <div className="game-meta">
+        <span>{formatDate(game.playedAt)}</span>
+        <span>{game.opening ?? game.eco ?? 'Unknown opening'}</span>
+        {game.timeControl && <span>{game.timeControl}</span>}
         {game.playerColor && (
-          <>
-            {' '}
-            · you played {game.playerColor} · {outcomeFor(game)}
-          </>
+          <span className={`outcome outcome-${outcomeFor(game)}`}>{outcomeFor(game)}</span>
         )}
-      </p>
+      </div>
 
       <div className="training">
-        <div>
+        <div className="board-col">
+          <PlayerBar game={game} color={top} />
           <div className="board-row">
-            <div className="eval-bar" aria-label="Evaluation bar" title={formatEvalForPosition(ev)}>
+            <div
+              className={`eval-bar${orientation === 'black' ? ' flipped' : ''}`}
+              aria-label="Evaluation bar"
+              title={formatEvalForPosition(ev)}
+            >
               <div className="eval-bar-white" style={{ height: `${win ?? 50}%` }} />
             </div>
-            <Board fen={pos.fen} orientation={game.playerColor ?? 'white'} lastMove={lastMove} />
+            <Board fen={pos.fen} orientation={orientation} lastMove={lastMove} />
           </div>
-          <div className="row">
+          <PlayerBar game={game} color={orientation} />
+          <div className="nav-buttons">
             <button className="button secondary" onClick={() => go(0)} aria-label="First move">
-              ⏮
+              <Icon name="first" />
             </button>
             <button
               className="button secondary"
               onClick={() => go(ply - 1)}
               aria-label="Previous move"
             >
-              ◀
+              <Icon name="prev" />
             </button>
             <button className="button secondary" onClick={() => go(ply + 1)} aria-label="Next move">
-              ▶
+              <Icon name="next" />
             </button>
             <button className="button secondary" onClick={() => go(last)} aria-label="Last move">
-              ⏭
+              <Icon name="last" />
             </button>
-            <span className="muted">
-              {moveLabel(ply, pos.moveSan)} {ev && <strong>{formatEvalForPosition(ev)}</strong>}
-            </span>
           </div>
         </div>
 
-        <div>
+        <div className="side-panel">
+          {mistakeHere && (
+            <div className="card feedback-incorrect">
+              <p>
+                <span className={`sev-badge sev-${mistakeHere.severity}`}>
+                  {mistakeHere.severity}
+                </span>{' '}
+                <span className="chip">{categoryLabel(mistakeHere.category)}</span>
+              </p>
+              <p>{mistakeHere.explanation}</p>
+              <p className="muted">
+                Best was {mistakeHere.bestSan}.{' '}
+                <button className="link" onClick={() => go(ply - 1)}>
+                  See the position before
+                </button>
+              </p>
+            </div>
+          )}
+
+          <div className="card">
+            <h2>
+              {moveLabel(ply, pos.moveSan)}{' '}
+              {ev && <span className="chip">{formatEvalForPosition(ev)}</span>}
+            </h2>
+            <MoveList
+              game={game}
+              ply={ply}
+              onSelect={go}
+              mistakePlies={new Map(mistakes.map((m) => [m.ply, m.severity]))}
+            />
+          </div>
+
           <div className="card">
             <h2>Analysis</h2>
             {!analysis && <p className="muted">This game hasn't been analysed yet.</p>}
@@ -186,24 +222,6 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
             )}
           </div>
 
-          {mistakeHere && (
-            <div className="card feedback-incorrect">
-              <p>
-                <span className={`sev-badge sev-${mistakeHere.severity}`}>
-                  {mistakeHere.severity}
-                </span>{' '}
-                <span className="chip">{categoryLabel(mistakeHere.category)}</span>
-              </p>
-              <p>{mistakeHere.explanation}</p>
-              <p className="muted">
-                Best was {mistakeHere.bestSan}.{' '}
-                <button className="link" onClick={() => go(ply - 1)}>
-                  See the position before
-                </button>
-              </p>
-            </div>
-          )}
-
           {lines.length > 0 && (
             <div className="card">
               <h2>Engine lines</h2>
@@ -216,16 +234,6 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
               </ol>
             </div>
           )}
-
-          <div className="card">
-            <h2>Moves</h2>
-            <MoveList
-              game={game}
-              ply={ply}
-              onSelect={go}
-              mistakePlies={new Map(mistakes.map((m) => [m.ply, m.severity]))}
-            />
-          </div>
 
           {mistakes.length > 0 && (
             <div className="card">
@@ -249,6 +257,18 @@ function GameView({ game, analysis, onAnalyse, analysing, analyseError }: ViewPr
   );
 }
 
+function PlayerBar({ game, color }: { game: GameDetail; color: 'white' | 'black' }) {
+  return (
+    <div className="player-bar">
+      <span className={`avatar ${color}`} aria-hidden="true">
+        {color === 'white' ? '♔' : '♚'}
+      </span>
+      <span>{color === 'white' ? game.white : game.black}</span>
+      {game.playerColor === color && <span className="you">You</span>}
+    </div>
+  );
+}
+
 function MoveList({
   game,
   ply,
@@ -260,19 +280,40 @@ function MoveList({
   onSelect: (p: number) => void;
   mistakePlies: Map<number, string>;
 }) {
+  const moves = game.positions.slice(1);
+  const rows: (typeof moves)[] = [];
+  for (const p of moves) {
+    if (p.ply % 2 === 1 || rows.length === 0) rows.push([]);
+    rows[rows.length - 1]!.push(p);
+  }
+  const cell = (p: (typeof moves)[number] | undefined) =>
+    p ? (
+      <button
+        className={`move ${p.ply === ply ? 'active' : ''} ${mistakePlies.has(p.ply) ? `mv-${mistakePlies.get(p.ply)}` : ''}`}
+        onClick={() => onSelect(p.ply)}
+        ref={p.ply === ply ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
+      >
+        {p.moveSan}
+      </button>
+    ) : null;
   return (
-    <div className="movelist">
-      {game.positions.slice(1).map((p) => (
-        <span key={p.ply}>
-          {p.ply % 2 === 1 && <span className="muted">{Math.ceil(p.ply / 2)}.</span>}
-          <button
-            className={`move ${p.ply === ply ? 'active' : ''} ${mistakePlies.has(p.ply) ? `mv-${mistakePlies.get(p.ply)}` : ''}`}
-            onClick={() => onSelect(p.ply)}
-          >
-            {p.moveSan}
-          </button>
-        </span>
-      ))}
+    <div className="movetable">
+      <table>
+        <tbody>
+          {rows.map((r) => {
+            const first = r[0]!;
+            const white = first.ply % 2 === 1 ? first : undefined;
+            const black = white ? r[1] : first;
+            return (
+              <tr key={first.ply}>
+                <td className="num">{Math.ceil(first.ply / 2)}.</td>
+                <td>{cell(white)}</td>
+                <td>{cell(black)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

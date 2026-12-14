@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { fenAfterUci, replaySan } from '@chesslab/chess-domain';
 import type { AttemptResponse, ExerciseDto } from '@chesslab/api-contracts';
+import { Icon } from '../../components/Icon';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
@@ -27,7 +28,11 @@ export function TrainingPage() {
         // Keyed by exercise so each one starts with fresh state and timer.
         <Exercise key={data.exercise.id} exercise={data.exercise} />
       ) : (
-        <div className="card">
+        <div className="card empty">
+          <div className="empty-icon">
+            <Icon name="check" size={28} />
+          </div>
+          <h2>All caught up</h2>
           <p>No exercises are due right now.</p>
           <p className="muted">
             {data.nextDueAt

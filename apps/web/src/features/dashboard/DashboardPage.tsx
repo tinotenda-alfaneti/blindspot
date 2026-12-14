@@ -5,6 +5,7 @@ import { formatDate, opponentOf, outcomeFor } from '../../lib/format';
 import { insightText } from '../../lib/insight';
 import { categoryLabel } from '../../lib/labels';
 import { SystemStatus } from './SystemStatus';
+import { Icon, type IconName } from '../../components/Icon';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
@@ -15,39 +16,47 @@ export function DashboardPage() {
 
   return (
     <section>
-      <h1>Dashboard</h1>
-      <SystemStatus />
+      <div className="page-head">
+        <h1>Welcome back</h1>
+        <SystemStatus />
+      </div>
       {overview.isError && <p className="error">{overview.error.message}</p>}
       {o && (
         <>
-          <div className="card">
-            <h2>What to work on</h2>
-            {o.insight ? (
-              <>
+          <div className="card hero">
+            <div>
+              <h2>What to work on</h2>
+              {o.insight ? (
                 <p>{insightText(o.insight)}</p>
-                <Link className="button" to="/training">
-                  Start training
-                </Link>
-              </>
-            ) : (
-              <p className="muted">
-                {o.games.analysed < 3
-                  ? 'Analyse at least 3 games and ChessLab will point out your most common problem.'
-                  : `No single problem stands out in your recent games. ${o.training.due > 0 ? 'Work through your due exercises.' : 'No exercises are due right now.'}`}{' '}
-                <Link to="/games">Go to games</Link>
-              </p>
-            )}
+              ) : (
+                <p className="muted">
+                  {o.games.analysed < 3
+                    ? 'Analyse at least 3 games and ChessLab will point out your most common problem.'
+                    : `No single problem stands out in your recent games. ${o.training.due > 0 ? 'Work through your due exercises.' : 'No exercises are due right now.'}`}{' '}
+                  <Link to="/games">Go to games</Link>
+                </p>
+              )}
+            </div>
+            <Link className="button big" to="/training">
+              <Icon name="bolt" /> {o.training.due > 0 ? `Train · ${o.training.due} due` : 'Train'}
+            </Link>
           </div>
 
           <div className="grid">
-            <Tile label="Exercises due" value={o.training.due} to="/training" />
+            <Tile icon="clock" label="Exercises due" value={o.training.due} to="/training" />
             <Tile
+              icon="games"
               label="Games analysed"
               value={`${o.games.analysed} / ${o.games.total}`}
               to="/games"
             />
-            <Tile label="Analyses running" value={o.games.pendingAnalyses} />
-            <Tile label="Exercise accuracy" value={pct(o.training.accuracy)} to="/progress" />
+            <Tile icon="cctv" label="Analyses running" value={o.games.pendingAnalyses} />
+            <Tile
+              icon="target"
+              label="Exercise accuracy"
+              value={pct(o.training.accuracy)}
+              to="/progress"
+            />
           </div>
 
           <div className="grid">
@@ -92,22 +101,30 @@ export function DashboardPage() {
   );
 }
 
-function Tile({ label, value, to }: { label: string; value: number | string; to?: string }) {
+function Tile({
+  icon,
+  label,
+  value,
+  to,
+}: {
+  icon: IconName;
+  label: string;
+  value: number | string;
+  to?: string;
+}) {
   const body = (
     <>
-      <div className="muted">{label}</div>
+      <div className="tile-label">
+        <Icon name={icon} size={16} /> {label}
+      </div>
       <div className="stat">{value}</div>
     </>
   );
-  return (
-    <div className="card">
-      {to ? (
-        <Link to={to} style={{ color: 'inherit', textDecoration: 'none' }}>
-          {body}
-        </Link>
-      ) : (
-        body
-      )}
-    </div>
+  return to ? (
+    <Link className="card tile" to={to}>
+      {body}
+    </Link>
+  ) : (
+    <div className="card tile">{body}</div>
   );
 }

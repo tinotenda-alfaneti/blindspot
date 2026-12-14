@@ -53,8 +53,10 @@ export function GamesPage() {
                       <Link to={`/games/${g.id}`}>{opponentOf(g)}</Link>
                     </td>
                     <td>{g.playerColor ?? '—'}</td>
-                    <td className={`outcome outcome-${outcome}`}>
-                      {outcome === 'unknown' ? g.result : outcome}
+                    <td>
+                      <span className={`outcome outcome-${outcome}`}>
+                        {outcome === 'unknown' ? g.result : outcome}
+                      </span>
                     </td>
                     <td>{g.opening ?? g.eco ?? '—'}</td>
                     <td>{Math.ceil(g.plies / 2)}</td>

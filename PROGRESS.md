@@ -33,6 +33,10 @@
 - Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
+## UI redesign (after stage 13)
+
+Dark, board-first design: grouped left sidebar with icons (drawer on mobile), chunky green buttons, green board (own colours), player bars, an eval bar that flips with the board, a two-column move table, a hero card with stat tiles on Home, pill badges, step counters and segmented tabs. Pages keep their class names. Checked by screenshots (1440px and 600px): Home, Games, Game, Training, CCTV, Repertoire, Progress. lint, typecheck and build pass; 196 tests pass.
+
 ## Last verification (stage 13)
 
 lint, typecheck and build pass; 194 tests (47 files) pass. Recommender unit tests (needs, persistence, ≤3 recs, statuses, transfer before/after), catalogue tests (unverified external links rejected, internal links must match lessons), pathways API (status, completion requeues exercises, transfer), Learn page test. Docker on real data: 4 analysed games; "converting" in 2/4 (isolated), so nothing recommended yet.
