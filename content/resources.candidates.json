@@ -225,98 +225,6 @@
     "lastVerified": null
   },
   {
-    "id": "yt-drcan-hanging-pieces",
-    "title": "How to Stop Hanging Your Pieces: 3 Common Blunders Explained",
-    "url": "https://www.youtube.com/watch?v=UhKxU9dM72s",
-    "source": "community",
-    "author": "Dr. Can's Chess Clinic",
-    "topic": "tactics",
-    "subtopic": "hanging pieces",
-    "needs": [
-      "hanging_pieces"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "A coach walks through the common ways pieces end up loose, which is exactly the hanging-piece pattern in your games.",
-    "learn": "Recognise the situations where pieces get left undefended, and check piece safety after every move.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-drcan-one-question",
-    "title": "This One Question Could Stop Most of Your Blunders",
-    "url": "https://www.youtube.com/watch?v=igC8i1kcZVk",
-    "source": "community",
-    "author": "Dr. Can's Chess Clinic",
-    "topic": "thinking",
-    "subtopic": "blunder check",
-    "needs": [
-      "hanging_pieces",
-      "threat_recognition"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "A single habit to ask before each move, aimed at the blunders that come from what a move stops defending.",
-    "learn": "Before moving, ask what your move stops protecting.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-polgar-spotting-threats",
-    "title": "Spotting the threats (GM Susan Polgar)",
-    "url": "https://www.youtube.com/watch?v=UqndkCG1kIE",
-    "source": "community",
-    "author": "ICC chessclub",
-    "topic": "thinking",
-    "subtopic": "threats",
-    "needs": [
-      "threat_recognition"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "A former world champion's lesson on noticing the opponent's threats, including the ones that come from the side.",
-    "learn": "After every opponent move, ask what it threatens before choosing your own.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-cct-calculation",
-    "title": "How to Calculate Checks, Captures and Threats",
-    "url": "https://www.youtube.com/watch?v=u2o4M87hmDQ",
-    "source": "community",
-    "author": "FM ChessTrainer International",
-    "topic": "thinking",
-    "subtopic": "checks, captures, threats",
-    "needs": [
-      "threat_recognition",
-      "tactics"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "Checks, captures and threats are where tactics hide, for you and for your opponent.",
-    "learn": "List the forcing moves for both sides before you move.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-every-tactic",
-    "title": "Every Chess Tactic Explained: Fork, Pin, Skewer and More",
-    "url": "https://www.youtube.com/watch?v=Pl4dZ5bvGg4",
-    "source": "community",
-    "author": "About Chess",
-    "topic": "tactics",
-    "subtopic": "motifs",
-    "needs": [
-      "tactics"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "An overview of the tactical motifs (forks, pins, skewers and more) behind the tactics you missed.",
-    "learn": "Learn each motif by name so you can spot it in your own games.",
-    "lastVerified": null
-  },
-  {
     "id": "yt-chessnetwork-mates",
     "title": "Basic Checkmate Patterns 1 of 3 (Beginner to Chess Master #24)",
     "url": "https://www.youtube.com/watch?v=xdC7bZo2STg",
@@ -332,25 +240,6 @@
     "type": "video",
     "why": "Part of a well-known beginner series that teaches mating patterns through many examples.",
     "learn": "Learn the patterns so a mate jumps out when it is there.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-schrantz-back-rank",
-    "title": "Typical Checkmate Patterns #1: Back Rank Checkmate",
-    "url": "https://www.youtube.com/watch?v=AztqSXNzUrM",
-    "source": "community",
-    "author": "Jonathan Schrantz",
-    "topic": "checkmate",
-    "subtopic": "back rank",
-    "needs": [
-      "checkmates",
-      "threat_recognition"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "The back-rank mate is the most common mate at club level, both to give and to allow.",
-    "learn": "Watch the back rank: yours (make luft) and your opponent's (look for mate).",
     "lastVerified": null
   },
   {
@@ -372,42 +261,6 @@
     "lastVerified": null
   },
   {
-    "id": "yt-opposition",
-    "title": "Chess Endgame for Beginners: King and Pawn (Direct Opposition)",
-    "url": "https://www.youtube.com/watch?v=HmqFDjiWkY8",
-    "source": "community",
-    "author": "thenewboston Games",
-    "topic": "endgames",
-    "subtopic": "opposition",
-    "needs": [
-      "endgames"
-    ],
-    "difficulty": "beginner",
-    "prerequisites": [],
-    "type": "video",
-    "why": "Opposition decides most king-and-pawn endings.",
-    "learn": "Use the opposition to escort a pawn, or to stop one.",
-    "lastVerified": null
-  },
-  {
-    "id": "yt-heisman-trades-ahead",
-    "title": "Chess Improvement: Trading Pawns When Ahead in Material",
-    "url": "https://www.youtube.com/watch?v=_y_vCY4ieAw",
-    "source": "community",
-    "author": "Chess Thinking! with NM Dan Heisman",
-    "topic": "strategy",
-    "subtopic": "trading when ahead",
-    "needs": [
-      "converting"
-    ],
-    "difficulty": "intermediate",
-    "prerequisites": [],
-    "type": "video",
-    "why": "A long-time coach on the rule for trading when you are ahead, which is how winning positions get converted.",
-    "learn": "When well ahead in material, trade pieces, not necessarily pawns.",
-    "lastVerified": null
-  },
-  {
     "id": "yt-krush-trading",
     "title": "Trading Pieces & Pawns (IM Irina Krush)",
     "url": "https://www.youtube.com/watch?v=tGqaixsLGt8",
@@ -423,6 +276,170 @@
     "type": "video",
     "why": "A full lecture on when to trade and when not to, for the missed trades in your games.",
     "learn": "Judge each trade by what it leaves on the board.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-bartholomew-undefended",
+    "title": "Chess Fundamentals #1: Undefended Pieces",
+    "url": "https://www.youtube.com/watch?v=Ao9iOeK_jvU",
+    "source": "community",
+    "author": "John Bartholomew",
+    "topic": "tactics",
+    "subtopic": "hanging pieces",
+    "needs": [
+      "hanging_pieces"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "IM John Bartholomew's well-known fundamentals series starts with exactly this: pieces left undefended, the pattern behind most of your lost material.",
+    "learn": "Scan both sides for undefended pieces before every move, and keep your own pieces protected.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-hanging",
+    "title": "How to identify Hanging Pieces (IM Alex Astaneh)",
+    "url": "https://www.youtube.com/watch?v=Iu1f7axtccQ",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "tactics",
+    "subtopic": "hanging pieces",
+    "needs": [
+      "hanging_pieces"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Shows a simple counting method for attackers and defenders, so you can tell at a glance whether a piece is safe.",
+    "learn": "Count attackers against defenders on a piece before you leave it or take it.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-blunders",
+    "title": "Useful Tips to avoid Blunders (IM Kostya Kavutskiy)",
+    "url": "https://www.youtube.com/watch?v=AYy2A6HIcU0",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "tactics",
+    "subtopic": "blunder check",
+    "needs": [
+      "hanging_pieces",
+      "threat_recognition"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Practical habits from an IM for catching the one-move blunders that keep costing you games.",
+    "learn": "Before each move, check what your opponent's last move threatens and which of your pieces are unprotected.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-cct",
+    "title": "Checks, Captures & Threats Method (IM Alex Astaneh)",
+    "url": "https://www.youtube.com/watch?v=K_-Yt2NxTU4",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "calculation",
+    "subtopic": "checks, captures, threats",
+    "needs": [
+      "threat_recognition",
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "The standard routine for finding forcing moves, for you and for your opponent, so threats and tactics stop slipping past.",
+    "learn": "List every check, capture and threat, for both sides, before choosing a move.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessnetwork-tactics",
+    "title": "Chess Tactics: Terminology (Beginner to Chess Master #9)",
+    "url": "https://www.youtube.com/watch?v=phbYrGwgjHk",
+    "source": "community",
+    "author": "ChessNetwork",
+    "topic": "tactics",
+    "subtopic": "tactical motifs",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "ChessNetwork's classic beginner series: every basic tactic (fork, pin, skewer, discovered attack and more), each shown with puzzles.",
+    "learn": "Name the tactic you see; the patterns you can name are the ones you start to spot.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-forks",
+    "title": "Fork Tactics for Beginners (IM Alex Astaneh)",
+    "url": "https://www.youtube.com/watch?v=mbiR0tcdqBY",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "tactics",
+    "subtopic": "forks",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Forks are the tactic ChessLab most often finds you missing; this covers the different kinds with examples.",
+    "learn": "Look for squares where one piece, often a knight, attacks two valuable targets at once.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-pins",
+    "title": "The 4 most important Pins in Chess (IM Alex Astaneh)",
+    "url": "https://www.youtube.com/watch?v=VjwSudAqLn8",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "tactics",
+    "subtopic": "pins",
+    "needs": [
+      "tactics"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Pins win material and freeze defenders; this explains the common kinds and how to use them.",
+    "learn": "Line your pieces up against a piece that has something more valuable behind it.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-opposition",
+    "title": "The Opposition: King & Pawn Endgames (IM Andrey Ostrovskiy)",
+    "url": "https://www.youtube.com/watch?v=JySK4_6x6Q4",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "endgames",
+    "subtopic": "opposition",
+    "needs": [
+      "endgames"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Opposition decides most king-and-pawn endings; an IM explains it step by step.",
+    "learn": "Put your king opposite theirs with one square between, and make them give way.",
+    "lastVerified": null
+  },
+  {
+    "id": "yt-chessfactor-convert",
+    "title": "How to convert a Material Advantage (IM Kostya Kavutskiy)",
+    "url": "https://www.youtube.com/watch?v=0-ouahZH8X4",
+    "source": "community",
+    "author": "Chessfactor",
+    "topic": "strategy",
+    "subtopic": "converting",
+    "needs": [
+      "converting"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [],
+    "type": "video",
+    "why": "Made for improving players: how to turn being material up into a win instead of letting it slip.",
+    "learn": "When ahead, trade pieces (not pawns), remove counterplay, and simplify into an endgame you know is won.",
     "lastVerified": null
   }
 ]
