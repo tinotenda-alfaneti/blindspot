@@ -239,7 +239,7 @@ export function repertoireReport(
     const r = compareWithRepertoire(g.positions, moves, color);
     return {
       gameId: g.id,
-      gameName: gameName(g.white, g.black, g.playedAt ?? g.importedAt),
+      gameName: gameName(g.white, g.black, g.playedAt ?? g.importedAt, color),
       playedAt: (g.playedAt ?? g.importedAt).toISOString(),
       result: g.result,
       score: points({ result: g.result, playerColor: color }),

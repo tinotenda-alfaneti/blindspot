@@ -122,16 +122,20 @@ export function gameIdentity(game: ParsedGame): string {
 }
 
 /**
- * How a game is named everywhere in the app: "White vs Black - ddmmyy"
- * (the date is the UTC day it was played; left off when unknown).
+ * How a game is named everywhere in the app: "Me vs Black - ddmmyy" or
+ * "White vs Me - ddmmyy" (full names when the player's side is unknown). The date is
+ * the UTC day it was played, left off when unknown.
  */
 export function gameName(
   white: string,
   black: string,
   date: Date | string | null | undefined,
+  playerColor?: 'white' | 'black' | null,
 ): string {
+  const w = playerColor === 'white' ? 'Me' : white;
+  const b = playerColor === 'black' ? 'Me' : black;
   const d = date ? new Date(date) : null;
-  if (!d || Number.isNaN(d.getTime())) return `${white} vs ${black}`;
+  if (!d || Number.isNaN(d.getTime())) return `${w} vs ${b}`;
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${white} vs ${black} - ${two(d.getUTCDate())}${two(d.getUTCMonth() + 1)}${two(d.getUTCFullYear() % 100)}`;
+  return `${w} vs ${b} - ${two(d.getUTCDate())}${two(d.getUTCMonth() + 1)}${two(d.getUTCFullYear() % 100)}`;
 }

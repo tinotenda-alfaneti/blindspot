@@ -12,8 +12,9 @@ export function outcomeFor(g: Pick<GameSummary, 'result' | 'playerColor'>): Outc
 }
 
 /** "White vs Black - ddmmyy": how a game is named everywhere. */
-export const nameOf = (g: Pick<GameSummary, 'white' | 'black' | 'playedAt'>): string =>
-  gameName(g.white, g.black, g.playedAt);
+export const nameOf = (
+  g: Pick<GameSummary, 'white' | 'black' | 'playedAt' | 'playerColor'>,
+): string => gameName(g.white, g.black, g.playedAt, g.playerColor);
 
 export function formatDate(iso: string | null): string {
   if (!iso) return '—';

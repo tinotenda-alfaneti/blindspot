@@ -33,7 +33,7 @@ export async function cctvRoutes(app: FastifyInstance, { db }: { db: DB }) {
         prevFen: last.prevFen,
         lastMove: truth.lastMove,
         sideToMove: ex.sideToMove,
-        gameName: gameName(ex.white, ex.black, ex.playedAt),
+        gameName: gameName(ex.white, ex.black, ex.playedAt, ex.playerColor),
         playedAt: ex.playedAt?.toISOString() ?? null,
         gameId: ex.gameId,
         ply: ex.ply,

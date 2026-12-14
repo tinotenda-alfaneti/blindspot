@@ -11,8 +11,10 @@ describe('outcomeFor', () => {
   });
 
   it('names a game White vs Black - ddmmyy', () => {
-    expect(nameOf({ white: 'me', black: 'them', playedAt: '2026-11-18T20:00:00Z' })).toBe(
-      'me vs them - 181126',
+    const playedAt = '2026-11-18T20:00:00Z';
+    expect(nameOf({ white: 'me', black: 'them', playedAt, playerColor: 'white' })).toBe(
+      'Me vs them - 181126',
     );
+    expect(nameOf({ white: 'a', black: 'b', playedAt, playerColor: null })).toBe('a vs b - 181126');
   });
 });

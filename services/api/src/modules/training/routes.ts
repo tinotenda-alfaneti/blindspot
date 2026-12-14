@@ -55,7 +55,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
             difficulty: ex.difficulty,
             gameId: ex.gameId,
             ply: ex.ply,
-            gameName: gameName(ex.white, ex.black, ex.playedAt),
+            gameName: gameName(ex.white, ex.black, ex.playedAt, ex.playerColor),
             playedAt: ex.playedAt?.toISOString() ?? null,
             seenBefore: Number(ex.attempts ?? 0) > 0,
             movesToFind: playerMoveCount(puzzleLine(ex.fen, ex.solutionLine)),

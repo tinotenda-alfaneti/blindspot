@@ -116,7 +116,7 @@ export async function loadAnalyticsInput(
       playerColor: g.playerColor!,
       opening: g.opening,
       timeControl: g.timeControl,
-      name: gameName(g.white, g.black, g.date),
+      name: gameName(g.white, g.black, g.date, g.playerColor),
       analysed: g.analysed,
     })),
     pendingAnalyses: Number(pending.n),

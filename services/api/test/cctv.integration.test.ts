@@ -98,7 +98,7 @@ describe.skipIf(!url)('CCTV API (postgres)', () => {
       fen: FEN,
       lastMove: { uci: 'd1h5', san: 'Qh5' },
       sideToMove: 'black',
-      gameName: 'rival vs th3atarist',
+      gameName: 'rival vs Me',
       attemptsBefore: 0,
     });
     expect(JSON.stringify(body)).not.toContain('g7g6');

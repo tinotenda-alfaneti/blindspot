@@ -60,7 +60,7 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect(body.exercise).toMatchObject({
       id: exerciseId,
       fen: FEN,
-      gameName: 'th3atarist vs rival',
+      gameName: 'Me vs rival',
       seenBefore: false,
     });
     expect(JSON.stringify(body)).not.toContain('h5f7');

@@ -91,4 +91,9 @@ describe('gameName', () => {
     expect(gameName('a', 'b', new Date(Date.UTC(2027, 0, 5)))).toBe('a vs b - 050127');
     expect(gameName('a', 'b', null)).toBe('a vs b');
   });
+  it('calls the player Me', () => {
+    const d = '2026-11-18T19:05:00Z';
+    expect(gameName('theAtarist263', 'Anant0138', d, 'white')).toBe('Me vs Anant0138 - 181126');
+    expect(gameName('Marco_dv1', 'theAtarist263', d, 'black')).toBe('Marco_dv1 vs Me - 181126');
+  });
 });
