@@ -101,7 +101,7 @@ describe('TrainingPage', () => {
     renderPage();
     expect(await screen.findByText(exercise.prompt)).toBeTruthy();
     expect(screen.getByText('Your biggest weakness')).toBeTruthy();
-    expect(screen.getByText(/40 waiting for later days/)).toBeTruthy();
+    expect(screen.queryByText(/waiting for later days/)).toBeNull();
     expect(screen.getByText('me vs rival - 011226')).toBeTruthy();
     fireEvent.click(screen.getByText('play d2d3'));
     expect(await screen.findByText('Not the move. Try again.')).toBeTruthy();

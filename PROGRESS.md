@@ -109,3 +109,7 @@ Home now shows: what to work on, your last game (a plain count of mistakes and b
 ## CCTV drill and Progress CCTV tab removed (15 Dec, user's call)
 
 CCTV stays the user's thinking routine at the board. It is judged by whether "allowed tactic" and "missed tactic" fall in their games, not by a drill. Training is just Your positions (TrainTabs deleted). The /cctv page still exists by URL with no links. The Progress CCTV tab is gone. "Training per week" on the Rating tab counts exercises only. Still on the game page: the CCTV scorecard and letter badges on mistakes; the user was asked whether to remove those too. 252 tests pass.
+
+## Simpler review and training (15 Dec)
+
+Removed: the CCTV scorecard and letter badges from game review; the Progress Rating tab (RatingChart.tsx deleted); the exercise move counter ("Find all N moves", and its dots), since a game never tells you how many moves to find. Training now opens on the exercise topic (chips, prompt, side to move, game) with Hint and Show solution under it, then the board; feedback sits beside the board. The "Today: …" session line is gone. Practise on Lichess is on Home only. 252 tests pass.

@@ -2275,3 +2275,22 @@ h1,
 .page-head > .segmented {
   margin-bottom: 0;
 }
+
+/* Training: the exercise's topic and its buttons above the board. */
+.exercise-head {
+  margin-bottom: 1.1rem;
+}
+.exercise-head .chips {
+  margin: 0 0 0.5rem;
+}
+.exercise-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+.exercise-head > p.muted {
+  margin: 0;
+}
+.exercise-head .row .puzzle-msg {
+  margin: 0;
+}

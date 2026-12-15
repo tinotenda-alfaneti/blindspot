@@ -9,7 +9,6 @@ import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
-import { LichessPractice } from './LichessPractice';
 
 export function TrainingPage() {
   const { data, isPending, isError, error } = useQuery({
@@ -25,11 +24,6 @@ export function TrainingPage() {
     <section>
       <div className="page-head">
         <h1>Training</h1>
-        <span className="muted session-line">
-          Today: {data.session.reviews} review{data.session.reviews === 1 ? '' : 's'} ·{' '}
-          {data.session.newLeft} new
-          {data.session.backlog > 0 && <> · {data.session.backlog} waiting for later days</>}
-        </span>
       </div>
       {data.exercise ? (
         // Keyed by exercise so each one starts with fresh state and timer.
@@ -65,7 +59,6 @@ export function TrainingPage() {
           </p>
         </div>
       )}
-      <LichessPractice />
     </section>
   );
 }
@@ -181,72 +174,68 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
 
   return (
-    <div className="training">
-      <Board
-        fen={fen}
-        orientation={exercise.sideToMove}
-        interactive={!outcome && !busy && yourTurn}
-        lastMove={lastMove}
-        hint={outcome ? null : hint}
-        onMove={(u) => void onMove(u)}
-      />
-      <div>
-        <div className="card">
-          <p>
-            <span className="chip">{categoryLabel(exercise.category)}</span>
-            {exercise.seenBefore ? (
-              <span className="chip">Review</span>
-            ) : (
-              <span className="chip">New</span>
-            )}
-            {focusRank >= 0 && focusRank < RANK.length && (
-              <span className="chip focus-chip" title="From your recent analysed games">
-                Your {RANK[focusRank]} weakness
+    <>
+      <div className="exercise-head">
+        <p className="chips">
+          <span className="chip">{categoryLabel(exercise.category)}</span>
+          <span className="chip">{exercise.seenBefore ? 'Review' : 'New'}</span>
+          {focusRank >= 0 && focusRank < RANK.length && (
+            <span className="chip focus-chip" title="From your recent analysed games">
+              Your {RANK[focusRank]} weakness
+            </span>
+          )}
+        </p>
+        <h2>{exercise.prompt}</h2>
+        <p className="muted">
+          {exercise.sideToMove === 'white' ? 'White' : 'Black'} to move · from{' '}
+          <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
+        </p>
+        {!outcome && (
+          <div className="row">
+            <button className="button secondary" onClick={() => void onHint()} disabled={busy}>
+              Hint
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => finish({ kind: 'revealed' }, firstTry, retries)}
+              disabled={busy}
+            >
+              Show solution
+            </button>
+            {message && (
+              <span className={`puzzle-msg ${message.tone}`} role="status">
+                {message.text}
               </span>
             )}
-          </p>
-          <h2>{exercise.prompt}</h2>
-          <p className="muted">
-            {exercise.sideToMove === 'white' ? 'White' : 'Black'} to move · from{' '}
-            <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
-          </p>
-          {!outcome && (
-            <>
-              {message && (
-                <p className={`puzzle-msg ${message.tone}`} role="status">
-                  {message.text}
-                </p>
-              )}
-              <div className="row">
-                <button className="button secondary" onClick={() => void onHint()} disabled={busy}>
-                  Hint
-                </button>
-                <button
-                  className="button secondary"
-                  onClick={() => finish({ kind: 'revealed' }, firstTry, retries)}
-                  disabled={busy}
-                >
-                  Show solution
-                </button>
-              </div>
-            </>
-          )}
-          {(error || attempt.isError) && <p className="error">{error ?? attempt.error?.message}</p>}
-        </div>
-        {result && outcome && (
-          <Feedback
-            fen={exercise.fen}
-            orientation={exercise.sideToMove}
-            result={result}
-            outcome={outcome}
-            helped={retries > 0 || hints > 0}
-            step={step}
-            setStep={setStep}
-            onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
-          />
+          </div>
         )}
+        {(error || attempt.isError) && <p className="error">{error ?? attempt.error?.message}</p>}
       </div>
-    </div>
+      <div className="training">
+        <Board
+          fen={fen}
+          orientation={exercise.sideToMove}
+          interactive={!outcome && !busy && yourTurn}
+          lastMove={lastMove}
+          hint={outcome ? null : hint}
+          onMove={(u) => void onMove(u)}
+        />
+        <div>
+          {result && outcome && (
+            <Feedback
+              fen={exercise.fen}
+              orientation={exercise.sideToMove}
+              result={result}
+              outcome={outcome}
+              helped={retries > 0 || hints > 0}
+              step={step}
+              setStep={setStep}
+              onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
+            />
+          )}
+        </div>
+      </div>
+    </>
   );
 }
 
