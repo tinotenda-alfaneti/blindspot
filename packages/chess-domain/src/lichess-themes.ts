@@ -28,6 +28,10 @@ export const THEME_LABELS: Record<string, string> = {
   mateIn4: 'Mate in 4',
   mateIn5: 'Mate in 5',
   backRankMate: 'Back-rank mate',
+  smotheredMate: 'Smothered mate',
+  attraction: 'Attraction',
+  interference: 'Interference',
+  clearance: 'Clearance',
   fork: 'Fork',
   pin: 'Pin',
   skewer: 'Skewer',
@@ -57,9 +61,36 @@ export const themeLabel = (t: string) => THEME_LABELS[t] ?? t.replace(/([A-Z])/g
 export const lichessThemeUrl = (theme: string) => `https://lichess.org/training/${theme}`;
 
 /** The Lichess themes that train one mistake, using its evidence where it names the pattern. */
+/** Lichess theme for each named tactic (overloading is trained under deflection there). */
+const MOTIF_THEME: Record<string, string> = {
+  fork: 'fork',
+  pin: 'pin',
+  skewer: 'skewer',
+  discovered_attack: 'discoveredAttack',
+  discovered_check: 'discoveredAttack',
+  double_check: 'doubleCheck',
+  removing_defender: 'capturingDefender',
+  overloaded: 'deflection',
+  deflection: 'deflection',
+  attraction: 'attraction',
+  interference: 'interference',
+  clearance: 'clearance',
+  trapped_piece: 'trappedPiece',
+  back_rank_mate: 'backRankMate',
+  smothered_mate: 'smotheredMate',
+  promotion: 'promotion',
+};
+
 export function mistakeThemes(category: string, evidence: Record<string, unknown> = {}): string[] {
   const mateIn =
     typeof evidence.mateIn === 'number' ? Math.min(5, Math.max(1, evidence.mateIn)) : 0;
+  const named = typeof evidence.motif === 'string' ? MOTIF_THEME[evidence.motif] : undefined;
+  if (named) {
+    if (category === 'missed_tactic') return [named];
+    if (category === 'allowed_tactic') return [named, 'defensiveMove'];
+    if (category === 'missed_mate' && mateIn) return [named, `mateIn${mateIn}`];
+    if (category === 'allowed_mate') return ['defensiveMove', named];
+  }
   switch (category) {
     case 'missed_mate':
       return mateIn ? [`mateIn${mateIn}`, 'backRankMate'] : ['mateIn1', 'mateIn2'];

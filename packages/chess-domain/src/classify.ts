@@ -7,6 +7,7 @@ import type { Board } from 'chessops/board';
 import type { EngineLine } from './engine.js';
 import { hangingPieces, materialBalance, PIECE_VALUE, see } from './material.js';
 import { gamePhase } from './phase.js';
+import { findMotif, type Motif, type MotifHit } from './motifs.js';
 import { fenOf, positionFromFen, type Side } from './position.js';
 import { parseUciMove } from './uci.js';
 
@@ -14,7 +15,7 @@ import { parseUciMove } from './uci.js';
  * Version of the mistake rules below. Bump it when they change: the worker re-reviews
  * stored analyses from their saved engine lines (no new engine run).
  */
-export const CLASSIFIER_VERSION = 4;
+export const CLASSIFIER_VERSION = 7;
 
 export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -33,8 +34,14 @@ export type MistakeCategory =
   | 'unclassified';
 
 export type Evidence =
-  | { kind: 'missed_mate'; mateIn: number }
-  | { kind: 'allowed_mate'; mateIn: number; line: string[] }
+  | { kind: 'missed_mate'; mateIn: number; motif?: Motif | null; motifSan?: string | null }
+  | {
+      kind: 'allowed_mate';
+      mateIn: number;
+      line: string[];
+      motif?: Motif | null;
+      motifSan?: string | null;
+    }
   | {
       kind: 'missed_threat';
       piece: Role;
@@ -56,7 +63,9 @@ export type Evidence =
   | { kind: 'missed_capture'; piece: Role; square: string; gain: number }
   | {
       kind: 'missed_tactic';
-      motif: 'fork' | null;
+      /** The tactic, named from the board (see motifs.ts); null when no rule fits. */
+      motif: Motif | null;
+      detail?: MotifHit['detail'];
       /** SAN of the forking move (may come later in the line than the first move). */
       motifSan: string | null;
       targets: Role[];
@@ -65,6 +74,8 @@ export type Evidence =
   | { kind: 'missed_win' }
   | {
       kind: 'allowed_tactic';
+      motif?: Motif | null;
+      detail?: MotifHit['detail'];
       /** SAN of the opponent's forking move, when the tactic is a fork. */
       motifSan: string | null;
       targets: Role[];
@@ -333,11 +344,28 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
   const opponentMate = mateAfterMover !== null && mateAfterMover < 0 ? -mateAfterMover : null;
   const mateWasComing = mateBefore !== null && mateBefore < 0;
   if (opponentMate !== null && opponentMate <= 5 && !mateWasComing) {
-    return result('allowed_mate', { kind: 'allowed_mate', mateIn: opponentMate, line: replyLine });
+    const m = reply
+      ? findMotif(fenAfter, reply.pv, opposite(mover), 10, { matesOnly: true })
+      : null;
+    return result('allowed_mate', {
+      kind: 'allowed_mate',
+      mateIn: opponentMate,
+      line: replyLine,
+      motif: m?.motif ?? null,
+      motifSan: m?.san ?? null,
+    });
   }
 
   // 2. Missed a forced mate.
-  if (lostMate) return result('missed_mate', { kind: 'missed_mate', mateIn: mateBefore });
+  if (lostMate) {
+    const m = findMotif(ctx.fenBefore, best.pv, mover, 10, { matesOnly: true });
+    return result('missed_mate', {
+      kind: 'missed_mate',
+      mateIn: mateBefore,
+      motif: m?.motif ?? null,
+      motifSan: m?.san ?? null,
+    });
+  }
 
   const beforePos = positionFromFen(ctx.fenBefore);
   const replyUci = reply?.pv[0];
@@ -424,11 +452,13 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
   const strongFork = serious ? findForkInLine(ctx.fenBefore, best.pv, true) : null;
   if (swing >= 2 || strongFork) {
     const fork = strongFork ?? findForkInLine(ctx.fenBefore, best.pv);
+    const hit = findMotif(ctx.fenBefore, best.pv, mover, serious ? 10 : 6);
     return result('missed_tactic', {
       kind: 'missed_tactic',
-      motif: fork ? 'fork' : null,
-      motifSan: fork?.san ?? null,
-      targets: fork?.targets ?? [],
+      motif: hit?.motif ?? (fork ? 'fork' : null),
+      motifSan: hit?.san ?? fork?.san ?? null,
+      targets: hit?.detail.targets ?? fork?.targets ?? [],
+      detail: hit?.detail,
       gain: Math.max(0, swing),
     });
   }
@@ -441,10 +471,13 @@ export function assessMove(ctx: MoveContext): MoveAssessment | null {
     const oppSwing = lineMaterialSwing(fenAfter, reply.pv, opponent, serious ? 10 : 6);
     const oppFork = findForkInLine(fenAfter, reply.pv, true);
     if (oppSwing >= 2 || (oppFork && serious)) {
+      const hit = findMotif(fenAfter, reply.pv, opponent, serious ? 10 : 6);
       return result('allowed_tactic', {
         kind: 'allowed_tactic',
-        motifSan: oppFork?.san ?? null,
-        targets: oppFork?.targets ?? [],
+        motif: hit?.motif ?? (oppFork ? 'fork' : null),
+        detail: hit?.detail,
+        motifSan: hit?.san ?? oppFork?.san ?? null,
+        targets: hit?.detail.targets ?? oppFork?.targets ?? [],
         gain: Math.max(0, oppSwing),
         line: replyLine,
       });

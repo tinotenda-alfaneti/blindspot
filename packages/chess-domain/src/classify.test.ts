@@ -175,7 +175,9 @@ describe('assessMove', () => {
     )!;
     expect(a.category).toBe('allowed_tactic');
     expect(a.evidence).toMatchObject({ motifSan: 'Nc2+', gain: 5 });
-    expect(templateExplanations.explain(a)).toContain('Nc2+ forks the king and a rook');
+    expect(templateExplanations.explain(a)).toContain(
+      'Nc2+ gives your opponent a fork, attacking the king and a rook at once',
+    );
   });
 
   it('missed trade: the best move was an even exchange', () => {

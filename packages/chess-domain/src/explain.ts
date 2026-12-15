@@ -1,5 +1,6 @@
 import type { Role } from 'chessops/types';
 import type { MoveAssessment } from './classify.js';
+import { describeMotif, MOTIF_NAMES, type Motif, type MotifHit } from './motifs.js';
 
 /** Turns engine/board evidence into words. Replaceable (e.g. by a local model) later. */
 export interface ExplanationProvider {
@@ -22,6 +23,20 @@ const targetList = (targets: Role[]) => {
     : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
 };
 const mateText = (n: number) => (n === 1 ? 'mate in one' : `mate in ${n}`);
+/** " (a back-rank mate)" after a mate, when the pattern is known. */
+const mateKind = (m: Motif | null | undefined) => (m ? ` (${MOTIF_NAMES[m]})` : '');
+/** The named tactic as stored in the evidence, with fork targets in reading order. */
+function storedHit(e: {
+  motif?: Motif | null;
+  motifSan?: string | null;
+  detail?: MotifHit['detail'];
+  targets?: Role[];
+}): string | null {
+  if (!e.motif || !e.motifSan) return null;
+  if (e.motif === 'fork' && e.targets?.length)
+    return `a fork, attacking ${targetList(e.targets)} at once`;
+  return describeMotif({ motif: e.motif, san: e.motifSan, index: 0, detail: e.detail ?? {} });
+}
 
 /**
  * Deterministic, template-based explanations. Every sentence states only what the
@@ -33,9 +48,9 @@ export const templateExplanations: ExplanationProvider = {
     const e = a.evidence;
     switch (e.kind) {
       case 'missed_mate':
-        return `You had a forced ${mateText(e.mateIn)}: ${line(a.bestLine, e.mateIn * 2)}. You played ${a.playedSan} instead.`;
+        return `You had a forced ${mateText(e.mateIn)}${mateKind(e.motif)}: ${line(a.bestLine, e.mateIn * 2)}. You played ${a.playedSan} instead.`;
       case 'allowed_mate':
-        return `After ${a.playedSan}, your opponent has a forced ${mateText(e.mateIn)}: ${line(e.line, e.mateIn * 2)}. ${best}`;
+        return `After ${a.playedSan}, your opponent has a forced ${mateText(e.mateIn)}${mateKind(e.motif)}: ${line(e.line, e.mateIn * 2)}. ${best}`;
       case 'missed_threat': {
         const cause =
           e.createdByLastMove && a.prevMoveSan
@@ -49,18 +64,19 @@ export const templateExplanations: ExplanationProvider = {
           : `After ${a.playedSan}, your ${e.piece} on ${e.square} is left without enough protection: ${e.replySan} wins material. ${best}`;
       case 'missed_capture':
         return `${a.bestSan} would have won ${article(e.piece)} on ${e.square}${e.gain >= 3 ? '' : ' (a material gain)'}. You played ${a.playedSan} instead.`;
-      case 'missed_tactic':
-        if (e.motif === 'fork' && e.motifSan === a.bestSan)
-          return `${a.bestSan} was a fork, attacking ${targetList(e.targets)} at once. The line ${line(a.bestLine)} wins material.`;
-        return e.motif === 'fork'
-          ? `${a.bestSan} sets up ${e.motifSan}, a fork attacking ${targetList(e.targets)} at once: ${line(a.bestLine)} wins material.`
-          : `There was a forcing way to win material: ${line(a.bestLine)}. You played ${a.playedSan} instead.`;
+      case 'missed_tactic': {
+        const what = storedHit(e);
+        if (!what)
+          return `There was a forcing way to win material: ${line(a.bestLine)}. You played ${a.playedSan} instead.`;
+        return e.motifSan === a.bestSan
+          ? `${a.bestSan} was ${what}. The line ${line(a.bestLine)} wins material.`
+          : `${a.bestSan} sets up ${e.motifSan}: ${what}. The line ${line(a.bestLine)} wins material.`;
+      }
       case 'allowed_tactic': {
-        const opening = `After ${a.playedSan}, your opponent has a tactic`;
-        const what =
-          e.motifSan !== null
-            ? `${opening}: ${e.motifSan} forks ${targetList(e.targets)}`
-            : `${opening} that wins material`;
+        const named = storedHit(e);
+        const what = named
+          ? `After ${a.playedSan}, ${e.motifSan} gives your opponent ${named}`
+          : `After ${a.playedSan}, your opponent has a tactic that wins material`;
         return `${what} (${line(e.line, 6)}). Before moving, check what your move allows: checks, captures and attacks. ${best}`;
       }
       case 'missed_trade': {

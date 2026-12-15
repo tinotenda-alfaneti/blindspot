@@ -31,8 +31,23 @@ describe('mistakePattern', () => {
   });
 
   it('gives a habit for every pattern, and nothing without evidence', () => {
-    expect(mistakePattern('missed_tactic', { motif: 'fork' })?.tip).toMatch(/your own checks/);
+    expect(mistakePattern('missed_tactic', { motif: 'fork' })?.tip).toMatch(/two targets/);
+    expect(mistakePattern('missed_tactic', {})?.tip).toMatch(/your own checks/);
     expect(mistakePattern('hanging_piece', {})).toBeNull();
     expect(mistakePattern('unclassified')).toBeNull();
+  });
+
+  it('names the tactic when the board shows it', () => {
+    expect(mistakePattern('allowed_tactic', { motif: 'pin', line: ['Bb5'] })).toMatchObject({
+      key: 'allowed:pin',
+      text: 'allowed a pin',
+    });
+    expect(mistakePattern('missed_tactic', { motif: 'deflection' })?.text).toBe(
+      'missed a deflection',
+    );
+    expect(mistakePattern('allowed_mate', { motif: 'back_rank_mate' })?.text).toBe(
+      'allowed a back-rank mate',
+    );
+    expect(mistakePattern('allowed_tactic', { motif: 'overloaded' })?.tip).toMatch(/two things/);
   });
 });
