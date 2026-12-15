@@ -74,6 +74,31 @@ describe.skipIf(!url)('games API (postgres)', () => {
     expect(detail.pgn).toContain('Qh4#');
   });
 
+  it('offers only new games in the counted time classes for analysis', async () => {
+    await sql`update users set settings = settings || '{"timeClasses": ["rapid", "classical"]}'`.execute(
+      db,
+    );
+    const game = (tc: string, moves: string) =>
+      `[White "th3atarist"]
+[Black "rival"]
+[TimeControl "${tc}"]
+
+${moves} *`;
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/games/import',
+      payload: {
+        pgn: `${game('600+5', '1. e4 e5')}
+
+${game('180+2', '1. d4 d5')}`,
+      },
+    });
+    const body = res.json();
+    const rapid = body.results[0].gameId;
+    // Rapid counts; blitz does not, so it is not offered.
+    expect(body.toAnalyse).toEqual([rapid]);
+  });
+
   it('validates input', async () => {
     const empty = await app.inject({
       method: 'POST',

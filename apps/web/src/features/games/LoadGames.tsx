@@ -6,6 +6,7 @@ import type { SyncResponse, SyncSource } from '@chesslab/api-contracts';
 import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
 import { ImportPanel } from './ImportPanel';
+import { AnalyseNew } from './AnalyseNew';
 
 const SITES: { source: SyncSource; name: string }[] = [
   { source: 'lichess', name: 'Lichess' },
@@ -129,6 +130,7 @@ export function LoadGames() {
           {sync.isSuccess && (
             <span>
               {siteName(sync.variables)}: {syncSummary(sync.data)}
+              <AnalyseNew ids={sync.data.toAnalyse} />
             </span>
           )}
           {sync.isError && <span className="error">{sync.error.message}</span>}

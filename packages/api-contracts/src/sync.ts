@@ -24,6 +24,8 @@ export const SyncResponse = z.object({
   duplicates: z.number().int(),
   failed: z.number().int(),
   queuedForAnalysis: z.number().int(),
+  /** New games worth analysing: in the counted time classes and not analysed or queued. */
+  toAnalyse: z.array(z.string()),
   lastSyncedAt: z.string(),
 });
 export type SyncResponse = z.infer<typeof SyncResponse>;

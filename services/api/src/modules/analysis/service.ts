@@ -1,7 +1,42 @@
+import { countsForTimeClasses } from '@chesslab/chess-domain';
 import type { AnalyseResponse } from '@chesslab/api-contracts';
 import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@chesslab/db';
 import type { JobQueue } from './queue.js';
 import { activeAnalysis, createAnalysis, markFailed } from './repository.js';
+
+/**
+ * Of these games, the ones worth offering for analysis: in the counted time classes, with
+ * no analysis done, queued or running. Keeps the given order.
+ */
+export async function worthAnalysing(
+  db: DB,
+  userId: string,
+  ids: string[],
+  timeClasses: string[],
+): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .selectFrom('games')
+    .select(['id', 'timeControl'])
+    .where('userId', '=', userId)
+    .where('id', 'in', ids)
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom('analyses')
+            .select('analyses.id')
+            .whereRef('analyses.gameId', '=', 'games.id')
+            .where('analyses.status', 'in', ['done', 'queued', 'running']),
+        ),
+      ),
+    )
+    .execute();
+  const ok = new Set(
+    rows.filter((r) => countsForTimeClasses(r.timeControl, timeClasses)).map((r) => r.id),
+  );
+  return ids.filter((id) => ok.has(id));
+}
 
 /** Queue an analysis for a game unless one is already queued or running. */
 export async function requestAnalysis(

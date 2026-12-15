@@ -6,12 +6,14 @@ import {
   type GameList,
   type GameSummary,
 } from '@chesslab/api-contracts';
+import { DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
 import type { DB } from '@chesslab/db';
 import { LOCAL_USER_ID } from '@chesslab/db';
 import { notFound, validate } from '../../http.js';
 import { getSettings } from '../settings/repository.js';
 import { getGame, getPositions, listGames, type GameWithStatus } from './repository.js';
 import { importPgn } from './service.js';
+import { worthAnalysing } from '../analysis/service.js';
 
 const ListQuery = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
@@ -41,9 +43,19 @@ export function toSummary(g: GameWithStatus): GameSummary {
 export async function gamesRoutes(app: FastifyInstance, { db }: { db: DB }) {
   app.post('/games/import', async (req, reply) => {
     const { pgn } = validate(ImportRequest, req.body);
-    const result = await importPgn(db, LOCAL_USER_ID, pgn, await getSettings(db, LOCAL_USER_ID));
+    const settings = await getSettings(db, LOCAL_USER_ID);
+    const result = await importPgn(db, LOCAL_USER_ID, pgn, settings);
+    const added = result.results.flatMap((r) =>
+      r.status === 'imported' && r.gameId ? [r.gameId] : [],
+    );
+    const toAnalyse = await worthAnalysing(
+      db,
+      LOCAL_USER_ID,
+      added,
+      settings.timeClasses ?? DEFAULT_TIME_CLASSES,
+    );
     reply.code(result.imported > 0 ? 201 : 200);
-    return result;
+    return { ...result, toAnalyse };
   });
 
   app.get('/games', async (req): Promise<GameList> => {

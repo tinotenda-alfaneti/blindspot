@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ImportResponse } from '@chesslab/api-contracts';
 import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
+import { AnalyseNew } from './AnalyseNew';
 
 const MAX_BYTES = 1_000_000;
 
@@ -79,6 +80,7 @@ export function ImportSummary({ res }: { res: ImportResponse }) {
     <div className="import-summary" role="status">
       <p>
         {res.imported} imported · {res.duplicates} already imported · {res.failed} failed
+        <AnalyseNew ids={res.toAnalyse ?? []} />
       </p>
       {annotated > 0 && (
         <p>

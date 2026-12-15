@@ -1,9 +1,9 @@
-import { splitPgn } from '@chesslab/chess-domain';
+import { DEFAULT_TIME_CLASSES, splitPgn } from '@chesslab/chess-domain';
 import type { SyncResponse, SyncSource, SyncStatus } from '@chesslab/api-contracts';
 import type { AnalysisLimits, DB, UserSettings } from '@chesslab/db';
 import { HttpError } from '../../http.js';
 import type { JobQueue } from '../analysis/queue.js';
-import { requestAnalysis } from '../analysis/service.js';
+import { requestAnalysis, worthAnalysing } from '../analysis/service.js';
 import { getGame } from '../games/repository.js';
 import { importPgn } from '../games/service.js';
 import { getSettings, saveSettings } from '../settings/repository.js';
@@ -95,6 +95,7 @@ export async function syncGames(
       duplicates: 0,
       failed: 0,
       queuedForAnalysis: 0,
+      toAnalyse: [],
       lastSyncedAt: startedAt.toISOString(),
     };
     const importedIds: string[] = [];
@@ -109,7 +110,8 @@ export async function syncGames(
       out.imported += r.imported;
       out.duplicates += r.duplicates;
       out.failed += r.failed;
-      for (const g of r.results) if (g.gameId) importedIds.push(g.gameId);
+      for (const g of r.results)
+        if (g.status === 'imported' && g.gameId) importedIds.push(g.gameId);
     }
 
     if (settings.analyseSynced && deps.queue && deps.limits) {
@@ -120,6 +122,13 @@ export async function syncGames(
         out.queuedForAnalysis++;
       }
     }
+
+    out.toAnalyse = await worthAnalysing(
+      db,
+      userId,
+      importedIds,
+      settings.timeClasses ?? DEFAULT_TIME_CLASSES,
+    );
 
     // Read settings again so a concurrent sync of the other source is not overwritten.
     const fresh = await getSettings(db, userId);

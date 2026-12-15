@@ -22,6 +22,8 @@ export const ImportResponse = z.object({
   duplicates: z.number().int(),
   failed: z.number().int(),
   results: z.array(ImportResult),
+  /** New games worth analysing: in the counted time classes and not analysed or queued. */
+  toAnalyse: z.array(z.string()).optional(),
 });
 export type ImportResponse = z.infer<typeof ImportResponse>;
 

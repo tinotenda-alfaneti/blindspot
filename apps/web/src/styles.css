@@ -2421,3 +2421,10 @@ textarea {
   flex: none;
   margin-top: 0.2rem;
 }
+
+.button.small {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
