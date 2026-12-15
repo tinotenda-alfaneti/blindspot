@@ -89,3 +89,7 @@ The user asked what problem the app solves: _turning your own games into practic
 - **Real data:** allowed tactic 9 (Defensive move, Pin, Fork), missed tactic 9 (Fork, Pin, Skewer), missed win 6.
 - The local puzzle table (3.3 M rows, 1.26 GB) is unused now but kept; drop it if they don't come back to it.
 - **Verification:** lint, typecheck and build pass; 250 tests pass.
+
+## Gloss (15 Dec)
+
+A lighting-only layer at the end of styles.css: ambient glow, frosted sidebar, a light rim and top sheen on cards (pseudo-elements behind the content), gel buttons with a hover sheen (none with reduced motion), and glossy tabs, chips and nav. Chart marks stay flat. Delete the block to get the flat look back. Checked by screenshots of Home, Games, Training and Progress.
