@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
-import type { GameSummary } from '@chesslab/api-contracts';
+import type { GameSummary } from '@blindspot/api-contracts';
 import { renderPage, serveApi } from '../../test/helpers';
 import { GamesPage } from './GamesPage';
 

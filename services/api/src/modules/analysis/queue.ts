@@ -1,5 +1,5 @@
 import { PgBoss } from 'pg-boss';
-import { ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS } from '@chesslab/api-contracts';
+import { ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS } from '@blindspot/api-contracts';
 
 /** Minimal producer interface so routes can be tested without pg-boss. */
 export interface JobQueue {

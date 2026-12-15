@@ -1,4 +1,4 @@
-import type { AnalyticsOverview, TrendBucket } from '@chesslab/api-contracts';
+import type { AnalyticsOverview, TrendBucket } from '@blindspot/api-contracts';
 
 const PHRASE: Record<string, string> = {
   missed_threat: 'missed what your opponent was threatening',

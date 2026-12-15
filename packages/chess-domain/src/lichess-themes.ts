@@ -1,5 +1,5 @@
 /**
- * Lichess puzzle themes for the player's mistakes. ChessLab only builds links; the player
+ * Lichess puzzle themes for the player's mistakes. Blindspot only builds links; the player
  * opens them and solves the puzzles on Lichess.
  */
 
@@ -57,7 +57,7 @@ export const THEME_LABELS: Record<string, string> = {
 
 export const themeLabel = (t: string) => THEME_LABELS[t] ?? t.replace(/([A-Z])/g, ' $1').trim();
 
-/** Lichess puzzle page for a theme (opened by the player; ChessLab never calls it). */
+/** Lichess puzzle page for a theme (opened by the player; Blindspot never calls it). */
 export const lichessThemeUrl = (theme: string) => `https://lichess.org/training/${theme}`;
 
 /** The Lichess themes that train one mistake, using its evidence where it names the pattern. */

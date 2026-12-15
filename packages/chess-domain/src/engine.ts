@@ -56,6 +56,9 @@ export function parseInfoLine(line: string): UciInfo | null {
         break;
       case 'string':
         return null;
+      default:
+        // Other fields (seldepth, nps, time, hashfull, …) are not needed.
+        break;
     }
   }
   if (depth === null || !Number.isFinite(depth) || !score || pv.length === 0) return null;

@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import { renderPage } from '../../test/helpers';
 import { DashboardPage } from './DashboardPage';
 
-const overview = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+const overview = vi.hoisted(() => ({ current: {} }));
 
 vi.mock('../../lib/api', () => ({
   api: {

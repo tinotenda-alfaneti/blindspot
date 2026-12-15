@@ -131,7 +131,7 @@ export function isEasyMove(
   if (legal === 1) return true;
   const move = parseUciMove(pos, uci);
   if (!move || !prevUci || !prevWasCapture) return false;
-  return uci.slice(2, 4) === prevUci.slice(2, 4) && pos.board.occupied.has(move.to as number);
+  return uci.slice(2, 4) === prevUci.slice(2, 4) && pos.board.occupied.has(move.to);
 }
 
 export interface TimeUse {

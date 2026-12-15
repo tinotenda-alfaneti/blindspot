@@ -1,4 +1,4 @@
-import { createDb, migrateToLatest } from '@chesslab/db';
+import { createDb, migrateToLatest } from '@blindspot/db';
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createPgBossQueue } from './modules/analysis/queue.js';

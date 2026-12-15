@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ImportResponse } from '@chesslab/api-contracts';
+import type { ImportResponse } from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
 import { AnalyseNew } from './AnalyseNew';

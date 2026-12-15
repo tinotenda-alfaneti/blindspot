@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { sanLine } from '@chesslab/chess-domain';
-import type { AnalysisDto, GameDetail, SelfReviewResponse } from '@chesslab/api-contracts';
+import { sanLine } from '@blindspot/chess-domain';
+import type { AnalysisDto, GameDetail, SelfReviewResponse } from '@blindspot/api-contracts';
 import { Board } from '../../components/Board';
 import { EvalGraph, type EvalPoint } from '../../components/charts/EvalGraph';
 import { api } from '../../lib/api';

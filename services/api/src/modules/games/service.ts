@@ -5,9 +5,9 @@ import {
   parseGames,
   pgnComments,
   type PlayerIdentity,
-} from '@chesslab/chess-domain';
-import type { ImportResponse } from '@chesslab/api-contracts';
-import type { DB } from '@chesslab/db';
+} from '@blindspot/chess-domain';
+import type { ImportResponse } from '@blindspot/api-contracts';
+import type { DB } from '@blindspot/db';
 import { insertGame } from './repository.js';
 
 export const MAX_GAMES_PER_IMPORT = 2000;

@@ -11,14 +11,14 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: chesslab
-          POSTGRES_PASSWORD: chesslab
-          POSTGRES_DB: chesslab
+          POSTGRES_USER: blindspot
+          POSTGRES_PASSWORD: blindspot
+          POSTGRES_DB: blindspot
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U chesslab" --health-interval 5s --health-timeout 3s --health-retries 10
+          --health-cmd "pg_isready -U blindspot" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgres://chesslab:chesslab@localhost:5432/chesslab
+      TEST_DATABASE_URL: postgres://blindspot:blindspot@localhost:5432/blindspot
       STOCKFISH_PATH: /usr/games/stockfish
     steps:
       - uses: actions/checkout@v4

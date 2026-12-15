@@ -48,10 +48,16 @@ describe('LinePlayer', () => {
     vi.useFakeTimers();
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Play: e4 e5 Nf3' }));
-    act(() => vi.advanceTimersByTime(700));
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
     expect(screen.getByTestId('lp-board').textContent).toBe(AFTER_E4);
-    act(() => vi.advanceTimersByTime(1000));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByTestId('lp-board').textContent).toContain('5N2');
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
   });

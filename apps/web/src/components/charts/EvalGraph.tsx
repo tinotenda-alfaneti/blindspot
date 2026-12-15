@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Severity } from '@chesslab/api-contracts';
+import type { Severity } from '@blindspot/api-contracts';
 
 export interface EvalPoint {
   ply: number;

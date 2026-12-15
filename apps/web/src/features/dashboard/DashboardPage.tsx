@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AnalyticsOverview } from '@chesslab/api-contracts';
+import type { AnalyticsOverview } from '@blindspot/api-contracts';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';

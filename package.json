@@ -1,5 +1,6 @@
 {
-  "name": "chesslab",
+  "name": "blindspot",
+  "description": "Blindspot: find what you keep missing in your chess games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -12,16 +13,16 @@
     "apps/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev -w @chesslab/api",
-    "dev:worker": "npm run dev -w @chesslab/worker",
-    "dev:web": "npm run dev -w @chesslab/web",
+    "dev:api": "npm run dev -w @blindspot/api",
+    "dev:worker": "npm run dev -w @blindspot/worker",
+    "dev:web": "npm run dev -w @blindspot/web",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "build": "npm run build --workspaces --if-present",
-    "migrate": "npm run migrate -w @chesslab/api",
-    "puzzles:import": "npm run puzzles:import -w @chesslab/api --"
+    "migrate": "npm run migrate -w @blindspot/api",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

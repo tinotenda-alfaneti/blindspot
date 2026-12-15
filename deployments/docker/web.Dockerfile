@@ -1,7 +1,7 @@
 FROM node:26-slim AS build
 WORKDIR /app
 COPY . .
-RUN npm ci --ignore-scripts && npm run build -w @chesslab/web
+RUN npm ci --ignore-scripts && npm run build -w @blindspot/web
 
 FROM nginx:1.29-alpine
 COPY deployments/docker/nginx.conf /etc/nginx/conf.d/default.conf

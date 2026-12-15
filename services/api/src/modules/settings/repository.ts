@@ -1,5 +1,5 @@
-import type { DB } from '@chesslab/db';
-import type { UserSettings } from '@chesslab/db';
+import type { DB } from '@blindspot/db';
+import type { UserSettings } from '@blindspot/db';
 
 export async function getSettings(db: DB, userId: string): Promise<UserSettings> {
   const row = await db

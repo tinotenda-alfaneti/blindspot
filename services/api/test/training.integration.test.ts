@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
+import { createDb, LOCAL_USER_ID, migrateToLatest } from '@blindspot/db';
 import { buildApp } from '../src/app.js';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -220,7 +220,7 @@ describe.skipIf(!url)('analytics API (postgres)', () => {
     const app = await buildApp({ db });
     const res = await app.inject('/api/v1/analytics/overview');
     expect(res.statusCode).toBe(200);
-    const { AnalyticsOverview } = await import('@chesslab/api-contracts');
+    const { AnalyticsOverview } = await import('@blindspot/api-contracts');
     expect(() => AnalyticsOverview.parse(res.json())).not.toThrow();
   });
 });

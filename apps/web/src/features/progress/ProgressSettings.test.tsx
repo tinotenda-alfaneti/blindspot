@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
-import type { AnalyticsOverview, Settings } from '@chesslab/api-contracts';
+import type { AnalyticsOverview, Settings } from '@blindspot/api-contracts';
 import { renderPage, serveApi } from '../../test/helpers';
 import { ProgressSettings } from './ProgressSettings';
 
@@ -29,13 +29,11 @@ describe('ProgressSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Progress settings' }));
     const blitz = await screen.findByRole('checkbox', { name: /Blitz/ });
     expect((blitz as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByRole('checkbox', { name: /Rapid/ }) as HTMLInputElement).checked).toBe(
-      true,
-    );
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: /Rapid/ }).checked).toBe(true);
     expect(screen.getByText(/31 left out, 31 not analysed yet/)).toBeTruthy();
     fireEvent.click(blitz);
     await vi.waitFor(() => {
-      const put = fetch.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'PUT');
+      const put = fetch.mock.calls.find((c) => c[1]?.method === 'PUT');
       expect(JSON.parse(String((put![1] as RequestInit).body)).timeClasses).toEqual([
         'rapid',
         'classical',

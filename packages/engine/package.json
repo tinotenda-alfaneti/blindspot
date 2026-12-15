@@ -1,9 +1,10 @@
 {
-  "name": "@chesslab/engine",
+  "name": "@blindspot/engine",
   "version": "0.0.0",
+  "description": "Stockfish UCI client and engine pool.",
   "private": true,
-  "type": "module",
   "license": "AGPL-3.0-or-later",
+  "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -11,6 +12,6 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@chesslab/chess-domain": "*"
+    "@blindspot/chess-domain": "*"
   }
 }

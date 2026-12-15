@@ -1,6 +1,6 @@
 import { loadConfig } from './config.js';
-import { createDb } from '@chesslab/db';
-import { migrateToLatest } from '@chesslab/db';
+import { createDb } from '@blindspot/db';
+import { migrateToLatest } from '@blindspot/db';
 
 const db = createDb(loadConfig().DATABASE_URL);
 try {

@@ -1,14 +1,16 @@
+name: blindspot
+
 services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: chesslab
-      POSTGRES_PASSWORD: chesslab
-      POSTGRES_DB: chesslab
+      POSTGRES_USER: blindspot
+      POSTGRES_PASSWORD: blindspot
+      POSTGRES_DB: blindspot
     ports: ['5432:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U chesslab']
+      test: ['CMD-SHELL', 'pg_isready -U blindspot']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -16,7 +18,7 @@ services:
   api:
     build: { context: ., dockerfile: deployments/docker/service.Dockerfile, args: { SERVICE: api } }
     environment:
-      DATABASE_URL: postgres://chesslab:chesslab@postgres:5432/chesslab
+      DATABASE_URL: postgres://blindspot:blindspot@postgres:5432/blindspot
       PORT: 3000
     ports: ['3000:3000']
     depends_on: { postgres: { condition: service_healthy } }
@@ -25,7 +27,7 @@ services:
   worker:
     build: { context: ., dockerfile: deployments/docker/worker.Dockerfile }
     environment:
-      DATABASE_URL: postgres://chesslab:chesslab@postgres:5432/chesslab
+      DATABASE_URL: postgres://blindspot:blindspot@postgres:5432/blindspot
       ENGINE_CONCURRENCY: 6
     depends_on: { postgres: { condition: service_healthy }, api: { condition: service_started } }
     restart: unless-stopped

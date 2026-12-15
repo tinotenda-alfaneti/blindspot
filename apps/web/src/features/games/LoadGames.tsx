@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import type { SyncResponse, SyncSource } from '@chesslab/api-contracts';
+import type { SyncResponse, SyncSource } from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
 import { ImportPanel } from './ImportPanel';

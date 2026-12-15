@@ -1,6 +1,6 @@
-import { countsForTimeClasses } from '@chesslab/chess-domain';
-import type { AnalyseResponse } from '@chesslab/api-contracts';
-import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@chesslab/db';
+import { countsForTimeClasses } from '@blindspot/chess-domain';
+import type { AnalyseResponse } from '@blindspot/api-contracts';
+import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@blindspot/db';
 import type { JobQueue } from './queue.js';
 import { activeAnalysis, createAnalysis, markFailed } from './repository.js';
 

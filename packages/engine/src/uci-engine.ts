@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { parseInfoLine, type UciInfo } from '@chesslab/chess-domain';
+import { parseInfoLine, type UciInfo } from '@blindspot/chess-domain';
 
 export interface EngineId {
   name: string;

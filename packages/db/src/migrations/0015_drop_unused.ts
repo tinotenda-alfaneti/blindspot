@@ -1,7 +1,7 @@
 import { sql, type Kysely } from 'kysely';
 
 /**
- * ChessLab was cut to four pages (D14). Drops the tables of the removed features: CCTV
+ * Blindspot was cut to four pages (D14). Drops the tables of the removed features: CCTV
  * drills, repertoire, learning resources, the local Lichess puzzle copy, play-outs, the
  * activity log and guess-the-move games. Their data is not kept; `down` cannot restore it.
  */

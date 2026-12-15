@@ -6,8 +6,8 @@ import {
   pieceOfSan,
   type Phase,
   type TimeClass,
-} from '@chesslab/chess-domain';
-import type { AnalyticsOverview, TrendBucket } from '@chesslab/api-contracts';
+} from '@blindspot/chess-domain';
+import type { AnalyticsOverview, TrendBucket } from '@blindspot/api-contracts';
 
 export interface AGame {
   id: string;

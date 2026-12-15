@@ -24,7 +24,7 @@ export class SyncError extends Error {
  * crawler or a bare HTTP library: Lichess answers the games export with 404 to user agents that
  * match its crawler list (which includes curl, wget, axios, undici, okhttp and anything with bot/).
  */
-export const USER_AGENT = 'ChessLab (self-hosted, open source)';
+export const USER_AGENT = 'Blindspot (self-hosted, open source)';
 const TIMEOUT_MS = 120_000;
 
 async function get(fetch: FetchLike, url: string, accept: string, site: string, user: string) {

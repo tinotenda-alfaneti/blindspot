@@ -36,7 +36,7 @@ Checks (the same ones CI runs):
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Integration tests run when `TEST_DATABASE_URL` is set (and Stockfish is available for engine tests); they **truncate tables**, so point it at a separate database, e.g. `postgres://chesslab:chesslab@localhost:5432/chesslab_test` (`docker compose exec postgres createdb -U chesslab chesslab_test`).
+Integration tests run when `TEST_DATABASE_URL` is set (and Stockfish is available for engine tests); they **truncate tables**, so point it at a separate database, e.g. `postgres://blindspot:blindspot@localhost:5432/blindspot_test` (`docker compose exec postgres createdb -U blindspot blindspot_test`).
 
 ## Layout
 
@@ -51,7 +51,7 @@ Integration tests run when `TEST_DATABASE_URL` is set (and Stockfish is availabl
 
 ## Licence
 
-ChessLab is licensed under **AGPL-3.0-or-later** (see `LICENSE`).
+Blindspot is licensed under **AGPL-3.0-or-later** (see `LICENSE`).
 
 Key dependencies:
 

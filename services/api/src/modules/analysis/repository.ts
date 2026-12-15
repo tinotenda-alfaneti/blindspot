@@ -1,4 +1,4 @@
-import type { AnalysisLimits, DB } from '@chesslab/db';
+import type { AnalysisLimits, DB } from '@blindspot/db';
 
 /** The analysis currently queued or running for a game, if any. */
 export async function activeAnalysis(db: DB, gameId: string) {

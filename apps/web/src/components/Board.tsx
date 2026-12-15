@@ -4,7 +4,7 @@ import type { Api } from 'chessground/api';
 import type { Key } from 'chessground/types';
 import { chessgroundDests } from 'chessops/compat';
 import { parseSquare } from 'chessops/util';
-import { positionFromFen } from '@chesslab/chess-domain';
+import { positionFromFen } from '@blindspot/chess-domain';
 import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
@@ -95,7 +95,7 @@ export function Board({
       movable: {
         free: false,
         color: interactive ? turn : undefined,
-        dests: interactive ? (chessgroundDests(pos) as Map<Key, Key[]>) : new Map(),
+        dests: interactive ? chessgroundDests(pos) : new Map(),
         showDests: true,
         events: {
           after: (orig, dest) => {

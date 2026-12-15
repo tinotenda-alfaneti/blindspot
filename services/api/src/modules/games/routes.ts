@@ -5,10 +5,10 @@ import {
   type GameDetail,
   type GameList,
   type GameSummary,
-} from '@chesslab/api-contracts';
-import { DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
-import type { DB } from '@chesslab/db';
-import { LOCAL_USER_ID } from '@chesslab/db';
+} from '@blindspot/api-contracts';
+import { DEFAULT_TIME_CLASSES } from '@blindspot/chess-domain';
+import type { DB } from '@blindspot/db';
+import { LOCAL_USER_ID } from '@blindspot/db';
 import { notFound, validate } from '../../http.js';
 import { getSettings } from '../settings/repository.js';
 import { getGame, getPositions, listGames, type GameWithStatus } from './repository.js';

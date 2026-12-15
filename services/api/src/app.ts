@@ -1,7 +1,7 @@
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { sql } from 'kysely';
-import type { AnalysisLimits, DB } from '@chesslab/db';
-import { currentMigration } from '@chesslab/db';
+import type { AnalysisLimits, DB } from '@blindspot/db';
+import { currentMigration } from '@blindspot/db';
 import { healthRoutes, type HealthProbe } from './modules/health/routes.js';
 import { analysisRoutes } from './modules/analysis/routes.js';
 import type { JobQueue } from './modules/analysis/queue.js';

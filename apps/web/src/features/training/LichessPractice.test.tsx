@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import type { LichessPracticeResponse } from '@chesslab/api-contracts';
+import type { LichessPracticeResponse } from '@blindspot/api-contracts';
 import { renderPage, serveApi } from '../../test/helpers';
 import { LichessPractice } from './LichessPractice';
 

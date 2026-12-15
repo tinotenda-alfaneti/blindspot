@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES, gameName } from '@chesslab/chess-domain';
-import type { TimeResponse } from '@chesslab/api-contracts';
-import { LOCAL_USER_ID, type DB } from '@chesslab/db';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES, gameName } from '@blindspot/chess-domain';
+import type { TimeResponse } from '@blindspot/api-contracts';
+import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { getSettings } from '../settings/repository.js';
 import { gameCoachData } from '../review/data.js';
 

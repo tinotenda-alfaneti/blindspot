@@ -1,5 +1,5 @@
-import { terminalState, toWhiteLine, type EngineLine, type Side } from '@chesslab/chess-domain';
-import type { EngineId, SearchResult } from '@chesslab/engine';
+import { terminalState, toWhiteLine, type EngineLine, type Side } from '@blindspot/chess-domain';
+import type { EngineId, SearchResult } from '@blindspot/engine';
 
 export interface AnalysisLimits {
   depth: number;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Settings } from '@chesslab/api-contracts';
+import type { Settings } from '@blindspot/api-contracts';
 import { api } from '../../lib/api';
 import { TIME_CLASSES } from '../../lib/labels';
 

@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
-import type { DB } from '@chesslab/db';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES, gameName } from '@chesslab/chess-domain';
+import type { DB } from '@blindspot/db';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES, gameName } from '@blindspot/chess-domain';
 import { getSettings } from '../settings/repository.js';
 import type { AnalyticsInput } from './compute.js';
 

@@ -6,7 +6,7 @@ import {
   rookAttacks,
 } from 'chessops/attacks';
 import type { Board } from 'chessops/board';
-import { SquareSet } from 'chessops/squareSet';
+import type { SquareSet } from 'chessops/squareSet';
 import type { Role, Square } from 'chessops/types';
 import { makeSquare, opposite } from 'chessops/util';
 import type { Side } from './position.js';
@@ -97,7 +97,7 @@ export function see(board: Board, square: Square, attacker: Side): number {
     d--;
   }
   // The attacker may simply decline to capture.
-  return Math.max(0, gain[0]!);
+  return Math.max(0, gain[0]);
 }
 
 export interface HangingPiece {

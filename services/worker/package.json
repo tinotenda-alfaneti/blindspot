@@ -1,9 +1,10 @@
 {
-  "name": "@chesslab/worker",
+  "name": "@blindspot/worker",
   "version": "0.0.0",
+  "description": "Background worker: Stockfish analysis, mistake review and exercises.",
   "private": true,
-  "type": "module",
   "license": "AGPL-3.0-or-later",
+  "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsup",
@@ -11,14 +12,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@chesslab/chess-domain": "*",
+    "@blindspot/api-contracts": "*",
+    "@blindspot/chess-domain": "*",
+    "@blindspot/db": "*",
+    "@blindspot/engine": "*",
     "pg": "^8.23.1",
     "pg-boss": "^12.41.0",
     "pino": "^10.4.0",
-    "zod": "^4.6.7",
-    "@chesslab/db": "*",
-    "@chesslab/api-contracts": "*",
-    "@chesslab/engine": "*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
-import { createDb } from '@chesslab/db';
-import { migrateToLatest } from '@chesslab/db';
-import { LOCAL_USER_ID } from '@chesslab/db';
+import { createDb } from '@blindspot/db';
+import { migrateToLatest } from '@blindspot/db';
+import { LOCAL_USER_ID } from '@blindspot/db';
 
 const url = process.env.TEST_DATABASE_URL;
 

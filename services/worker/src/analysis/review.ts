@@ -5,8 +5,8 @@ import {
   positionKey,
   reviewGame,
   type ReviewEval,
-} from '@chesslab/chess-domain';
-import type { DB } from '@chesslab/db';
+} from '@blindspot/chess-domain';
+import type { DB } from '@blindspot/db';
 
 /**
  * Classify the player's mistakes for a finished analysis and store them.

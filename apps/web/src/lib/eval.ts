@@ -1,5 +1,5 @@
-import type { EngineLineDto, PositionEvalDto } from '@chesslab/api-contracts';
-import { lineWin } from '@chesslab/chess-domain';
+import type { EngineLineDto, PositionEvalDto } from '@blindspot/api-contracts';
+import { lineWin } from '@blindspot/chess-domain';
 
 /** Evaluation from White's point of view, as players write it: +0.8, -2.3, #3, #-2. */
 export function formatEval(line: Pick<EngineLineDto, 'cp' | 'mate'> | undefined): string {

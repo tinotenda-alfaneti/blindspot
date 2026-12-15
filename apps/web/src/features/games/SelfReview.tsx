@@ -5,7 +5,7 @@ import type {
   GameDetail,
   SelfReviewMarkDto,
   SelfReviewResponse,
-} from '@chesslab/api-contracts';
+} from '@blindspot/api-contracts';
 import { api } from '../../lib/api';
 
 export const moveLabel = (ply: number, san: string | null) =>

@@ -1,7 +1,7 @@
 FROM node:26-slim AS build
 WORKDIR /app
 COPY . .
-RUN npm ci --ignore-scripts && npm run build -w @chesslab/worker && npm prune --omit=dev --ignore-scripts
+RUN npm ci --ignore-scripts && npm run build -w @blindspot/worker && npm prune --omit=dev --ignore-scripts
 
 # Official Stockfish release binary (GPL-3.0). Source: https://github.com/official-stockfish/Stockfish/tree/${SF_TAG}
 FROM debian:bookworm-slim AS stockfish

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import {
   AnalyseResponse,
   AnalyticsOverview,
@@ -23,7 +23,7 @@ import {
   SelfReviewResponse,
   type SelfReviewMarkDto,
   TimeResponse,
-} from '@chesslab/api-contracts';
+} from '@blindspot/api-contracts';
 
 export class ApiError extends Error {
   constructor(

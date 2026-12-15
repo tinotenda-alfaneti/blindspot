@@ -1,4 +1,4 @@
-import type { TimeClass } from '@chesslab/api-contracts';
+import type { TimeClass } from '@blindspot/api-contracts';
 export const CATEGORY_LABEL: Record<string, string> = {
   missed_mate: 'Missed mate',
   allowed_mate: 'Allowed mate',

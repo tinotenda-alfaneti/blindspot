@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { SyncSource, type SyncResponse, type SyncStatus } from '@chesslab/api-contracts';
-import { LOCAL_USER_ID, type DB } from '@chesslab/db';
+import { SyncSource, type SyncResponse, type SyncStatus } from '@blindspot/api-contracts';
+import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { validate } from '../../http.js';
 import { getSettings } from '../settings/repository.js';
 import { syncGames, syncStatus, type SyncDeps } from './service.js';

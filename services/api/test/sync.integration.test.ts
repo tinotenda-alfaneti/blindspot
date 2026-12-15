@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
 import { buildApp } from '../src/app.js';
-import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
+import { createDb, LOCAL_USER_ID, migrateToLatest } from '@blindspot/db';
 import type { FetchLike } from '../src/modules/sync/clients.js';
 
 const url = process.env.TEST_DATABASE_URL;

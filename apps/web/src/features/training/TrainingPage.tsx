@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { fenAfterUci, replaySan } from '@chesslab/chess-domain';
-import type { AttemptResponse, ExerciseDto } from '@chesslab/api-contracts';
+import { fenAfterUci, replaySan } from '@blindspot/chess-domain';
+import type { AttemptResponse, ExerciseDto } from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';

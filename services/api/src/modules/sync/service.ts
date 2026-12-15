@@ -1,6 +1,6 @@
-import { DEFAULT_TIME_CLASSES, splitPgn } from '@chesslab/chess-domain';
-import type { SyncResponse, SyncSource, SyncStatus } from '@chesslab/api-contracts';
-import type { AnalysisLimits, DB, UserSettings } from '@chesslab/db';
+import { DEFAULT_TIME_CLASSES, splitPgn } from '@blindspot/chess-domain';
+import type { SyncResponse, SyncSource, SyncStatus } from '@blindspot/api-contracts';
+import type { AnalysisLimits, DB, UserSettings } from '@blindspot/db';
 import { HttpError } from '../../http.js';
 import type { JobQueue } from '../analysis/queue.js';
 import { requestAnalysis, worthAnalysing } from '../analysis/service.js';

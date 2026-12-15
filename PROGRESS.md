@@ -1,7 +1,10 @@
 # Progress
 
 **Current stage:** All 13 stages built.
+
 - [x] Renamed to Blindspot (D16): eye-and-checker icon, favicon, tab title, Home text, README.
+
+- [x] Full rename to Blindspot: `@blindspot/*` packages, Postgres user/DBs `blindspot` and `blindspot_test`, Compose project `blindspot` (dev data moved by dump and restore; old `chesslab_pgdata` volume kept as a backup). Stricter type-aware ESLint rules (floating and misused promises, exhaustive switches, type imports, eqeqeq); `packages/db` declares kysely and pg; `npm run check`.
 
 **Next step:** The user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
@@ -29,9 +32,9 @@
 - npm 11 blocks esbuild's postinstall script (harmless).
 - `docs/product/spec.md` is a condensed copy of the spec.
 - Analysis speed: about 2.5 s per position at depth 18 with 1 thread in Docker on Windows (~3 min for a 40-move game). Tune with ANALYSIS_DEPTH / ENGINE_THREADS if it's too slow.
-- Lichess games export 404, explained: lila wraps /api/games/user in NoCrawlers, and my curl test request's user agent matched its crawler list. The ChessLab sync user agent does not match (there is a test for this). Not yet tried live. A 403 (bot protection) now gives a clear message suggesting a PGN download.
+- Lichess games export 404, explained: lila wraps /api/games/user in NoCrawlers, and my curl test request's user agent matched its crawler list. The Blindspot sync user agent does not match (there is a test for this). Not yet tried live. A 403 (bot protection) now gives a clear message suggesting a PGN download.
 - Your 3 most recent Chess.com games are imported and analysed in the local Docker DB (real-data check of the classifier).
-- Integration tests now use TEST_DATABASE_URL (chesslab_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
+- Integration tests now use TEST_DATABASE_URL (blindspot_test DB). Earlier runs had wiped the dev DB, so the games were re-imported.
 - Local Stockfish for tests: .stockfish/ (gitignored); set STOCKFISH_PATH to override.
 
 ## UI redesign (after stage 13)

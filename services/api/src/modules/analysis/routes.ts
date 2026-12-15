@@ -4,10 +4,10 @@ import type {
   AnalyseAllResponse,
   AnalyseResponse,
   AnalysisResponse,
-} from '@chesslab/api-contracts';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
+} from '@blindspot/api-contracts';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@blindspot/chess-domain';
 import { getSettings } from '../settings/repository.js';
-import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@chesslab/db';
+import { LOCAL_USER_ID, type AnalysisLimits, type DB } from '@blindspot/db';
 import { notFound, validate } from '../../http.js';
 import { getGame } from '../games/repository.js';
 import type { JobQueue } from './queue.js';

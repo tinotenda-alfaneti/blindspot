@@ -115,9 +115,7 @@ describe('TrainingPage', () => {
     expect(screen.queryByText(/forced mate in one/)).toBeNull();
     expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
 
-    await waitFor(() =>
-      expect((screen.getByText('Hint') as HTMLButtonElement).disabled).toBe(false),
-    );
+    await waitFor(() => expect(screen.getByText<HTMLButtonElement>('Hint').disabled).toBe(false));
     fireEvent.click(screen.getByText('Hint'));
     await waitFor(() => expect(screen.getByTestId('board').dataset.hint).toBe('h5'));
 
@@ -150,7 +148,7 @@ describe('TrainingPage', () => {
     expect(await screen.findByText(/Ke7 is the reply. Keep going./)).toBeTruthy();
     expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
     await waitFor(() =>
-      expect((screen.getByText('play h5e5') as HTMLButtonElement).disabled).toBe(false),
+      expect(screen.getByText<HTMLButtonElement>('play h5e5').disabled).toBe(false),
     );
     fireEvent.click(screen.getByText('play h5e5'));
     expect(await screen.findByText('Solved!')).toBeTruthy();

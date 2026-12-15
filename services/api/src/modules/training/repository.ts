@@ -1,5 +1,5 @@
 import { sql } from 'kysely';
-import type { DB } from '@chesslab/db';
+import type { DB } from '@blindspot/db';
 
 const exerciseColumns = [
   'exercises.id',

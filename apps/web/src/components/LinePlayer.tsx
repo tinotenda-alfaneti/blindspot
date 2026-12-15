@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { replaySan } from '@chesslab/chess-domain';
+import { replaySan } from '@blindspot/chess-domain';
 import { Board } from './Board';
 import { Icon } from './Icon';
 

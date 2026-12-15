@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { HealthResponse, ReadinessResponse } from '@chesslab/api-contracts';
+import type { HealthResponse, ReadinessResponse } from '@blindspot/api-contracts';
 
 export interface HealthProbe {
   ping(): Promise<void>;

@@ -1,9 +1,10 @@
 {
-  "name": "@chesslab/api-contracts",
+  "name": "@blindspot/api-contracts",
   "version": "0.0.0",
+  "description": "Zod schemas and types shared by the API and the web app.",
   "private": true,
-  "type": "module",
   "license": "AGPL-3.0-or-later",
+  "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },

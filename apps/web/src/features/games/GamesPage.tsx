@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { GameSummary } from '@chesslab/api-contracts';
-import { timeClass } from '@chesslab/chess-domain';
+import type { GameSummary } from '@blindspot/api-contracts';
+import { timeClass } from '@blindspot/chess-domain';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';

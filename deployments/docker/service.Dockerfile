@@ -3,7 +3,7 @@ FROM node:26-slim AS build
 ARG SERVICE
 WORKDIR /app
 COPY . .
-RUN npm ci --ignore-scripts && npm run build -w @chesslab/${SERVICE} && npm prune --omit=dev --ignore-scripts
+RUN npm ci --ignore-scripts && npm run build -w @blindspot/${SERVICE} && npm prune --omit=dev --ignore-scripts
 
 # Official Stockfish release binary (GPL-3.0), for play-outs (started only on first use).
 # Source: https://github.com/official-stockfish/Stockfish/tree/${SF_TAG}

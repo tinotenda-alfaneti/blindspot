@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
 import { buildApp } from '../src/app.js';
-import { createDb } from '@chesslab/db';
-import { migrateToLatest } from '@chesslab/db';
+import { createDb } from '@blindspot/db';
+import { migrateToLatest } from '@blindspot/db';
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -129,13 +129,13 @@ ${game('180+2', '1. d4 d5')}`,
     const put2 = await app.inject({
       method: 'PUT',
       url: '/api/v1/settings',
-      payload: { ...(put.json() as object), timeClasses: ['blitz'] },
+      payload: { ...put.json<object>(), timeClasses: ['blitz'] },
     });
     expect(put2.json().timeClasses).toEqual(['blitz']);
     const bad = await app.inject({
       method: 'PUT',
       url: '/api/v1/settings',
-      payload: { ...(put.json() as object), timeClasses: [] },
+      payload: { ...put.json<object>(), timeClasses: [] },
     });
     expect(bad.statusCode).toBe(400);
   });

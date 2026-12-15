@@ -9,5 +9,5 @@ export default defineConfig({
   target: 'node22',
   platform: 'node',
   clean: true,
-  noExternal: [/^@chesslab\//],
+  noExternal: [/^@blindspot\//],
 });

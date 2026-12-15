@@ -2,12 +2,12 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { CLASSIFIER_VERSION, parseGame } from '@chesslab/chess-domain';
-import { createDb, LOCAL_USER_ID, migrateToLatest } from '@chesslab/db';
+import { CLASSIFIER_VERSION, parseGame } from '@blindspot/chess-domain';
+import { createDb, LOCAL_USER_ID, migrateToLatest } from '@blindspot/db';
 import { analyseGame } from '../src/analysis/analyse-game.js';
 import { dbAnalysisStore } from '../src/analysis/store.js';
 import { reviewOutdated } from '../src/analysis/review.js';
-import { UciEngine } from '@chesslab/engine';
+import { UciEngine } from '@blindspot/engine';
 
 const local = fileURLToPath(
   new URL('../../../.stockfish/stockfish/stockfish-windows-x86-64-universal.exe', import.meta.url),

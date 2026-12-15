@@ -14,7 +14,7 @@ import {
   lichessPractice,
   lichessThemeUrl,
   themeLabel,
-} from '@chesslab/chess-domain';
+} from '@blindspot/chess-domain';
 import {
   AttemptRequest,
   type AttemptResponse,
@@ -24,8 +24,8 @@ import {
   type HistoryResponse,
   type NextExerciseResponse,
   type LichessPracticeResponse,
-} from '@chesslab/api-contracts';
-import { LOCAL_USER_ID, type DB } from '@chesslab/db';
+} from '@blindspot/api-contracts';
+import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { HttpError, notFound, validate } from '../../http.js';
 import {
   dueStats,
@@ -169,7 +169,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
   });
 
   // Themes to practise on Lichess, from the serious mistakes in the last 20 games. Only links:
-  // the player opens them; ChessLab never calls Lichess.
+  // the player opens them; Blindspot never calls Lichess.
   app.get('/training/lichess', async (): Promise<LichessPracticeResponse> => {
     const settings = await getSettings(db, LOCAL_USER_ID);
     const ids = await recentGameIds(
@@ -191,7 +191,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       groups: lichessPractice(
         mistakes.map((m) => ({
           category: m.category,
-          evidence: m.evidence as Record<string, unknown> | null,
+          evidence: m.evidence,
         })),
       ).map((g) => ({
         ...g,

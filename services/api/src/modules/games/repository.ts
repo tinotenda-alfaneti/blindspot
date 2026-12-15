@@ -1,6 +1,6 @@
-import type { AnalysisStatus, DB, GameRow, GamesTable, PositionsTable } from '@chesslab/db';
+import type { AnalysisStatus, DB, GameRow, GamesTable, PositionsTable } from '@blindspot/db';
 import type { ExpressionBuilder, Insertable } from 'kysely';
-import type { Database } from '@chesslab/db';
+import type { Database } from '@blindspot/db';
 
 export type GameWithStatus = GameRow & {
   analysisStatus: AnalysisStatus | null;

@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import { Settings, type TimeClass } from '@chesslab/api-contracts';
-import { DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
-import type { DB } from '@chesslab/db';
-import { LOCAL_USER_ID, type UserSettings } from '@chesslab/db';
+import { Settings, type TimeClass } from '@blindspot/api-contracts';
+import { DEFAULT_TIME_CLASSES } from '@blindspot/chess-domain';
+import type { DB } from '@blindspot/db';
+import { LOCAL_USER_ID, type UserSettings } from '@blindspot/db';
 import { validate } from '../../http.js';
 import { getSettings, saveSettings } from './repository.js';
 import { DEFAULT_NEW_PER_DAY } from '../training/queue.js';

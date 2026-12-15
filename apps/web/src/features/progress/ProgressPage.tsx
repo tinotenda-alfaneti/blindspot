@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import type { AnalyticsOverview } from '@chesslab/api-contracts';
+import type { AnalyticsOverview } from '@blindspot/api-contracts';
 import { BarList } from '../../components/charts/TrendChart';
 import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';

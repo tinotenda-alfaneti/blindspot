@@ -6,8 +6,8 @@ import {
   type EngineLine,
   type Side,
   type TimeUse,
-} from '@chesslab/chess-domain';
-import type { DB } from '@chesslab/db';
+} from '@blindspot/chess-domain';
+import type { DB } from '@blindspot/db';
 
 export interface GameCoachData {
   gameId: string;

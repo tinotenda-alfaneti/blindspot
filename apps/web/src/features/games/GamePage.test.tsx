@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { GamePage } from './GamePage';
-import type { SelfReviewResponse } from '@chesslab/api-contracts';
+import type { SelfReviewResponse } from '@blindspot/api-contracts';
 
 vi.mock('../../components/Board', () => ({
   Board: ({ fen }: { fen: string }) => <div data-testid="board">{fen}</div>,

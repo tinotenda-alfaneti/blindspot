@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { compareMarks, pgnComments } from '@chesslab/chess-domain';
-import { SaveSelfReviewRequest, type SelfReviewResponse } from '@chesslab/api-contracts';
-import { LOCAL_USER_ID, type DB } from '@chesslab/db';
+import { compareMarks, pgnComments } from '@blindspot/chess-domain';
+import { SaveSelfReviewRequest, type SelfReviewResponse } from '@blindspot/api-contracts';
+import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { notFound, validate } from '../../http.js';
 import { gameCoachData } from './data.js';
 

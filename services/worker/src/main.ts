@@ -1,12 +1,16 @@
 import { PgBoss } from 'pg-boss';
 import pino from 'pino';
-import { ANALYSE_GAME_QUEUE, ANALYSE_QUEUE_OPTIONS, AnalyseGameJob } from '@chesslab/api-contracts';
-import { createDb, migrateToLatest } from '@chesslab/db';
+import {
+  ANALYSE_GAME_QUEUE,
+  ANALYSE_QUEUE_OPTIONS,
+  AnalyseGameJob,
+} from '@blindspot/api-contracts';
+import { createDb, migrateToLatest } from '@blindspot/db';
 import { analyseGame } from './analysis/analyse-game.js';
 import { dbAnalysisStore } from './analysis/store.js';
 import { reviewOutdated } from './analysis/review.js';
 import { loadConfig } from './config.js';
-import { EnginePool } from '@chesslab/engine';
+import { EnginePool } from '@blindspot/engine';
 
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL });

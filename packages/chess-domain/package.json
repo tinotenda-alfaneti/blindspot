@@ -1,9 +1,10 @@
 {
-  "name": "@chesslab/chess-domain",
+  "name": "@blindspot/chess-domain",
   "version": "0.0.0",
+  "description": "Pure chess logic: PGN, replay, evals, mistake and tactic classification, grading.",
   "private": true,
-  "type": "module",
   "license": "AGPL-3.0-or-later",
+  "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -3,7 +3,7 @@ import { sql, type Kysely } from 'kysely';
 /**
  * Coaching: a local copy of the Lichess puzzle database with the player's attempts,
  * reviews and Woodpecker sets; play-outs against the engine; self-reviews of games; a
- * log for training done away from ChessLab; and guess-the-move study games.
+ * log for training done away from Blindspot; and guess-the-move study games.
  */
 export async function up(db: Kysely<unknown>): Promise<void> {
   const user = 'user_id';

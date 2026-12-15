@@ -1,12 +1,12 @@
-# ChessLab: Build the MVP
+# Blindspot: Build the MVP
 
 ## Context
-The repo `c:\Users\tinot\Desktop\projects\chesslab` is empty. The user's PRD defines the MVP (§8) as: **import games → analyse with Stockfish → turn mistakes into exercises → review exercises & track progress**. The user wants a working app, not docs or a bare skeleton. So we build the whole MVP in stages. Each stage ends runnable and tested, and later stages build directly on earlier ones.
+The repo `c:\Users\tinot\Desktop\projects\blindspot` is empty. The user's PRD defines the MVP (§8) as: **import games → analyse with Stockfish → turn mistakes into exercises → review exercises & track progress**. The user wants a working app, not docs or a bare skeleton. So we build the whole MVP in stages. Each stage ends runnable and tested, and later stages build directly on earlier ones.
 
 Confirmed decisions:
 - **TypeScript end-to-end.** This deviates from the spec's Go so that browser, API and worker all share **one** chess rules library, chessops.
 - **AGPL-3.0-or-later**, chosen for compatibility with GPL chessops/chessground/Stockfish.
-- GitHub repo `tinotenda-alfaneti/chesslab`, with CI on GitHub Actions.
+- GitHub repo `tinotenda-alfaneti/blindspot`, with CI on GitHub Actions.
 - npm workspaces.
 
 Docs stay minimal: README (quick start, licence table), LICENSE, `docs/product/spec.md` (PRD + addendum, verbatim), and a short `docs/decisions.md`.

@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@chesslab/chess-domain';
-import type { DB } from '@chesslab/db';
+import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@blindspot/chess-domain';
+import type { DB } from '@blindspot/db';
 import { getSettings } from '../settings/repository.js';
 
 /** New exercises introduced per day unless the user changes it. */

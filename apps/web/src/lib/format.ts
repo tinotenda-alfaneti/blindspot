@@ -1,5 +1,5 @@
-import type { GameSummary } from '@chesslab/api-contracts';
-import { gameName } from '@chesslab/chess-domain';
+import type { GameSummary } from '@blindspot/api-contracts';
+import { gameName } from '@blindspot/chess-domain';
 
 export type Outcome = 'win' | 'loss' | 'draw' | 'unknown';
 
