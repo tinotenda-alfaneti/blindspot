@@ -131,8 +131,7 @@ describe('ProgressPage', () => {
     );
     expect(await screen.findByText('Blunders per game')).toBeTruthy();
     expect(screen.getByText('Mistakes by type')).toBeTruthy();
-    expect(screen.getByText(/Counting rapid and classical games only/)).toBeTruthy();
-    expect(screen.getByText(/37 other games left out/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Progress settings' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'CCTV' }));
     expect(await screen.findByText('In your games')).toBeTruthy();
     expect(screen.getByText(/Lately you skip/).textContent).toMatch(

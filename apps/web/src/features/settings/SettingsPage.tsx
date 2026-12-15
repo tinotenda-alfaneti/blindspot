@@ -1,15 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Settings, TimeClass } from '@chesslab/api-contracts';
-
-const TIME_CLASSES: [TimeClass, string][] = [
-  ['bullet', 'Bullet (under 3 min)'],
-  ['blitz', 'Blitz (3–8 min)'],
-  ['rapid', 'Rapid (8–25 min)'],
-  ['classical', 'Classical (25 min+)'],
-  ['daily', 'Daily / correspondence'],
-];
+import type { Settings } from '@chesslab/api-contracts';
 import { api } from '../../lib/api';
+import { TIME_CLASSES } from '../../lib/labels';
 
 export function SettingsPage() {
   const { data, isPending, isError, error } = useQuery({

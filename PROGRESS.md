@@ -93,3 +93,7 @@ The user asked what problem the app solves: _turning your own games into practic
 ## Gloss (15 Dec)
 
 A lighting-only layer at the end of styles.css: ambient glow, frosted sidebar, a light rim and top sheen on cards (pseudo-elements behind the content), gel buttons with a hover sheen (none with reduced motion), and glossy tabs, chips and nav. Chart marks stay flat. Delete the block to get the flat look back. Checked by screenshots of Home, Games, Training and Progress.
+
+## Progress cog, outlined buttons (15 Dec)
+
+The Progress header is just the title plus a cog. The cog opens a panel with "Games that count" (time-class checkboxes that save straight away and refresh every query) and the scope note: analysed, left out, not analysed. Time-class labels are shared from lib/labels. Secondary buttons are now outlined, not grey on grey, with a green hover. 251 tests pass.

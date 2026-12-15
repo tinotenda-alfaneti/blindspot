@@ -1,3 +1,4 @@
+import type { TimeClass } from '@chesslab/api-contracts';
 export const CATEGORY_LABEL: Record<string, string> = {
   missed_mate: 'Missed mate',
   allowed_mate: 'Allowed mate',
@@ -14,3 +15,12 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const categoryLabel = (c: string) => CATEGORY_LABEL[c] ?? c;
+
+/** Time classes with the lengths they cover (base + 40 × increment, as Lichess counts). */
+export const TIME_CLASSES: [TimeClass, string][] = [
+  ['bullet', 'Bullet (under 3 min)'],
+  ['blitz', 'Blitz (3–8 min)'],
+  ['rapid', 'Rapid (8–25 min)'],
+  ['classical', 'Classical (25 min+)'],
+  ['daily', 'Daily / correspondence'],
+];

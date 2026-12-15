@@ -7,6 +7,7 @@ import { RatingLine, WeekBars } from '../../components/charts/RatingChart';
 import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';
 import { categoryLabel } from '../../lib/labels';
+import { ProgressSettings } from './ProgressSettings';
 
 type TrendKey = 'blunders' | 'missedTactics' | 'missedThreats' | 'hangingPieces';
 const TRENDS: { key: TrendKey; title: string }[] = [
@@ -47,27 +48,8 @@ function Progress({ o }: { o: AnalyticsOverview }) {
     <section>
       <div className="page-head">
         <h1>Progress</h1>
-        <span className="muted">
-          {o.games.analysed} analysed game{o.games.analysed === 1 ? '' : 's'} · grouped in tens
-        </span>
+        <ProgressSettings o={o} />
       </div>
-      <p className="muted scope-note">
-        Counting {listOf(o.scope.timeClasses)} games only
-        {o.scope.excludedGames > 0 && (
-          <>
-            {' '}
-            · {o.scope.excludedGames} other game{o.scope.excludedGames === 1 ? '' : 's'} left out
-          </>
-        )}{' '}
-        · <Link to="/settings">change</Link>
-        {o.games.analysed < o.games.total && (
-          <>
-            {' '}
-            · {o.games.total - o.games.analysed} not analysed yet
-            {o.games.pendingAnalyses > 0 && ` (${o.games.pendingAnalyses} in the queue)`}
-          </>
-        )}
-      </p>
 
       <div className="kpis">
         {TRENDS.map(({ key, title }) => (
@@ -202,8 +184,6 @@ const fullBuckets = (o: AnalyticsOverview) => {
   return full.length > 0 ? full : o.trends;
 };
 
-const listOf = (xs: string[]) =>
-  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
 const GLYPH: Record<string, string> = {
   pawn: '♙',
   knight: '♘',
