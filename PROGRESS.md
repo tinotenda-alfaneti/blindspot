@@ -123,3 +123,5 @@ Games: the Analysed column shows a green tick (done), a pulsing dot (queued or r
 Exercises show only "White/Black to move. What would you play?", the game, and a New/Review chip. The mistake type and "your Nth weakness" appear in the feedback after solving, because a real game never says what kind of problem it is. The stored per-exercise prompt is no longer shown. 254 tests pass.
 
 Games: the Analyse all button was removed (all games already analysed). Games are now analysed one at a time with the red cross (15 Dec).
+
+Games: the Opening column is now First move (SAN at ply 1). The API returns `firstMove` on GameSummary (a subselect on positions), with a test (15 Dec).

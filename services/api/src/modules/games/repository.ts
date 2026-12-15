@@ -2,7 +2,10 @@ import type { AnalysisStatus, DB, GameRow, GamesTable, PositionsTable } from '@c
 import type { ExpressionBuilder, Insertable } from 'kysely';
 import type { Database } from '@chesslab/db';
 
-export type GameWithStatus = GameRow & { analysisStatus: AnalysisStatus | null };
+export type GameWithStatus = GameRow & {
+  analysisStatus: AnalysisStatus | null;
+  firstMove: string | null;
+};
 
 /** Status of the game's most recent analysis. */
 const latestStatus = (eb: ExpressionBuilder<Database, 'games'>) =>
@@ -13,6 +16,16 @@ const latestStatus = (eb: ExpressionBuilder<Database, 'games'>) =>
     .orderBy('analyses.createdAt', 'desc')
     .limit(1)
     .as('analysisStatus');
+
+/** The game's first move in SAN (ply 1), e.g. "e4". */
+const firstMove = (eb: ExpressionBuilder<Database, 'games'>) =>
+  eb
+    .selectFrom('positions')
+    .select('positions.moveSan')
+    .whereRef('positions.gameId', '=', 'games.id')
+    .where('positions.ply', '=', 1)
+    .limit(1)
+    .as('firstMove');
 
 export type NewGame = Omit<Insertable<GamesTable>, 'headers'> & { headers: Record<string, string> };
 export type NewPosition = Omit<PositionsTable, 'gameId'>;
@@ -48,6 +61,7 @@ export async function listGames(db: DB, userId: string, limit: number, offset: n
       .selectFrom('games')
       .selectAll('games')
       .select(latestStatus)
+      .select(firstMove)
       .where('userId', '=', userId)
       .orderBy('playedAt', (ob) => ob.desc().nullsLast())
       .orderBy('importedAt', 'desc')
@@ -72,6 +86,7 @@ export async function getGame(
     .selectFrom('games')
     .selectAll('games')
     .select(latestStatus)
+    .select(firstMove)
     .where('userId', '=', userId)
     .where('id', '=', id)
     .executeTakeFirst();

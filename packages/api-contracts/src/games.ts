@@ -38,6 +38,8 @@ export const GameSummary = z.object({
   timeControl: z.string().nullable(),
   playerColor: Side.nullable(),
   plies: z.number().int(),
+  /** First move in SAN, e.g. "e4"; null for a game with no moves. */
+  firstMove: z.string().nullable(),
   analysisStatus: AnalysisStatus.nullable(),
 });
 export type GameSummary = z.infer<typeof GameSummary>;

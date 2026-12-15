@@ -60,7 +60,13 @@ describe.skipIf(!url)('games API (postgres)', () => {
     const list = (await app.inject('/api/v1/games')).json();
     expect(list.total).toBe(1);
     const g = list.games[0];
-    expect(g).toMatchObject({ playerColor: 'black', source: 'lichess', plies: 4, result: '0-1' });
+    expect(g).toMatchObject({
+      playerColor: 'black',
+      source: 'lichess',
+      plies: 4,
+      result: '0-1',
+      firstMove: 'f3',
+    });
 
     const detail = (await app.inject(`/api/v1/games/${g.id}`)).json();
     expect(detail.positions).toHaveLength(5);

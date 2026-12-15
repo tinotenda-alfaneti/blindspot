@@ -19,6 +19,7 @@ const game = (id: string, analysisStatus: GameSummary['analysisStatus']): GameSu
   timeControl: '600+5',
   playerColor: 'white',
   plies: 40,
+  firstMove: 'e4',
   analysisStatus,
 });
 

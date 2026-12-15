@@ -106,7 +106,7 @@ export function GamesPage() {
                 <th>Game</th>
                 <th>Time</th>
                 <th>Result</th>
-                <th>Opening</th>
+                <th>First move</th>
                 <th>Moves</th>
                 <th className="mark-cell">Analysed</th>
               </tr>
@@ -125,7 +125,7 @@ export function GamesPage() {
                         {outcome === 'unknown' ? g.result : outcome}
                       </span>
                     </td>
-                    <td>{g.opening ?? g.eco ?? '—'}</td>
+                    <td>{g.firstMove ?? '—'}</td>
                     <td>{Math.ceil(g.plies / 2)}</td>
                     <td className="mark-cell">
                       <AnalysisCell game={g} />

@@ -52,6 +52,7 @@ const game = {
   timeControl: null,
   playerColor: 'white',
   plies: 3,
+  firstMove: 'e4',
   analysisStatus: 'done',
   pgn: '',
   headers: {},

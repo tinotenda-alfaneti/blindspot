@@ -33,6 +33,7 @@ export function toSummary(g: GameWithStatus): GameSummary {
     timeControl: g.timeControl,
     playerColor: g.playerColor,
     plies: g.plies,
+    firstMove: g.firstMove,
     analysisStatus: g.analysisStatus,
   };
 }
