@@ -30,6 +30,7 @@ import {
   HealthResponse,
   ImportResponse,
   NextExerciseResponse,
+  LichessPracticeResponse,
   ReadinessResponse,
   Settings,
   SyncResponse,
@@ -103,6 +104,7 @@ export const api = {
   analyseAll: () => request('/games/analyse-all', AnalyseAllResponse, { method: 'POST' }),
   analysis: (id: string) => request(`/games/${id}/analysis`, AnalysisResponse),
   trainingNext: () => request('/training/next', NextExerciseResponse),
+  lichessPractice: () => request('/training/lichess', LichessPracticeResponse),
   submitAttempt: (a: AttemptRequest) =>
     request('/training/attempts', AttemptResponse, json('POST', a)),
   puzzleCheck: (id: string, moves: string[]) =>

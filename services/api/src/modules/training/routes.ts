@@ -8,7 +8,11 @@ import {
   puzzleLine,
   sanLine,
   scheduleNext,
+  DEFAULT_TIME_CLASSES,
   gameName,
+  lichessPractice,
+  lichessThemeUrl,
+  themeLabel,
 } from '@chesslab/chess-domain';
 import {
   AttemptRequest,
@@ -18,6 +22,7 @@ import {
   type PuzzleHintResponse,
   type HistoryResponse,
   type NextExerciseResponse,
+  type LichessPracticeResponse,
 } from '@chesslab/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@chesslab/db';
 import { HttpError, notFound, validate } from '../../http.js';
@@ -28,7 +33,8 @@ import {
   gameMoveSan,
   history,
 } from './repository.js';
-import { loadSession } from './queue.js';
+import { loadSession, recentGameIds } from './queue.js';
+import { getSettings } from '../settings/repository.js';
 
 const IdParams = z.object({ id: z.guid() });
 const HintQuery = z.object({ done: z.coerce.number().int().min(0).max(20).default(0) });
@@ -157,6 +163,38 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
       nextDueAt: next.dueAt.toISOString(),
       intervalDays: next.intervalDays,
+    };
+  });
+
+  // Themes to practise on Lichess, from the serious mistakes in the last 20 games. Only links:
+  // the player opens them; ChessLab never calls Lichess.
+  app.get('/training/lichess', async (): Promise<LichessPracticeResponse> => {
+    const settings = await getSettings(db, LOCAL_USER_ID);
+    const ids = await recentGameIds(
+      db,
+      LOCAL_USER_ID,
+      settings.timeClasses ?? DEFAULT_TIME_CLASSES,
+    );
+    const mistakes = ids.length
+      ? await db
+          .selectFrom('mistakes')
+          .select(['category', 'evidence'])
+          .where('userId', '=', LOCAL_USER_ID)
+          .where('gameId', 'in', ids)
+          .where('severity', '!=', 'inaccuracy')
+          .execute()
+      : [];
+    return {
+      games: ids.length,
+      groups: lichessPractice(
+        mistakes.map((m) => ({
+          category: m.category,
+          evidence: m.evidence as Record<string, unknown> | null,
+        })),
+      ).map((g) => ({
+        ...g,
+        themes: g.themes.map((t) => ({ theme: t, label: themeLabel(t), url: lichessThemeUrl(t) })),
+      })),
     };
   });
 

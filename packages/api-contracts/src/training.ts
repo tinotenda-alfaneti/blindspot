@@ -107,3 +107,16 @@ export const HistoryItem = z.object({
 });
 export const HistoryResponse = z.object({ attempts: z.array(HistoryItem) });
 export type HistoryResponse = z.infer<typeof HistoryResponse>;
+
+/** Lichess puzzle themes for the player's most common recent mistakes (links only). */
+export const LichessPracticeResponse = z.object({
+  games: z.number().int(),
+  groups: z.array(
+    z.object({
+      category: z.string(),
+      count: z.number().int(),
+      themes: z.array(z.object({ theme: z.string(), label: z.string(), url: z.string() })),
+    }),
+  ),
+});
+export type LichessPracticeResponse = z.infer<typeof LichessPracticeResponse>;

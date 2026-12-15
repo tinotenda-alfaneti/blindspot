@@ -9,6 +9,8 @@ import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
+import { LichessPractice } from './LichessPractice';
+import { TrainTabs } from './TrainTabs';
 
 export function TrainingPage() {
   const { data, isPending, isError, error } = useQuery({
@@ -30,6 +32,7 @@ export function TrainingPage() {
           {data.session.backlog > 0 && <> · {data.session.backlog} waiting for later days</>}
         </span>
       </div>
+      <TrainTabs />
       {data.exercise ? (
         // Keyed by exercise so each one starts with fresh state and timer.
         <Exercise
@@ -64,6 +67,7 @@ export function TrainingPage() {
           </p>
         </div>
       )}
+      <LichessPractice />
     </section>
   );
 }

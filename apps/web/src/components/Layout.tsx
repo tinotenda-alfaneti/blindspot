@@ -7,32 +7,20 @@ interface NavItem {
   to: string;
   label: string;
   icon: IconName;
+  /** Other pages that belong to this item (it shows as active on them too). */
+  also?: string[];
 }
 
+// Four pages, one loop: play, review the game, train on your own mistakes, check the trend.
+// Other pages (plan, puzzles, play-outs, repertoire, study, resources) still exist by URL,
+// but are hidden until they prove they're needed.
 const groups: { title: string | null; items: NavItem[] }[] = [
   {
     title: null,
     items: [
       { to: '/', label: 'Home', icon: 'home' },
-      { to: '/plan', label: 'Plan', icon: 'plan' },
-    ],
-  },
-  { title: 'Review', items: [{ to: '/games', label: 'Games', icon: 'games' }] },
-  {
-    title: 'Train',
-    items: [
-      { to: '/training', label: 'Exercises', icon: 'training' },
-      { to: '/puzzles', label: 'Puzzles', icon: 'puzzle' },
-      { to: '/cctv', label: 'CCTV', icon: 'cctv' },
-      { to: '/playout', label: 'Play it out', icon: 'flag' },
-      { to: '/repertoire', label: 'Repertoire', icon: 'repertoire' },
-    ],
-  },
-  {
-    title: 'Learn',
-    items: [
-      { to: '/study', label: 'Guess the move', icon: 'study' },
-      { to: '/learn', label: 'Resources', icon: 'learn' },
+      { to: '/games', label: 'Games', icon: 'games' },
+      { to: '/training', label: 'Training', icon: 'training', also: ['/cctv'] },
       { to: '/progress', label: 'Progress', icon: 'progress' },
     ],
   },
@@ -50,11 +38,13 @@ function Brand() {
 }
 
 function NavItemLink({ item }: { item: NavItem }) {
+  const { pathname } = useLocation();
+  const also = item.also?.some((p) => pathname.startsWith(p)) ?? false;
   return (
     <NavLink
       to={item.to}
       end={item.to === '/'}
-      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+      className={({ isActive }) => `nav-link${isActive || also ? ' active' : ''}`}
     >
       <Icon name={item.icon} />
       {item.label}

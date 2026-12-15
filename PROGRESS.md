@@ -1,7 +1,7 @@
 # Progress
 
 **Current stage:** All 13 stages built.
-**Next step:** The user follows the weekly plan (Plan page): self-review each game before the engine, puzzles from the imported library, play-outs. Tune targets and puzzle filters from their feedback.
+**Next step:** The user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
 ## Stage checklist
 
@@ -80,3 +80,12 @@ CCTV trainer rebuilt around the user's routine, in order C → C → T → V, wi
 - **Migration:** 0014_coach.
 - **Real data:** 32 s on critical moves vs 23 s on the rest; 12 of 81 critical moves rushed; Chess.com rapid down 12 over 48 games.
 - **Verification:** lint, typecheck and build pass; 244 tests pass.
+
+## Back to the core (15 Dec)
+
+The user asked what problem the app solves: _turning your own games into practice on your own recurring mistakes, and showing whether those mistakes are falling._ What duplicates Lichess or Chess.com is hidden. The nav is now Home, Games, Training (Your positions | CCTV drill tabs) and Progress. Plan, Puzzles, Play it out, Repertoire, Guess the move and Resources still work by URL but have no links. Home lost the plan card.
+
+- **Puzzles go to Lichess:** a "Practise on Lichess" card (Home and Training) groups the serious mistakes in the last 20 games by kind. Each group links up to three Lichess puzzle themes, which the user opens. Themes come from the evidence (fork motif, mate-in-N, endgame type) via chess-domain `mistakeThemes`/`lichessPractice`. Endpoint: GET /training/lichess.
+- **Real data:** allowed tactic 9 (Defensive move, Pin, Fork), missed tactic 9 (Fork, Pin, Skewer), missed win 6.
+- The local puzzle table (3.3 M rows, 1.26 GB) is unused now but kept; drop it if they don't come back to it.
+- **Verification:** lint, typecheck and build pass; 250 tests pass.

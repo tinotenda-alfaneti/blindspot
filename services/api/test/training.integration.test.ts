@@ -147,6 +147,66 @@ describe.skipIf(!url)('training API (postgres)', () => {
     });
     expect(unknown.statusCode).toBe(404);
   });
+
+  it('links Lichess puzzle themes for the most common recent mistakes', async () => {
+    const empty = await app.inject({ method: 'GET', url: '/api/v1/training/lichess' });
+    expect(empty.json()).toEqual({ games: 0, groups: [] });
+
+    const game = await db.selectFrom('games').select('id').executeTakeFirstOrThrow();
+    const a = await db
+      .insertInto('analyses')
+      .values({
+        userId: LOCAL_USER_ID,
+        gameId: game.id,
+        status: 'done',
+        limits: JSON.stringify({ depth: 18, multipv: 3 }),
+        total: 6,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const mistake = (ply: number, category: string, severity: string, evidence: object) => ({
+      userId: LOCAL_USER_ID,
+      gameId: game.id,
+      analysisId: a.id,
+      ply,
+      side: 'white' as const,
+      severity,
+      category,
+      playedUci: 'e2e4',
+      playedSan: 'e4',
+      bestUci: 'd2d4',
+      bestSan: 'd4',
+      winBefore: 50,
+      winAfter: 10,
+      evidence: JSON.stringify(evidence),
+      explanation: 'x',
+      fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      bestLine: JSON.stringify([]),
+      replyLine: JSON.stringify([]),
+      clockMs: null,
+    });
+    await db
+      .insertInto('mistakes')
+      .values([
+        mistake(1, 'missed_tactic', 'blunder', { kind: 'missed_tactic', motif: 'fork' }),
+        mistake(3, 'missed_tactic', 'mistake', { kind: 'missed_tactic', motif: 'fork' }),
+        mistake(5, 'hanging_piece', 'blunder', { kind: 'hanging_piece' }),
+        mistake(7, 'missed_mate', 'inaccuracy', { kind: 'missed_mate', mateIn: 1 }),
+      ] as never)
+      .execute();
+
+    const res = await app.inject({ method: 'GET', url: '/api/v1/training/lichess' });
+    const body = res.json();
+    expect(body.games).toBe(1);
+    expect(body.groups.map((g: { category: string }) => g.category)).toEqual([
+      'missed_tactic',
+      'hanging_piece',
+    ]);
+    expect(body.groups[0].count).toBe(2);
+    expect(body.groups[0].themes).toEqual([
+      { theme: 'fork', label: 'Fork', url: 'https://lichess.org/training/fork' },
+    ]);
+  });
 });
 
 describe.skipIf(!url)('analytics API (postgres)', () => {

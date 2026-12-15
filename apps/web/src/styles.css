@@ -1325,8 +1325,10 @@ cg-board square.marked {
   background: var(--sidebar);
   border: 1px solid rgb(255 255 255 / 0.05);
 }
-.segmented button {
+.segmented button,
+.segmented a {
   font: inherit;
+  text-decoration: none;
   font-weight: 650;
   font-size: 0.92rem;
   padding: 0.45rem 1.1rem;
@@ -1339,10 +1341,12 @@ cg-board square.marked {
     background 0.2s var(--ease),
     color 0.2s var(--ease);
 }
-.segmented button:hover {
+.segmented button:hover,
+.segmented a:hover {
   color: var(--text);
 }
-.segmented button.active {
+.segmented button.active,
+.segmented a.active {
   background: var(--surface-3);
   color: var(--text);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
@@ -1863,4 +1867,24 @@ cg-board square.hint {
 }
 .card-head select {
   width: auto;
+}
+
+/* Practise on Lichess: one row per mistake kind, theme links on the right. */
+.practice-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0;
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+}
+.practice-list a.chip {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.75rem;
+}
+.practice-list a.chip:hover {
+  background: var(--surface-2);
 }
