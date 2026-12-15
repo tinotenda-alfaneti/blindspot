@@ -10,7 +10,9 @@
 
 - [x] Pi deployment (D17): CI publishes ARM64 images from `main`; `deployments/pi/` has compose, deploy and backup scripts, systemd timers and an install script.
 
-**Next step:** Push to GitHub (public), install on sv1, restore the dev data, add the `blindspot.atarnet.org` route and Access policy. Then the user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
+- [x] Live on sv1: repo public, deploy and backup timers installed, dev data restored (129 games). Domain is alfaneti.uk from now on (atarnet.org being dropped).
+
+**Next step:** The user adds the `blindspot.alfaneti.uk` tunnel route (127.0.0.1:8090) and its Access application. Then the user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
 ## Stage checklist
 

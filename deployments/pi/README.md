@@ -11,7 +11,7 @@ them, but nothing is published.
    migrations on start.
 
 The Pi needs no open ports and holds no GitHub credentials. Cloudflare routes
-`blindspot.atarnet.org` to `127.0.0.1:8090`, behind Cloudflare Access.
+`blindspot.alfaneti.uk` to `127.0.0.1:8090`, behind Cloudflare Access.
 
 | On the Pi                       | What                                                      |
 | ------------------------------- | --------------------------------------------------------- |
