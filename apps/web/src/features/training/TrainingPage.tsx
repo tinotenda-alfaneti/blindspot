@@ -88,7 +88,8 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [step, setStep] = useState(0);
+  // Stepping through the solution: null = where you finished, 0 = the puzzle position.
+  const [step, setStep] = useState<number | null>(null);
   const attempt = useMutation({
     mutationFn: api.submitAttempt,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
@@ -163,7 +164,10 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   // Board: the solving position (with any move being checked), or the solution when stepping.
   let fen = pending?.fen ?? currentFen;
   let last: Shown | undefined = pending ?? shown.at(-1);
-  if (result && step > 0 && solution[step - 1]) {
+  if (result && step === 0) {
+    fen = exercise.fen;
+    last = undefined;
+  } else if (result && step !== null && solution[step - 1]) {
     const s = solution[step - 1]!;
     fen = s.fen;
     last = { uci: s.uci, fen: s.fen };
@@ -260,7 +264,7 @@ function Feedback({
   result: AttemptResponse;
   outcome: Outcome;
   helped: boolean;
-  step: number;
+  step: number | null;
   setStep: (n: number) => void;
   onNext: () => void;
 }) {

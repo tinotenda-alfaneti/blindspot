@@ -6,15 +6,17 @@ import { TrainingPage } from './TrainingPage';
 
 vi.mock('../../components/Board', () => ({
   Board: ({
+    fen,
     onMove,
     interactive,
     hint,
   }: {
+    fen?: string;
     onMove?: (uci: string) => void;
     interactive?: boolean;
     hint?: string | null;
   }) => (
-    <div data-hint={hint ?? ''} data-testid="board">
+    <div data-hint={hint ?? ''} data-fen={fen ?? ''} data-testid="board">
       {['d2d3', 'c4f7', 'h5e5'].map((u) => (
         <button key={u} disabled={!interactive} onClick={() => onMove?.(u)}>
           play {u}
@@ -155,6 +157,10 @@ describe('TrainingPage', () => {
     expect(post?.body).toMatchObject({ moveUci: 'c4f7', retries: 0, hints: 0, revealed: false });
     const checks = calls.filter((c) => c.url.endsWith('/check')).map((c) => c.body);
     expect(checks).toEqual([{ moves: ['c4f7'] }, { moves: ['c4f7', 'h5e5'] }]);
+    // The board shows where you finished; the reset button goes back to the puzzle.
+    expect(screen.getByTestId('board').dataset.fen).not.toBe(exercise.fen);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the puzzle position' }));
+    expect(screen.getByTestId('board').dataset.fen).toBe(exercise.fen);
   });
 
   it('shows an empty state when nothing is due', async () => {

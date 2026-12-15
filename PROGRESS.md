@@ -127,3 +127,5 @@ Games: the Analyse all button was removed (all games already analysed). Games ar
 Games: the Opening column is now First move (SAN at ply 1). The API returns `firstMove` on GameSummary (a subselect on positions), with a test (15 Dec).
 
 Training: a quiet first move is now asked through the first check or capture it prepares, within two player moves (e.g. Be6 then dxc3). "start" is now a reload icon and "Play line" is now "Play" (15 Dec).
+
+Training fix: the reset icon now shows the puzzle position. Before, it showed where you finished, so clicking it did nothing (15 Dec).
