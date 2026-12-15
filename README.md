@@ -59,5 +59,6 @@ Key dependencies:
 | Stockfish (separate UCI process)  | GPL-3.0          |
 | Fastify, Kysely, pg, pg-boss, zod | MIT              |
 | React, React Router, Vite, Vitest | MIT              |
+| Lexend font (Fontsource)          | OFL-1.1          |
 
 Lichess learning resources are linked to, never copied.

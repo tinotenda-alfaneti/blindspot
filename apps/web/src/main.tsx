@@ -16,6 +16,7 @@ import { PlanPage } from './features/plan/PlanPage';
 import { PuzzlesPage } from './features/puzzles/PuzzlesPage';
 import { PlayoutPage } from './features/playout/PlayoutPage';
 import { StudyPage } from './features/study/StudyPage';
+import '@fontsource-variable/lexend';
 import './styles.css';
 
 const router = createBrowserRouter([

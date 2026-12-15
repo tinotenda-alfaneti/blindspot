@@ -13,6 +13,7 @@
   "dependencies": {
     "@chesslab/api-contracts": "*",
     "@chesslab/chess-domain": "*",
+    "@fontsource-variable/lexend": "^5.3.1",
     "@tanstack/react-query": "^5.108.7",
     "chessground": "^9.2.1",
     "chessops": "^0.15.2",

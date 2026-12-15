@@ -31,7 +31,7 @@
   --sq-light: #eae6cf;
   --sq-dark: #6f9150;
   font-family:
-    'Inter',
+    'Lexend Variable',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -2398,4 +2398,10 @@ h1,
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
+}
+
+button,
+select,
+textarea {
+  font-family: inherit;
 }
