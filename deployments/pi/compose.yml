@@ -1,0 +1,48 @@
+# Blindspot on the Raspberry Pi (sv1). Images come from GitHub's registry, built from `main`.
+# Run by deploy.sh with --env-file /opt/stacks/blindspot/.env (holds POSTGRES_PASSWORD).
+# Data lives in /opt/stacks/blindspot/data, outside this repo checkout.
+name: blindspot
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: blindspot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in /opt/stacks/blindspot/.env}
+      POSTGRES_DB: blindspot
+    volumes: ['/opt/stacks/blindspot/data/postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U blindspot']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+
+  api:
+    image: ghcr.io/tinotenda-alfaneti/blindspot-api:main
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://blindspot:${POSTGRES_PASSWORD}@postgres:5432/blindspot
+      PORT: 3000
+    depends_on: { postgres: { condition: service_healthy } }
+    mem_limit: 256m
+
+  worker:
+    image: ghcr.io/tinotenda-alfaneti/blindspot-worker:main
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://blindspot:${POSTGRES_PASSWORD}@postgres:5432/blindspot
+      # One engine, two threads: leaves the Pi's other two cores for everything else.
+      ENGINE_CONCURRENCY: 1
+      ENGINE_THREADS: 2
+      ENGINE_HASH_MB: 64
+    depends_on: { postgres: { condition: service_healthy }, api: { condition: service_started } }
+    mem_limit: 384m
+
+  web:
+    image: ghcr.io/tinotenda-alfaneti/blindspot-web:main
+    restart: unless-stopped
+    ports: ['127.0.0.1:8090:80'] # only cloudflared on this host reaches it
+    depends_on: [api]
+    mem_limit: 64m

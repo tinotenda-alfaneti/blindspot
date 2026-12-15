@@ -1,0 +1,30 @@
+# Installed by install.sh into /etc/systemd/system/.
+### blindspot-deploy.service
+[Unit]
+Description=Deploy Blindspot from main
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/stacks/blindspot/repo/deployments/pi/deploy.sh
+### blindspot-deploy.timer
+[Unit]
+Description=Check for a new Blindspot main every 2 minutes
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+[Install]
+WantedBy=timers.target
+### blindspot-backup.service
+[Unit]
+Description=Back up the Blindspot database
+[Service]
+Type=oneshot
+ExecStart=/opt/stacks/blindspot/repo/deployments/pi/backup.sh
+### blindspot-backup.timer
+[Unit]
+Description=Nightly Blindspot database backup
+[Timer]
+OnCalendar=*-*-* 03:30
+Persistent=true
+[Install]
+WantedBy=timers.target
