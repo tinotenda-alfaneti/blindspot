@@ -100,7 +100,7 @@ export function GamesPage() {
           <p className="muted">No games yet. Use Load games to bring some in.</p>
         )}
         {data && data.games.length > 0 && (
-          <table className="table">
+          <table className="table games-table">
             <thead>
               <tr>
                 <th>Game</th>

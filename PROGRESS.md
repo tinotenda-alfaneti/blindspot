@@ -12,6 +12,8 @@
 
 - [x] Live on sv1: repo public, deploy and backup timers installed, dev data restored (129 games). Domain is alfaneti.uk from now on (atarnet.org being dropped).
 
+- [x] Phone fixes: moving through a game no longer scrolls the page; Progress tabs and wide tables fit (tables scroll inside their box); games list drops two columns on phones; menu sized to the visible screen (Settings was hidden); index.html no-cache so deploys show up.
+
 **Next step:** The user adds the `blindspot.alfaneti.uk` tunnel route (127.0.0.1:8090) and its Access application. Then the user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
 ## Stage checklist

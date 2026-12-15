@@ -77,6 +77,9 @@ body {
   position: sticky;
   top: 0;
   height: 100vh;
+  /* The visible height: on phones 100vh includes the space behind the address bar,
+     which pushed Settings (pinned to the bottom) off the screen. */
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -190,7 +193,8 @@ body {
     position: fixed;
     z-index: 30;
     inset: 0 auto 0 0;
-    width: 260px;
+    width: min(260px, 82vw);
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
     transform: translateX(-100%);
     transition: transform 0.22s var(--ease);
     box-shadow: var(--shadow);
@@ -605,6 +609,31 @@ progress::-moz-progress-bar {
 .table td {
   border-bottom: 1px solid var(--border);
   padding: 0.7rem 0.75rem;
+}
+/* Phones: wide data tables scroll sideways inside their own box, never the page. */
+@media (max-width: 600px) {
+  .table:not(.games-table) {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}
+/* Phones: drop the games list's least useful columns (first move, move count). */
+@media (max-width: 600px) {
+  .games-table th:nth-child(4),
+  .games-table td:nth-child(4),
+  .games-table th:nth-child(5),
+  .games-table td:nth-child(5) {
+    display: none;
+  }
+  .games-table th,
+  .games-table td {
+    padding: 0.6rem 0.45rem;
+    letter-spacing: 0.02em;
+  }
+  .games-table td:first-child {
+    overflow-wrap: anywhere;
+  }
 }
 .table tbody tr {
   transition: background 0.12s;
@@ -1340,6 +1369,20 @@ cg-board square.marked {
   transition:
     background 0.2s var(--ease),
     color 0.2s var(--ease);
+}
+/* Phones: the tabs share the full width instead of running off the screen. */
+@media (max-width: 600px) {
+  .segmented {
+    display: flex;
+    width: 100%;
+  }
+  .segmented button,
+  .segmented a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.3rem;
+    font-size: 0.85rem;
+  }
 }
 .segmented button:hover,
 .segmented a:hover {

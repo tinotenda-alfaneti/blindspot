@@ -319,6 +319,20 @@ function PlayerBar({ game, color }: { game: GameDetail; color: 'white' | 'black'
   );
 }
 
+/**
+ * Keeps the current move visible inside the move table only. scrollIntoView would also
+ * scroll the page, which on a phone (where the table sits below the board) drags the
+ * board out of sight on every move.
+ */
+function keepInView(el: HTMLElement | null) {
+  const box = el?.closest<HTMLElement>('.movetable');
+  if (!el || !box || box.scrollHeight <= box.clientHeight) return;
+  const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  if (top < box.scrollTop) box.scrollTop = top;
+  else if (top + el.offsetHeight > box.scrollTop + box.clientHeight)
+    box.scrollTop = top + el.offsetHeight - box.clientHeight;
+}
+
 function MoveList({
   game,
   ply,
@@ -341,7 +355,7 @@ function MoveList({
       <button
         className={`move ${p.ply === ply ? 'active' : ''} ${mistakePlies.has(p.ply) ? `mv-${mistakePlies.get(p.ply)}` : ''}`}
         onClick={() => onSelect(p.ply)}
-        ref={p.ply === ply ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
+        ref={p.ply === ply ? keepInView : undefined}
       >
         {p.moveSan}
       </button>
