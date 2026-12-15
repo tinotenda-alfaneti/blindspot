@@ -105,6 +105,20 @@ export const AnalyticsOverview = z.object({
       gamesWith: z.number().int(),
       ofGames: z.number().int(),
       due: z.number().int(),
+      /** The most common specific pattern within the category, with a recent example. */
+      pattern: z
+        .object({
+          text: z.string(),
+          tip: z.string(),
+          count: z.number().int(),
+          example: z.object({
+            gameId: z.string(),
+            gameName: z.string(),
+            /** "18. f3" or "18… Nf6". */
+            move: z.string(),
+          }),
+        })
+        .nullable(),
     })
     .nullable(),
   recentMistakes: z.array(

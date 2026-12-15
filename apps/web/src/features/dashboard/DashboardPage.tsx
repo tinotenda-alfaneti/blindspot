@@ -34,7 +34,10 @@ export function DashboardPage() {
             <div>
               <h2>What to work on</h2>
               {o.insight ? (
-                <p>{insightText(o.insight)}</p>
+                <>
+                  <p>{insightText(o.insight)}</p>
+                  {o.insight.pattern && <PatternLine p={o.insight.pattern} />}
+                </>
               ) : (
                 <p className="muted">
                   {o.games.analysed < 3
@@ -81,6 +84,34 @@ export function DashboardPage() {
         </>
       )}
     </section>
+  );
+}
+
+type Pattern = NonNullable<NonNullable<AnalyticsOverview['insight']>['pattern']>;
+
+/** The specific pattern behind the insight: which piece and how, a recent example, a habit. */
+function PatternLine({ p }: { p: Pattern }) {
+  return (
+    <>
+      <p className="pattern">
+        {p.count > 1 ? (
+          <>
+            Most often you <strong>{p.text}</strong> ({p.count} times). Last time:{' '}
+          </>
+        ) : (
+          <>
+            Most recently you <strong>{p.text}</strong>:{' '}
+          </>
+        )}
+        <Link to={`/games/${p.example.gameId}`}>
+          {p.example.move} in {p.example.gameName}
+        </Link>
+        .
+      </p>
+      <p className="tip">
+        <Icon name="target" size={15} /> {p.tip}
+      </p>
+    </>
   );
 }
 

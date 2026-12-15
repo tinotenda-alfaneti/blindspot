@@ -1,6 +1,7 @@
 import {
   baseTimeMs,
   gamePhase,
+  mistakePattern,
   PIECE_NAMES,
   pieceOfSan,
   type Phase,
@@ -29,6 +30,8 @@ export interface AMistake {
   playedSan: string;
   bestSan: string;
   explanation: string;
+  /** What the classifier saw (piece, square, line…), by category. */
+  evidence: Record<string, unknown>;
 }
 /** A position after one of the player's moves (for time-pressure and phase stats). */
 export interface APlayerMove {
@@ -272,6 +275,13 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
         gamesWith: top[1],
         ofGames: last10.length,
         due: input.exercises.filter((e) => e.category === top[0] && e.due).length,
+        pattern: topPattern(
+          last10.flatMap((g) =>
+            inGame(g.id)
+              .filter((m) => SERIOUS(m) && m.category === top[0])
+              .map((m) => ({ m, g })),
+          ),
+        ),
       };
     }
   }
@@ -361,5 +371,40 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
     lastGame,
     insight,
     recentMistakes,
+  };
+}
+
+/** "18. f3" for White's move at ply 35, "18… Nf6" for Black's at ply 36. */
+const moveLabel = (ply: number, san: string) =>
+  `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '…'} ${san}`;
+
+/**
+ * The most frequent specific pattern among these mistakes (games in date order), with the
+ * latest example. Ties go to the most recent pattern.
+ */
+function topPattern(
+  ms: { m: AMistake; g: AGame }[],
+): NonNullable<AnalyticsOverview['insight']>['pattern'] {
+  const groups = new Map<string, { text: string; tip: string; items: typeof ms }>();
+  for (const item of ms) {
+    const p = mistakePattern(item.m.category, item.m.evidence);
+    if (!p) continue;
+    const g = groups.get(p.key) ?? { text: p.text, tip: p.tip, items: [] };
+    g.items.push(item);
+    groups.set(p.key, g);
+  }
+  let best: { text: string; tip: string; items: typeof ms } | null = null;
+  for (const g of groups.values()) if (!best || g.items.length >= best.items.length) best = g;
+  if (!best) return null;
+  const last = best.items.at(-1)!;
+  return {
+    text: best.text,
+    tip: best.tip,
+    count: best.items.length,
+    example: {
+      gameId: last.g.id,
+      gameName: last.g.name,
+      move: moveLabel(last.m.ply, last.m.playedSan),
+    },
   };
 }

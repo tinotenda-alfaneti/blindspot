@@ -14,3 +14,4 @@ export * from './pieces.js';
 export * from './puzzle.js';
 export * from './lichess-themes.js';
 export * from './critical.js';
+export * from './patterns.js';

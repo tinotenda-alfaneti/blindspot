@@ -33,6 +33,7 @@ const mistake = (gameId: string, category: string, over: Partial<AMistake> = {})
   playedSan: 'Qd5',
   bestSan: 'Nf3',
   explanation: '…',
+  evidence: {},
   ...over,
 });
 
@@ -154,8 +155,34 @@ describe('computeOverview', () => {
       review: { attempts: 1, accuracy: 1 },
     });
     expect(o.consistency.streak).toBe(2);
-    expect(o.insight).toEqual({ category: 'missed_threat', gamesWith: 3, ofGames: 10, due: 1 });
+    expect(o.insight).toEqual({
+      category: 'missed_threat',
+      gamesWith: 3,
+      ofGames: 10,
+      due: 1,
+      pattern: null,
+    });
     expect(o.games).toEqual({ total: 12, analysed: 12, pendingAnalyses: 1 });
+  });
+
+  it('names the most common specific pattern, with the latest example', () => {
+    const knight = { piece: 'knight', square: 'd5' };
+    const o = computeOverview(
+      input({
+        mistakes: [
+          mistake('g10', 'hanging_piece', { evidence: knight, ply: 21, playedSan: 'Nd5' }),
+          mistake('g11', 'hanging_piece', { evidence: { piece: 'pawn', square: 'b5' } }),
+          mistake('g12', 'hanging_piece', { evidence: knight, ply: 36, playedSan: 'Nd5' }),
+        ],
+      }),
+    );
+    expect(o.insight?.category).toBe('hanging_piece');
+    expect(o.insight?.pattern).toMatchObject({
+      text: 'left your knight where it could be taken',
+      count: 2,
+      example: { gameId: 'g12', move: '18… Nd5' },
+    });
+    expect(o.insight?.pattern?.tip).toMatch(/protected/);
   });
 
   it('scores openings from the player perspective', () => {

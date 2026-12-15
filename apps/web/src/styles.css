@@ -2405,3 +2405,19 @@ select,
 textarea {
   font-family: inherit;
 }
+
+.hero p.pattern {
+  margin-top: 0.5rem;
+}
+.hero p.tip {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.hero p.tip svg {
+  flex: none;
+  margin-top: 0.2rem;
+}

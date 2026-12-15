@@ -49,6 +49,7 @@ export async function loadAnalyticsInput(
           'playedSan',
           'bestSan',
           'explanation',
+          'evidence',
         ])
         .where('userId', '=', userId)
         .execute(),

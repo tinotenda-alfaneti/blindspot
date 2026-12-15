@@ -13,7 +13,9 @@ const b = (blunders: number | null) => ({
 
 describe('insight text', () => {
   it('states the evidence and what is due', () => {
-    expect(insightText({ category: 'missed_threat', gamesWith: 6, ofGames: 10, due: 8 })).toBe(
+    expect(
+      insightText({ category: 'missed_threat', gamesWith: 6, ofGames: 10, due: 8, pattern: null }),
+    ).toBe(
       'In 6 of your last 10 analysed games you missed what your opponent was threatening. 8 related exercises are due.',
     );
   });
