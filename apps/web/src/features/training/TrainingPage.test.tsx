@@ -136,8 +136,9 @@ describe('TrainingPage', () => {
       session: { reviews: 1, newLeft: 2, backlog: 40, newPerDay: 10, focus: ['missed_mate'] },
     });
     renderPage();
-    expect(await screen.findByText('Find all 2 moves of the sequence')).toBeTruthy();
-    fireEvent.click(screen.getByText('play c4f7'));
+    // The number of moves to find is not shown: in a game nobody tells you.
+    fireEvent.click(await screen.findByText('play c4f7'));
+    expect(screen.queryByText(/moves of the sequence/)).toBeNull();
     expect(await screen.findByText(/Ke7 is the reply. Keep going./)).toBeTruthy();
     expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
     await waitFor(() =>

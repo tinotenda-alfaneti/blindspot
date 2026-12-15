@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { AnalyticsOverview } from '@chesslab/api-contracts';
 import { BarList } from '../../components/charts/TrendChart';
-import { RatingLine, WeekBars } from '../../components/charts/RatingChart';
 import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';
 import { categoryLabel } from '../../lib/labels';
@@ -31,12 +30,11 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'pieces' | 'time' | 'rating' | 'training' | 'games';
+type Tab = 'mistakes' | 'pieces' | 'time' | 'training' | 'games';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
   ['pieces', 'Pieces'],
   ['time', 'Clock'],
-  ['rating', 'Rating'],
   ['training', 'Training'],
   ['games', 'Games'],
 ];
@@ -74,7 +72,6 @@ function Progress({ o }: { o: AnalyticsOverview }) {
         {tab === 'mistakes' && <MistakesTab o={o} />}
         {tab === 'pieces' && <PiecesTab o={o} />}
         {tab === 'time' && <TimeTab />}
-        {tab === 'rating' && <RatingTab />}
         {tab === 'training' && <TrainingTab o={o} />}
         {tab === 'games' && <GamesTab o={o} />}
       </div>
@@ -540,90 +537,6 @@ function TimeTab() {
             ))}
           </tbody>
         </table>
-      </div>
-    </>
-  );
-}
-
-/** The rating line per site and time class, above training volume per week. */
-function RatingTab() {
-  const q = useQuery({ queryKey: ['analytics', 'rating'], queryFn: api.rating });
-  const [pick, setPick] = useState<string | null>(null);
-  const [now] = useState(() => Date.now());
-  if (q.isPending) return <p className="muted">Loading…</p>;
-  if (q.isError) return <p className="error">{q.error.message}</p>;
-  const { points, weeks } = q.data;
-  const site = (s: string) => (s === 'chesscom' ? 'Chess.com' : s === 'lichess' ? 'Lichess' : s);
-  const key = (p: { source: string; timeClass: string | null }) =>
-    `${p.source}|${p.timeClass ?? '?'}`;
-  const series = [...new Set(points.map(key))]
-    .map((k) => ({ k, n: points.filter((p) => key(p) === k).length }))
-    .sort((a, b) => b.n - a.n);
-  const chosen = pick ?? series[0]?.k ?? null;
-  const sixMonths = weeks[0] ? new Date(weeks[0].weekStart).getTime() : now;
-  const mine = points.filter((p) => key(p) === chosen && new Date(p.date).getTime() >= sixMonths);
-  // Start where the data starts (at most six months back), a few days before the first game.
-  const from = mine[0]
-    ? Math.max(sixMonths, new Date(mine[0].date).getTime() - 4 * 86_400_000)
-    : sixMonths;
-  const to = now;
-  const pts = mine.map((p) => ({
-    t: new Date(p.date).getTime(),
-    value: p.rating,
-    label: `${shortDate(p.date)}: ${p.rating}`,
-  }));
-  const bars = weeks
-    .filter((w) => new Date(w.weekStart).getTime() + 7 * 86_400_000 > from)
-    .map((w) => ({
-      t: new Date(w.weekStart).getTime(),
-      value: w.exercises,
-      label: `Week of ${shortDate(w.weekStart)}: ${w.exercises} exercises · ${w.games} games`,
-    }));
-  const first = pts[0]?.value;
-  const lastPt = pts.at(-1)?.value;
-  return (
-    <>
-      <div className="card">
-        <div className="card-head">
-          <h2>Rating</h2>
-          {series.length > 1 && (
-            <select
-              value={chosen ?? ''}
-              onChange={(e) => setPick(e.target.value)}
-              aria-label="Rating pool"
-            >
-              {series.map((s) => {
-                const [src, tc] = s.k.split('|');
-                return (
-                  <option key={s.k} value={s.k}>
-                    {site(src!)} {tc} ({s.n} games)
-                  </option>
-                );
-              })}
-            </select>
-          )}
-        </div>
-        {pts.length >= 2 ? (
-          <>
-            <RatingLine points={pts} from={from} to={to} ariaLabel="Rating over time" />
-            <p className="takeaway">
-              {first !== undefined &&
-                lastPt !== undefined &&
-                `${lastPt - first >= 0 ? 'Up' : 'Down'} ${Math.abs(lastPt - first)} points over ${pts.length} games.`}{' '}
-              Ratings move slowly and jump around; judge the trend over months, not days.
-            </p>
-          </>
-        ) : (
-          <p className="muted">Not enough rated games in the last 6 months.</p>
-        )}
-      </div>
-      <div className="card">
-        <h2>Training per week</h2>
-        <WeekBars bars={bars} from={from} to={to} ariaLabel="Exercises per week" />
-        <p className="muted small">
-          Exercises from your own games done each week, under the rating line so you can see whether
-          the work shows. Hover a bar for the games played that week.
-        </p>
       </div>
     </>
   );

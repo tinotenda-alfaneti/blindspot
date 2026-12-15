@@ -212,16 +212,6 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
           </p>
           {!outcome && (
             <>
-              <div className="puzzle-progress" aria-label="Moves found">
-                {Array.from({ length: exercise.movesToFind }, (_, i) => (
-                  <span key={i} className={i < mine.length ? 'done' : ''} />
-                ))}
-                <span className="muted">
-                  {exercise.movesToFind === 1
-                    ? 'Find the move'
-                    : `Find all ${exercise.movesToFind} moves of the sequence`}
-                </span>
-              </div>
               {message && (
                 <p className={`puzzle-msg ${message.tone}`} role="status">
                   {message.text}
