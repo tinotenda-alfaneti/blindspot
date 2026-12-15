@@ -116,7 +116,7 @@ function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) 
     mutationFn: () => api.analyse(g.gameId),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
   });
-  const mistakes = Object.values(g.letters).reduce((n, v) => n + (v ?? 0), g.other);
+  const mistakes = g.mistakes;
   return (
     <div className="card last-game">
       <div className="card-head">

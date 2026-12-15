@@ -10,7 +10,7 @@ export async function loadAnalyticsInput(
   userId: string,
   now: Date,
 ): Promise<AnalyticsInput> {
-  const [settings, allGames, pending, mistakes, playerMoves, attempts, exercises, cctv] =
+  const [settings, allGames, pending, mistakes, playerMoves, attempts, exercises] =
     await Promise.all([
       getSettings(db, userId),
       db
@@ -86,20 +86,6 @@ export async function loadAnalyticsInput(
         .select(['exercises.category', sql<boolean>`training_cards.due_at <= ${now}`.as('due')])
         .where('exercises.userId', '=', userId)
         .execute(),
-      db
-        .selectFrom('cctvAttempts')
-        .select([
-          'createdAt',
-          'checksOk',
-          'capturesOk',
-          'threatsOk',
-          'safeMove',
-          'vulnAware',
-          'timeMs',
-        ])
-        .where('userId', '=', userId)
-        .where('version', '=', 2)
-        .execute(),
     ]);
 
   // Only the chosen time classes count (blitz and daily are left out by default).
@@ -125,14 +111,5 @@ export async function loadAnalyticsInput(
     playerMoves,
     attempts,
     exercises,
-    cctv: cctv.map((c) => ({
-      createdAt: c.createdAt,
-      checksOk: c.checksOk === true,
-      capturesOk: c.capturesOk === true,
-      threatsOk: c.threatsOk === true,
-      safeMove: c.safeMove === true,
-      vulnAware: c.vulnAware === true,
-      timeMs: c.timeMs,
-    })),
   };
 }

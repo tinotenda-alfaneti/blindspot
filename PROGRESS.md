@@ -131,3 +131,5 @@ Training: a quiet first move is now asked through the first check or capture it 
 Training fix: the reset icon now shows the puzzle position. Before, it showed where you finished, so clicking it did nothing (15 Dec).
 
 Font: Lexend (variable, bundled via @fontsource, OFL) replaces the system font (15 Dec).
+
+Cleanup (15 Dec): deleted the hidden features (CCTV, repertoire, learn/pathways, plan, puzzles, play-out, study) in web, API, contracts and chess-domain, plus content/. Migration 0015 drops their 11 tables, including the 1.26 GB puzzle copy (DB 1274 MB to 17 MB). The clock route moved to analytics/time.ts; self-review stays. 181 tests pass.

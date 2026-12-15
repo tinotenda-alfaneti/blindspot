@@ -1,7 +1,5 @@
 import {
   baseTimeMs,
-  CCTV_LETTERS,
-  cctvLetter,
   gamePhase,
   PIECE_NAMES,
   pieceOfSan,
@@ -46,25 +44,6 @@ export interface AAttempt {
   attemptNumber: number;
   category: string;
 }
-/** A Checks, Captures, Threats, Vulnerabilities run (version 2 attempts only). */
-export interface ACctvAttempt {
-  createdAt: Date;
-  checksOk: boolean;
-  capturesOk: boolean;
-  threatsOk: boolean;
-  safeMove: boolean;
-  vulnAware: boolean;
-  timeMs: number;
-}
-export const CCTV_WINDOW = 20;
-const CCTV_STEPS = [
-  ['checks', 'checksOk'],
-  ['captures', 'capturesOk'],
-  ['threats', 'threatsOk'],
-  ['safeMove', 'safeMove'],
-  ['vulnAware', 'vulnAware'],
-] as const;
-
 export interface AnalyticsInput {
   now: Date;
   /** Time classes counted, and how many games were left out because of theirs. */
@@ -76,7 +55,6 @@ export interface AnalyticsInput {
   playerMoves: APlayerMove[];
   attempts: AAttempt[];
   exercises: { category: string; due: boolean }[];
-  cctv: ACctvAttempt[];
 }
 
 export const TACTIC_CATEGORIES = ['missed_tactic', 'missed_capture', 'missed_mate'];
@@ -299,42 +277,6 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
   }
 
   const gameById = new Map(games.map((g) => [g.id, g]));
-  // CCTV: per-step success over the most recent attempts (null steps are not applicable).
-  const recentCctv = [...input.cctv]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, CCTV_WINDOW);
-  const cctvSteps = CCTV_STEPS.map(([step, field]) => ({
-    step,
-    n: recentCctv.length,
-    rate: round(ratio(recentCctv.filter((a) => a[field]).length, recentCctv.length)),
-  }));
-  const avgTimeMs = recentCctv.length
-    ? Math.round(recentCctv.reduce((a, c) => a + c.timeMs, 0) / recentCctv.length)
-    : null;
-
-  // CCTV in your games: which step each mistake shows was skipped.
-  const letterOf = (m: AMistake) => cctvLetter(m.category, m.bestSan);
-  const lettersPerGame = (gs: AGame[]) =>
-    new Map(
-      CCTV_LETTERS.map((l) => [
-        l,
-        round(
-          ratio(
-            gs.flatMap((g) => inGame(g.id)).filter((m) => SERIOUS(m) && letterOf(m) === l).length,
-            gs.length,
-          ),
-        ),
-      ]),
-    );
-  const recentTen = lettersPerGame(analysed.slice(-10));
-  const previousTen = lettersPerGame(analysed.slice(-20, -10));
-  const cctvInGames = CCTV_LETTERS.map((letter) => ({
-    letter,
-    recent: recentTen.get(letter) ?? null,
-    previous: previousTen.get(letter) ?? null,
-    total: gm.filter((m) => SERIOUS(m) && letterOf(m) === letter).length,
-  }));
-
   // The newest game, for the play-one, review-one habit.
   const newest = [...games].sort((a, b) => b.date.getTime() - a.date.getTime())[0];
   let lastGame: AnalyticsOverview['lastGame'] = null;
@@ -346,10 +288,7 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       gameName: newest.name,
       result: p === null ? 'unknown' : p === 1 ? 'win' : p === 0 ? 'loss' : 'draw',
       analysed: analysedIds.has(newest.id),
-      letters: Object.fromEntries(
-        CCTV_LETTERS.map((l) => [l, ms.filter((m) => letterOf(m) === l).length]),
-      ) as Record<(typeof CCTV_LETTERS)[number], number>,
-      other: ms.filter((m) => letterOf(m) === null).length,
+      mistakes: ms.length,
     };
   }
 
@@ -419,8 +358,6 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       normalRate: per100(normalMistakes, normalMoves),
     },
     consistency: { days, streak },
-    cctv: { attempts: input.cctv.length, window: CCTV_WINDOW, steps: cctvSteps, avgTimeMs },
-    cctvInGames,
     lastGame,
     insight,
     recentMistakes,

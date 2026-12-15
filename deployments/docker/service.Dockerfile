@@ -23,6 +23,5 @@ WORKDIR /app
 COPY --from=stockfish /usr/local/bin/stockfish /usr/local/bin/stockfish
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/services/${SERVICE}/dist ./dist
-COPY --from=build /app/content ./content
 USER node
 CMD ["node", "dist/main.js"]

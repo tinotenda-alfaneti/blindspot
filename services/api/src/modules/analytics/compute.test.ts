@@ -47,7 +47,6 @@ function input(over: Partial<AnalyticsInput> = {}): AnalyticsInput {
     playerMoves: [],
     attempts: [],
     exercises: [],
-    cctv: [],
     ...over,
   };
 }
@@ -165,33 +164,7 @@ describe('computeOverview', () => {
     expect(o.openings.map((x) => x.name)).toEqual(['Sicilian Defense', 'Italian Game']);
   });
 
-  it('rates each CCTV step and times the runs', () => {
-    const a = (over: Partial<AnalyticsInput['cctv'][number]>, d: number) => ({
-      createdAt: day(d),
-      checksOk: true,
-      capturesOk: false,
-      threatsOk: true,
-      safeMove: true,
-      vulnAware: false,
-      timeMs: 20_000,
-      ...over,
-    });
-    const o = computeOverview(
-      input({ cctv: [a({}, 1), a({ capturesOk: true, safeMove: false, timeMs: 40_000 }, 2)] }),
-    );
-    const rate = Object.fromEntries(o.cctv.steps.map((s) => [s.step, s.rate]));
-    expect(o.cctv.attempts).toBe(2);
-    expect(rate).toEqual({
-      checks: 1,
-      captures: 0.5,
-      threats: 1,
-      safeMove: 0.5,
-      vulnAware: 0,
-    });
-    expect(o.cctv.avgTimeMs).toBe(30_000);
-  });
-
-  it('counts in-game mistakes by the CCTV step that was skipped, and scores the last game', () => {
+  it('counts the serious mistakes in the last game', () => {
     const o = computeOverview(
       input({
         mistakes: [
@@ -203,16 +176,10 @@ describe('computeOverview', () => {
         ],
       }),
     );
-    const by = Object.fromEntries(o.cctvInGames.map((c) => [c.letter, c]));
-    // Last 10 analysed games are g3..g12; the 2 before are g1, g2.
-    expect(by.vulnerabilities).toMatchObject({ recent: 0.1, previous: 0.5, total: 2 });
-    expect(by.checks).toMatchObject({ recent: 0.1, total: 1 });
-    expect(by.captures).toMatchObject({ recent: 0.1, total: 1 });
     expect(o.lastGame).toMatchObject({
       gameId: 'g12',
       analysed: true,
-      letters: { checks: 1, captures: 0, threats: 0, vulnerabilities: 1 },
-      other: 1,
+      mistakes: 3,
     });
   });
 

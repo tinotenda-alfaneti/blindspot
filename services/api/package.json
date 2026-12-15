@@ -9,8 +9,7 @@
     "migrate": "tsx --env-file-if-exists=../../.env src/migrate-cli.ts",
     "build": "tsup",
     "start": "node dist/main.js",
-    "typecheck": "tsc -p tsconfig.json",
-    "puzzles:import": "tsx --env-file-if-exists=../../.env src/puzzles-import-cli.ts"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@chesslab/api-contracts": "*",
