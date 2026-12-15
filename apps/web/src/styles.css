@@ -2294,3 +2294,59 @@ h1,
 .exercise-head .row .puzzle-msg {
   margin: 0;
 }
+
+/* Games list: analysis status marks. */
+.table th.mark-cell,
+.table td.mark-cell {
+  text-align: center;
+  width: 1%;
+  white-space: nowrap;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.mark.ok {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.mark.no {
+  border: 1px solid rgb(229 100 92 / 0.35);
+  background: var(--bad-soft);
+  color: var(--bad);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 0.15s var(--ease),
+    background 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+.mark.no:hover {
+  transform: scale(1.1);
+  background: rgb(229 100 92 / 0.25);
+  box-shadow: 0 0 12px -2px rgb(229 100 92 / 0.6);
+}
+.mark.busy::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--status-warning);
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+.modal-small {
+  width: min(440px, 100%);
+}
+.modal-small h2 {
+  margin-bottom: 0.6rem;
+}

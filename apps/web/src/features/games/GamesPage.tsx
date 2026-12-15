@@ -1,16 +1,75 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { GameSummary } from '@chesslab/api-contracts';
 import { timeClass } from '@chesslab/chess-domain';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Icon } from '../../components/Icon';
 import { LoadGames } from './LoadGames';
 
-const statusLabel: Record<string, string> = {
-  queued: 'Queued',
-  running: 'Analysing…',
-  done: 'Analysed',
-  failed: 'Failed',
-};
+/** Analysis status as a mark: a green tick when done, a red cross (click to analyse) when not. */
+function AnalysisCell({ game }: { game: GameSummary }) {
+  const qc = useQueryClient();
+  const [confirm, setConfirm] = useState(false);
+  const analyse = useMutation({
+    mutationFn: () => api.analyse(game.id),
+    onSuccess: () => {
+      setConfirm(false);
+      void qc.invalidateQueries({ queryKey: ['games'] });
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+  const s = game.analysisStatus;
+  if (s === 'done')
+    return (
+      <span className="mark ok" role="img" aria-label="Analysed" title="Analysed">
+        <Icon name="check" size={16} />
+      </span>
+    );
+  if (s === 'queued' || s === 'running')
+    return (
+      <span
+        className="mark busy"
+        role="img"
+        aria-label={s === 'queued' ? 'Queued' : 'Analysing'}
+        title={s === 'queued' ? 'Queued for analysis' : 'Analysing…'}
+      />
+    );
+  return (
+    <>
+      <button
+        className="mark no"
+        aria-label={s === 'failed' ? 'Analysis failed: analyse again' : 'Not analysed: analyse it'}
+        title={
+          s === 'failed' ? 'Analysis failed. Click to try again' : 'Not analysed. Click to analyse'
+        }
+        onClick={() => setConfirm(true)}
+      >
+        <Icon name="close" size={16} />
+      </button>
+      {confirm && (
+        <ConfirmDialog
+          title="Analyse this game?"
+          confirmLabel={analyse.isPending ? 'Starting…' : 'Analyse'}
+          busy={analyse.isPending}
+          onConfirm={() => analyse.mutate()}
+          onCancel={() => setConfirm(false)}
+        >
+          <p>
+            <strong>{nameOf(game)}</strong>
+          </p>
+          <p className="muted">
+            Stockfish runs on this computer and takes a few minutes. Best not to start it while
+            you're playing a live game.
+          </p>
+          {analyse.isError && <p className="error">{analyse.error.message}</p>}
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
 
 export function GamesPage() {
   const qc = useQueryClient();
@@ -70,7 +129,7 @@ export function GamesPage() {
                 <th>Result</th>
                 <th>Opening</th>
                 <th>Moves</th>
-                <th>Analysis</th>
+                <th className="mark-cell">Analysed</th>
               </tr>
             </thead>
             <tbody>
@@ -89,7 +148,9 @@ export function GamesPage() {
                     </td>
                     <td>{g.opening ?? g.eco ?? '—'}</td>
                     <td>{Math.ceil(g.plies / 2)}</td>
-                    <td>{g.analysisStatus ? statusLabel[g.analysisStatus] : 'Not analysed'}</td>
+                    <td className="mark-cell">
+                      <AnalysisCell game={g} />
+                    </td>
                   </tr>
                 );
               })}
