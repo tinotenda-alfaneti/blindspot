@@ -132,11 +132,7 @@ describe('ProgressPage', () => {
     expect(await screen.findByText('Blunders per game')).toBeTruthy();
     expect(screen.getByText('Mistakes by type')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Progress settings' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'CCTV' }));
-    expect(await screen.findByText('In your games')).toBeTruthy();
-    expect(screen.getByText(/Lately you skip/).textContent).toMatch(
-      /Vulnerabilities most: 1\.2 a game/,
-    );
+    expect(screen.queryByRole('tab', { name: 'CCTV' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
     // Queen: 4 mistakes in 30 moves; the better move was most often a knight move.
     expect(await screen.findByText('Riskiest piece to move')).toBeTruthy();

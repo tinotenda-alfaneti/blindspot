@@ -18,7 +18,6 @@ import {
 import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
-import { TrainTabs } from '../training/TrainTabs';
 
 /** The routine, in order: forcing moves first, then make sure your own move is safe. */
 export const CCTV_STEPS = [
@@ -40,8 +39,7 @@ export function CctvPage() {
 
   return (
     <section>
-      <h1>Training</h1>
-      <TrainTabs />
+      <h1>Chess CCTV</h1>
       <p className="muted">
         Your routine before every move: <strong>Checks</strong>, <strong>Captures</strong>,{' '}
         <strong>Threats</strong>, then <strong>Vulnerabilities</strong>. Forcing moves first, and

@@ -10,7 +10,6 @@ import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 import { LichessPractice } from './LichessPractice';
-import { TrainTabs } from './TrainTabs';
 
 export function TrainingPage() {
   const { data, isPending, isError, error } = useQuery({
@@ -26,7 +25,6 @@ export function TrainingPage() {
     <section>
       <div className="page-head">
         <h1>Training</h1>
-        <TrainTabs />
         <span className="muted session-line">
           Today: {data.session.reviews} review{data.session.reviews === 1 ? '' : 's'} ·{' '}
           {data.session.newLeft} new

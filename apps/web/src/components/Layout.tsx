@@ -20,7 +20,7 @@ const groups: { title: string | null; items: NavItem[] }[] = [
     items: [
       { to: '/', label: 'Home', icon: 'home' },
       { to: '/games', label: 'Games', icon: 'games' },
-      { to: '/training', label: 'Training', icon: 'training', also: ['/cctv'] },
+      { to: '/training', label: 'Training', icon: 'training' },
       { to: '/progress', label: 'Progress', icon: 'progress' },
     ],
   },

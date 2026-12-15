@@ -104,4 +104,8 @@ The Games page opens straight on the list. Its header holds Analyse all and a gr
 
 ## Home trimmed, Colour column gone (15 Dec)
 
-Home now shows: what to work on, your last game (a plain count of mistakes and blunders, no CCTV letters), Practise on Lichess, and two tiles (exercises due, exercise accuracy). Recent mistakes and the analysis tiles are gone. "Today's games" lists only games from the last 24 h and hides when there are none. Games table: no Colour column (the game name already says it). Open question for the user: keep the CCTV drill or drop it (my critique given 15 Dec).
+Home now shows: what to work on, your last game (a plain count of mistakes and blunders, no CCTV letters), Practise on Lichess, and two tiles (exercises due, exercise accuracy). Recent mistakes and the analysis tiles are gone. "Today's games" lists only games from the last 24 h and hides when there are none. Games table: no Colour column (the game name already says it).
+
+## CCTV drill and Progress CCTV tab removed (15 Dec, user's call)
+
+CCTV stays the user's thinking routine at the board. It is judged by whether "allowed tactic" and "missed tactic" fall in their games, not by a drill. Training is just Your positions (TrainTabs deleted). The /cctv page still exists by URL with no links. The Progress CCTV tab is gone. "Training per week" on the Rating tab counts exercises only. Still on the game page: the CCTV scorecard and letter badges on mistakes; the user was asked whether to remove those too. 252 tests pass.

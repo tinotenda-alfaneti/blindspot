@@ -31,10 +31,9 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'cctv' | 'pieces' | 'time' | 'rating' | 'training' | 'games';
+type Tab = 'mistakes' | 'pieces' | 'time' | 'rating' | 'training' | 'games';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
-  ['cctv', 'CCTV'],
   ['pieces', 'Pieces'],
   ['time', 'Clock'],
   ['rating', 'Rating'],
@@ -73,7 +72,6 @@ function Progress({ o }: { o: AnalyticsOverview }) {
 
       <div className="tab-panel" key={tab} role="tabpanel">
         {tab === 'mistakes' && <MistakesTab o={o} />}
-        {tab === 'cctv' && <CctvTab o={o} />}
         {tab === 'pieces' && <PiecesTab o={o} />}
         {tab === 'time' && <TimeTab />}
         {tab === 'rating' && <RatingTab />}
@@ -465,124 +463,6 @@ function Figure({
   );
 }
 
-const CCTV_LABELS: Record<AnalyticsOverview['cctv']['steps'][number]['step'], string> = {
-  checks: 'C · Found every check',
-  captures: 'C · Found the captures',
-  threats: 'T · Found the threat',
-  safeMove: 'V · Played a safe move',
-  vulnAware: 'V · Judged own move right',
-};
-const LETTER: Record<AnalyticsOverview['cctvInGames'][number]['letter'], [string, string]> = {
-  checks: ['C', 'Checks'],
-  captures: ['C', 'Captures'],
-  threats: ['T', 'Threats'],
-  vulnerabilities: ['V', 'Vulnerabilities'],
-};
-
-/** Is the habit holding in real games, and which step breaks down in the trainer? */
-function CctvTab({ o }: { o: AnalyticsOverview }) {
-  const cctv = o.cctv;
-  const worst = [...o.cctvInGames]
-    .filter((c) => c.recent !== null)
-    .sort((a, b) => b.recent! - a.recent!)[0];
-  const max = Math.max(1e-9, ...o.cctvInGames.flatMap((c) => [c.recent ?? 0, c.previous ?? 0]));
-  const graded = cctv.steps.filter((s) => s.rate !== null && s.n >= 3);
-  const weakest = [...graded].sort((a, b) => a.rate! - b.rate!)[0];
-  return (
-    <>
-      <div className="card">
-        <h2>In your games</h2>
-        <p className="takeaway">
-          Mistakes and blunders per game, by the CCTV step that would have caught them. Lower is
-          better.
-          {worst && worst.recent! > 0 && (
-            <>
-              {' '}
-              Lately you skip <strong>{LETTER[worst.letter][1]}</strong> most:{' '}
-              {worst.recent!.toFixed(1)} a game.
-            </>
-          )}
-        </p>
-        <table className="table pieces-table">
-          <thead>
-            <tr>
-              <th>Step</th>
-              <th>Last 10 games</th>
-              <th>The 10 before</th>
-              <th className="num">All</th>
-            </tr>
-          </thead>
-          <tbody>
-            {o.cctvInGames.map((c) => {
-              const trend =
-                c.recent === null || c.previous === null
-                  ? null
-                  : c.recent < c.previous
-                    ? 'better'
-                    : c.recent > c.previous
-                      ? 'worse'
-                      : 'flat';
-              return (
-                <tr key={c.letter}>
-                  <td className="nowrap">
-                    <span className="letter">{LETTER[c.letter][0]}</span> {LETTER[c.letter][1]}
-                  </td>
-                  <td>
-                    <InlineBar
-                      value={c.recent ?? 0}
-                      max={max}
-                      text={`${num(c.recent)} a game${trend && trend !== 'flat' ? (trend === 'better' ? ' · fewer' : ' · more') : ''}`}
-                    />
-                  </td>
-                  <td>
-                    <InlineBar
-                      value={c.previous ?? 0}
-                      max={max}
-                      text={num(c.previous)}
-                      tone="missed"
-                    />
-                  </td>
-                  <td className="num">{c.total}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p className="muted small">
-          Missed checks, captures and threats are the moves you didn&apos;t find. Vulnerabilities
-          are what your move allowed: hanging pieces, tactics, mates and threats you ignored.
-          Endgame technique and slow plans aren&apos;t counted here.
-        </p>
-      </div>
-      <div className="card">
-        <h2>In the CCTV trainer</h2>
-        {cctv.attempts === 0 ? (
-          <p className="muted">
-            No CCTV positions done yet. <Link to="/cctv">Try one</Link>.
-          </p>
-        ) : (
-          <>
-            <BarList
-              max={1}
-              rows={cctv.steps
-                .filter((s) => s.rate !== null)
-                .map((s) => ({ label: CCTV_LABELS[s.step], value: s.rate! }))}
-              format={(v) => pct(v)}
-            />
-            <p className="takeaway">
-              {cctv.avgTimeMs !== null &&
-                `Average ${Math.round(cctv.avgTimeMs / 1000)} s a position (target 30 s). `}
-              {weakest
-                ? `Weakest step over your last ${Math.min(cctv.attempts, cctv.window)} positions: ${CCTV_LABELS[weakest.step].slice(4).toLowerCase()} (${pct(weakest.rate)}).`
-                : 'Do a few more positions to see which step needs work.'}
-            </p>
-          </>
-        )}
-      </div>
-    </>
-  );
-}
-
 const secs = (ms: number | null) => (ms === null ? '—' : `${Math.round(ms / 1000)} s`);
 
 /** Is time spent where it matters? Critical moments vs the rest, from the PGN clocks. */
@@ -694,14 +574,11 @@ function RatingTab() {
   }));
   const bars = weeks
     .filter((w) => new Date(w.weekStart).getTime() + 7 * 86_400_000 > from)
-    .map((w) => {
-      const total = w.exercises + w.puzzles + w.cctv + w.playouts;
-      return {
-        t: new Date(w.weekStart).getTime(),
-        value: total,
-        label: `Week of ${shortDate(w.weekStart)}: ${total} (exercises ${w.exercises}, puzzles ${w.puzzles}, CCTV ${w.cctv}, play-outs ${w.playouts}) · ${w.games} games`,
-      };
-    });
+    .map((w) => ({
+      t: new Date(w.weekStart).getTime(),
+      value: w.exercises,
+      label: `Week of ${shortDate(w.weekStart)}: ${w.exercises} exercises · ${w.games} games`,
+    }));
   const first = pts[0]?.value;
   const lastPt = pts.at(-1)?.value;
   return (
@@ -742,10 +619,10 @@ function RatingTab() {
       </div>
       <div className="card">
         <h2>Training per week</h2>
-        <WeekBars bars={bars} from={from} to={to} ariaLabel="Training items per week" />
+        <WeekBars bars={bars} from={from} to={to} ariaLabel="Exercises per week" />
         <p className="muted small">
-          Exercises, puzzles, CCTV positions and play-outs done in ChessLab each week. Hover a bar
-          for the breakdown.
+          Exercises from your own games done each week, under the rating line so you can see whether
+          the work shows. Hover a bar for the games played that week.
         </p>
       </div>
     </>
