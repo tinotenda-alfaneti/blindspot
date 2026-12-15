@@ -2350,3 +2350,46 @@ h1,
 .modal-small h2 {
   margin-bottom: 0.6rem;
 }
+
+/* Coordinates inside the edge squares, placed in percentages so they stay on their squares at
+   any board size (chessground's defaults use fixed pixel offsets and drift, and the rank
+   numbers stick out above the board). */
+.cg-wrap coords.ranks {
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 100%;
+}
+.cg-wrap coords.ranks coord {
+  flex: 1 1 0;
+  transform: none;
+  padding: 3px 0 0 4px;
+  line-height: 1;
+}
+.cg-wrap coords.files {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+.cg-wrap coords.files coord {
+  flex: 1 1 0;
+  text-align: right;
+  padding: 0 4px 3px 0;
+  line-height: 1;
+}
+
+/* Training: one centred column (topic, buttons, board, then feedback), with the board sized
+   so the whole exercise fits in the window. */
+.exercise {
+  --board: min(600px, calc(100vh - 15.5rem), 100%);
+  width: var(--board);
+  min-width: min(320px, 100%);
+  margin: 0 auto;
+}
+.exercise .board-wrap {
+  width: 100%;
+}
+.exercise > .card {
+  margin-top: 1rem;
+}

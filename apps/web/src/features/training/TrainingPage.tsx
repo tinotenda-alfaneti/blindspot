@@ -174,7 +174,7 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
 
   return (
-    <>
+    <div className="exercise">
       <div className="exercise-head">
         <p className="chips">
           <span className="chip">{categoryLabel(exercise.category)}</span>
@@ -211,31 +211,27 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
         )}
         {(error || attempt.isError) && <p className="error">{error ?? attempt.error?.message}</p>}
       </div>
-      <div className="training">
-        <Board
-          fen={fen}
+      <Board
+        fen={fen}
+        orientation={exercise.sideToMove}
+        interactive={!outcome && !busy && yourTurn}
+        lastMove={lastMove}
+        hint={outcome ? null : hint}
+        onMove={(u) => void onMove(u)}
+      />
+      {result && outcome && (
+        <Feedback
+          fen={exercise.fen}
           orientation={exercise.sideToMove}
-          interactive={!outcome && !busy && yourTurn}
-          lastMove={lastMove}
-          hint={outcome ? null : hint}
-          onMove={(u) => void onMove(u)}
+          result={result}
+          outcome={outcome}
+          helped={retries > 0 || hints > 0}
+          step={step}
+          setStep={setStep}
+          onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
         />
-        <div>
-          {result && outcome && (
-            <Feedback
-              fen={exercise.fen}
-              orientation={exercise.sideToMove}
-              result={result}
-              outcome={outcome}
-              helped={retries > 0 || hints > 0}
-              step={step}
-              setStep={setStep}
-              onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
-            />
-          )}
-        </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
 

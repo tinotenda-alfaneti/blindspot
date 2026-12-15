@@ -113,3 +113,7 @@ CCTV stays the user's thinking routine at the board. It is judged by whether "al
 ## Simpler review and training (15 Dec)
 
 Removed: the CCTV scorecard and letter badges from game review; the Progress Rating tab (RatingChart.tsx deleted); the exercise move counter ("Find all N moves", and its dots), since a game never tells you how many moves to find. Training now opens on the exercise topic (chips, prompt, side to move, game) with Hint and Show solution under it, then the board; feedback sits beside the board. The "Today: …" session line is gone. Practise on Lichess is on Home only. 252 tests pass.
+
+## Games analysis marks; Training board fixes (15 Dec)
+
+Games: the Analysed column shows a green tick (done), a pulsing dot (queued or running), or a red cross (not analysed or failed). The cross opens a ConfirmDialog (components/ConfirmDialog.tsx, portal) before queueing Stockfish. Board coordinates are placed in percentages inside the edge squares (chessground's pixel offsets drifted and stuck out above the board). Training is one centred column: topic, buttons, board, then feedback below. The board is sized so the exercise fits the window (checked at 1366×768: no scrolling). 254 tests pass.
