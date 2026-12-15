@@ -67,7 +67,6 @@ export function GamesPage() {
               <tr>
                 <th>Game</th>
                 <th>Time</th>
-                <th>Colour</th>
                 <th>Result</th>
                 <th>Opening</th>
                 <th>Moves</th>
@@ -83,7 +82,6 @@ export function GamesPage() {
                       <Link to={`/games/${g.id}`}>{nameOf(g)}</Link>
                     </td>
                     <td className="muted">{timeClass(g.timeControl) ?? '—'}</td>
-                    <td>{g.playerColor ?? '—'}</td>
                     <td>
                       <span className={`outcome outcome-${outcome}`}>
                         {outcome === 'unknown' ? g.result : outcome}

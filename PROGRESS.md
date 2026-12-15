@@ -101,3 +101,7 @@ The Progress header is just the title plus a cog. The cog opens a panel with "Ga
 ## Games "Load games" menu, no visible page titles (15 Dec)
 
 The Games page opens straight on the list. Its header holds Analyse all and a green **Load games** menu with three items: From Lichess and From Chess.com (manual sync; each shows the username and last load time), and Paste PGN (ImportPanel in a dialog rendered through a portal). The SyncPanel component and its test are gone; LoadGames.tsx and its tests replace them. Page `<h1>`s are hidden visually but kept for screen readers (`.main h1`), and whatever else is in the header sits on the right. Training's tabs share the header row with the session line. 252 tests pass.
+
+## Home trimmed, Colour column gone (15 Dec)
+
+Home now shows: what to work on, your last game (a plain count of mistakes and blunders, no CCTV letters), Practise on Lichess, and two tiles (exercises due, exercise accuracy). Recent mistakes and the analysis tiles are gone. "Today's games" lists only games from the last 24 h and hides when there are none. Games table: no Colour column (the game name already says it). Open question for the user: keep the CCTV drill or drop it (my critique given 15 Dec).

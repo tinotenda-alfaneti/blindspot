@@ -1,10 +1,10 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AnalyticsOverview } from '@chesslab/api-contracts';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';
 import { insightText } from '../../lib/insight';
-import { categoryLabel } from '../../lib/labels';
 import { SystemStatus } from './SystemStatus';
 import { LichessPractice } from '../training/LichessPractice';
 import { Icon, type IconName } from '../../components/Icon';
@@ -13,7 +13,12 @@ const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%
 
 export function DashboardPage() {
   const overview = useQuery({ queryKey: ['dashboard', 'overview'], queryFn: api.overview });
-  const games = useQuery({ queryKey: ['games', 'recent'], queryFn: () => api.games(5) });
+  const games = useQuery({ queryKey: ['games', 'recent'], queryFn: () => api.games(20) });
+  // Games from the last 24 hours only (played time, or import time if unknown).
+  const [since] = useState(() => Date.now() - 24 * 3600_000);
+  const today = games.data?.games.filter(
+    (g) => new Date(g.playedAt ?? g.importedAt).getTime() >= since,
+  );
   const o = overview.data;
 
   return (
@@ -50,13 +55,6 @@ export function DashboardPage() {
           <div className="grid">
             <Tile icon="clock" label="Exercises due" value={o.training.due} to="/training" />
             <Tile
-              icon="games"
-              label="Games analysed"
-              value={`${o.games.analysed} / ${o.games.total}`}
-              to="/games"
-            />
-            <Tile icon="cctv" label="Analyses running" value={o.games.pendingAnalyses} />
-            <Tile
               icon="target"
               label="Exercise accuracy"
               value={pct(o.training.accuracy)}
@@ -64,40 +62,19 @@ export function DashboardPage() {
             />
           </div>
 
-          <div className="grid">
+          {today && today.length > 0 && (
             <div className="card">
-              <h2>Recent mistakes</h2>
-              {o.recentMistakes.length === 0 && <p className="muted">None yet.</p>}
+              <h2>Today's games</h2>
               <ul className="plain">
-                {o.recentMistakes.map((m) => (
-                  <li key={`${m.gameId}-${m.ply}`}>
-                    <Link to={`/games/${m.gameId}?ply=${m.ply}`}>
-                      {Math.ceil(m.ply / 2)}. {m.playedSan}
-                    </Link>{' '}
-                    <span className={`sev-badge sev-${m.severity}`}>{m.severity}</span>{' '}
-                    <span className="muted">
-                      {categoryLabel(m.category)} · {m.gameName}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="card">
-              <h2>Recent games</h2>
-              {games.data?.games.length === 0 && (
-                <p className="muted">Import a game to get started.</p>
-              )}
-              <ul className="plain">
-                {games.data?.games.map((g) => (
+                {today.map((g) => (
                   <li key={g.id}>
                     <Link to={`/games/${g.id}`}>{nameOf(g)}</Link>{' '}
-                    <span className={`outcome outcome-${outcomeFor(g)}`}>{outcomeFor(g)}</span>{' '}
-                    <span className="muted">{g.analysisStatus ?? 'not analysed'}</span>
+                    <span className={`outcome outcome-${outcomeFor(g)}`}>{outcomeFor(g)}</span>
                   </li>
                 ))}
               </ul>
             </div>
-          </div>
+          )}
         </>
       )}
     </section>
@@ -132,21 +109,14 @@ function Tile({
   );
 }
 
-const STEPS = [
-  ['checks', 'C', 'Checks'],
-  ['captures', 'C', 'Captures'],
-  ['threats', 'T', 'Threats'],
-  ['vulnerabilities', 'V', 'Vulnerabilities'],
-] as const;
-
-/** Play one, review one: the newest game and what the CCTV routine missed in it. */
+/** Play one, review one: the newest game, how many mistakes it had, and a way in. */
 function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) {
   const qc = useQueryClient();
   const analyse = useMutation({
     mutationFn: () => api.analyse(g.gameId),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
   });
-  const misses = STEPS.reduce((n, [k]) => n + (g.letters[k] ?? 0), 0);
+  const mistakes = Object.values(g.letters).reduce((n, v) => n + (v ?? 0), g.other);
   return (
     <div className="card last-game">
       <div className="card-head">
@@ -158,24 +128,17 @@ function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) 
       {g.analysed ? (
         <>
           <p>
-            {misses === 0
-              ? 'No CCTV misses: every check, capture and threat was covered and nothing was left open.'
-              : `${misses} mistake${misses === 1 ? '' : 's'} the CCTV routine would have caught.`}
+            {mistakes === 0
+              ? 'No mistakes or blunders. Still worth a quick look at the moments that felt hard.'
+              : `${mistakes} mistake${mistakes === 1 ? '' : 's'} or blunder${mistakes === 1 ? '' : 's'}. Find them yourself first, then compare with the engine.`}
           </p>
-          <div className="chips">
-            {STEPS.map(([k, letter, title]) => (
-              <span key={k} className={`chip${g.letters[k] ? ' miss' : ''}`}>
-                <span className="letter">{letter}</span> {title}: {g.letters[k] ?? 0}
-              </span>
-            ))}
-          </div>
           <Link className="button" to={`/games/${g.gameId}`}>
             Review it
           </Link>
         </>
       ) : (
         <>
-          <p className="muted">Not analysed yet. Analyse it, then go through the scorecard.</p>
+          <p className="muted">Not analysed yet. Analyse it, then review it.</p>
           {analyse.isSuccess ? (
             <p>
               Analysis queued. <Link to={`/games/${g.gameId}`}>Watch it run</Link>
