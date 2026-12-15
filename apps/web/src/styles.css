@@ -2428,3 +2428,9 @@ textarea {
   margin-left: 0.4rem;
   vertical-align: middle;
 }
+
+.chip.tactic-chip {
+  background: rgb(129 182 76 / 0.22);
+  color: #c4e59f;
+  font-weight: 600;
+}

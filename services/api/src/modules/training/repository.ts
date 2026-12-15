@@ -23,6 +23,8 @@ const exerciseColumns = [
   'trainingCards.reps',
   'trainingCards.lapses',
   'trainingCards.dueAt',
+  // The named tactic, if the mistake's evidence has one (see chess-domain motifs).
+  sql<string | null>`mistakes.evidence->>'motif'`.as('motif'),
 ] as const;
 
 function exercisesWithCards(db: DB, userId: string) {
@@ -30,6 +32,7 @@ function exercisesWithCards(db: DB, userId: string) {
     .selectFrom('exercises')
     .innerJoin('trainingCards', 'trainingCards.exerciseId', 'exercises.id')
     .innerJoin('games', 'games.id', 'exercises.gameId')
+    .leftJoin('mistakes', 'mistakes.id', 'exercises.mistakeId')
     .where('exercises.userId', '=', userId);
 }
 

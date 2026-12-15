@@ -71,6 +71,8 @@ export const AttemptResponse = z.object({
   explanation: z.string(),
   /** The move actually played in the game (the original mistake). */
   gameMoveSan: z.string().nullable(),
+  /** The tactic by name ("Pin", "Discovered attack"), when the board shows one. */
+  tactic: z.string().nullable(),
   nextDueAt: z.string(),
   intervalDays: z.number(),
 });

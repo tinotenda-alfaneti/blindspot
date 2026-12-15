@@ -22,27 +22,24 @@ describe('gradeAttempt', () => {
 });
 
 describe('scheduleNext', () => {
-  const now = new Date('2026-12-01T00:00:00Z');
   const fresh = { intervalDays: 0, reps: 0, lapses: 0 };
-  const days = (d: Date) => (d.getTime() - now.getTime()) / 86_400_000;
 
-  it('follows the initial heuristic', () => {
-    expect(days(scheduleNext(fresh, 'incorrect', 5000, now).dueAt)).toBe(1);
-    expect(days(scheduleNext(fresh, 'acceptable', 5000, now).dueAt)).toBe(2);
-    expect(days(scheduleNext(fresh, 'best', 90_000, now).dueAt)).toBe(3);
-    expect(days(scheduleNext(fresh, 'best', 5000, now).dueAt)).toBe(7);
+  it('brings every exercise back the next day, from midnight, whatever the result', () => {
+    const now = new Date('2026-12-15T21:30:00Z');
+    for (const g of ['best', 'acceptable', 'incorrect'] as const) {
+      const card = scheduleNext(fresh, g, now);
+      expect(card.intervalDays).toBe(1);
+      expect(card.dueAt.toISOString()).toBe('2026-12-16T00:00:00.000Z');
+    }
   });
 
-  it('doubles intervals with repeated mastery, capped at 30 days, and resets on a miss', () => {
-    let card = scheduleNext(fresh, 'best', 5000, now);
-    card = scheduleNext(card, 'best', 5000, now);
-    expect(card.intervalDays).toBe(14);
-    card = scheduleNext(card, 'best', 5000, now);
-    expect(card.intervalDays).toBe(28);
-    card = scheduleNext(card, 'best', 5000, now);
-    expect(card.intervalDays).toBe(30);
-    card = scheduleNext(card, 'incorrect', 5000, now);
-    expect(card).toMatchObject({ intervalDays: 1, reps: 0, lapses: 1 });
+  it('still counts repetitions and misses', () => {
+    const now = new Date('2026-12-15T09:00:00Z');
+    let card = scheduleNext(fresh, 'best', now);
+    card = scheduleNext(card, 'best', now);
+    expect(card).toMatchObject({ reps: 2, lapses: 0 });
+    card = scheduleNext(card, 'incorrect', now);
+    expect(card).toMatchObject({ reps: 0, lapses: 1 });
   });
 });
 

@@ -69,6 +69,7 @@ function mockApi(next: unknown) {
           solutionLine: ['Qxf7#'],
           explanation: 'You had a forced mate in one: Qxf7#.',
           gameMoveSan: 'Nf3',
+          tactic: 'Pin',
           nextDueAt: new Date().toISOString(),
           intervalDays: 1,
         }),
@@ -153,6 +154,7 @@ describe('TrainingPage', () => {
     );
     fireEvent.click(screen.getByText('play h5e5'));
     expect(await screen.findByText('Solved!')).toBeTruthy();
+    expect(screen.getByText('Pin')).toBeTruthy();
     const post = calls.find((c) => c.url.endsWith('/training/attempts'));
     expect(post?.body).toMatchObject({ moveUci: 'c4f7', retries: 0, hints: 0, revealed: false });
     const checks = calls.filter((c) => c.url.endsWith('/check')).map((c) => c.body);

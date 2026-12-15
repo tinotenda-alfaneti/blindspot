@@ -447,6 +447,13 @@ export const MOTIF_NAMES: Record<Motif, string> = {
   promotion: 'a pawn promotion',
 };
 
+/** "Pin", "Discovered attack", "Overloaded defender": the name on its own, for a label. */
+export function motifLabel(m: string | null | undefined): string | null {
+  if (!m || !(m in MOTIF_NAMES)) return null;
+  const name = MOTIF_NAMES[m as Motif].replace(/^an? /, '');
+  return name[0]!.toUpperCase() + name.slice(1);
+}
+
 const list = (rs: Role[]) => {
   const names = rs.map((r) => `the ${r}`);
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]!;

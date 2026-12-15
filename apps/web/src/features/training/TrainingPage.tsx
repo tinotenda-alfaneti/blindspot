@@ -274,6 +274,11 @@ function Feedback({
       <h2>{feedbackTitle(outcome, helped, result.grade)}</h2>
       <p className="chips">
         <span className="chip">{categoryLabel(category)}</span>
+        {result.tactic && (
+          <span className="chip tactic-chip" title="The tactic in this position">
+            {result.tactic}
+          </span>
+        )}
         {focusRank >= 0 && focusRank < RANK.length && (
           <span className="chip focus-chip" title="From your recent analysed games">
             Your {RANK[focusRank]} weakness

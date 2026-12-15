@@ -43,38 +43,22 @@ export interface ScheduledCard extends CardState {
   dueAt: Date;
 }
 
-export const SLOW_ANSWER_MS = 60_000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** Start of the next day (UTC midnight, the same day boundary as the daily session). */
+export const nextDayStart = (now: Date): Date =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
 
 /**
- * Next review, following the spec's initial heuristic (to be validated, not a scientific claim):
- * missed 1 day; acceptable-but-not-best 2 days; correct but slow 3 days;
- * correct 7 days, then doubling up to 30 days with repeated success.
+ * Every exercise comes back the next day, whatever the result: daily repetition, as the
+ * player chose over spacing reviews out by weeks. Reps and lapses are still counted.
  */
-export function scheduleNext(
-  card: CardState,
-  grade: Grade,
-  timeMs: number,
-  now = new Date(),
-): ScheduledCard {
-  let intervalDays: number;
-  let { reps, lapses } = card;
-  if (grade === 'incorrect') {
-    intervalDays = 1;
-    reps = 0;
-    lapses++;
-  } else if (grade === 'acceptable') {
-    intervalDays = 2;
-    reps++;
-  } else if (timeMs > SLOW_ANSWER_MS) {
-    intervalDays = 3;
-    reps++;
-  } else {
-    intervalDays =
-      card.reps === 0 || card.intervalDays < 7 ? 7 : Math.min(30, card.intervalDays * 2);
-    reps++;
-  }
-  return { intervalDays, reps, lapses, dueAt: new Date(now.getTime() + intervalDays * DAY_MS) };
+export function scheduleNext(card: CardState, grade: Grade, now = new Date()): ScheduledCard {
+  const missed = grade === 'incorrect';
+  return {
+    intervalDays: 1,
+    reps: missed ? 0 : card.reps + 1,
+    lapses: missed ? card.lapses + 1 : card.lapses,
+    dueAt: nextDayStart(now),
+  };
 }
 
 /** Replay a SAN line from a FEN, returning each resulting position (for showing solutions). */

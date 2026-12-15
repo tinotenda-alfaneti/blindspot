@@ -67,14 +67,16 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect(JSON.stringify(body)).not.toContain('Qxf7');
   });
 
-  it('grades a correct answer and schedules it a week out', async () => {
+  it('grades a correct answer and brings it back tomorrow', async () => {
     const res = (await attempt('h5f7')).json();
     expect(res).toMatchObject({
       grade: 'best',
       playedSan: 'Qxf7#',
-      intervalDays: 7,
+      intervalDays: 1,
       gameMoveSan: 'Nf6',
     });
+    expect(new Date(res.nextDueAt).getUTCHours()).toBe(0);
+    expect(res).toHaveProperty('tactic');
     const next = (await app.inject('/api/v1/training/next')).json();
     expect(next.exercise).toBeNull();
     expect(next.nextDueAt).toBeTruthy();

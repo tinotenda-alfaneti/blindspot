@@ -8,6 +8,7 @@ import {
   puzzleLine,
   sanLine,
   scheduleNext,
+  motifLabel,
   DEFAULT_TIME_CLASSES,
   gameName,
   lichessPractice,
@@ -119,7 +120,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
     const helped = body.retries > 0 || body.hints > 0 || body.revealed;
     const result = helped ? { ...graded, grade: 'incorrect' as const } : graded;
 
-    const next = scheduleNext(ex, result.grade, body.timeMs);
+    const next = scheduleNext(ex, result.grade);
     await db.transaction().execute(async (trx) => {
       const prior = await trx
         .selectFrom('exerciseAttempts')
@@ -161,6 +162,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       solutionLine: ex.solutionLine,
       explanation: ex.explanation,
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
+      tactic: motifLabel(ex.motif),
       nextDueAt: next.dueAt.toISOString(),
       intervalDays: next.intervalDays,
     };
