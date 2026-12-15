@@ -97,3 +97,7 @@ A lighting-only layer at the end of styles.css: ambient glow, frosted sidebar, a
 ## Progress cog, outlined buttons (15 Dec)
 
 The Progress header is just the title plus a cog. The cog opens a panel with "Games that count" (time-class checkboxes that save straight away and refresh every query) and the scope note: analysed, left out, not analysed. Time-class labels are shared from lib/labels. Secondary buttons are now outlined, not grey on grey, with a green hover. 251 tests pass.
+
+## Games "Load games" menu, no visible page titles (15 Dec)
+
+The Games page opens straight on the list. Its header holds Analyse all and a green **Load games** menu with three items: From Lichess and From Chess.com (manual sync; each shows the username and last load time), and Paste PGN (ImportPanel in a dialog rendered through a portal). The SyncPanel component and its test are gone; LoadGames.tsx and its tests replace them. Page `<h1>`s are hidden visually but kept for screen readers (`.main h1`), and whatever else is in the header sits on the right. Training's tabs share the header row with the session line. 252 tests pass.

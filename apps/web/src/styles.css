@@ -2173,3 +2173,105 @@ h1,
 .button.secondary::after {
   display: none;
 }
+
+/* Page titles are kept for screen readers and the tab order, but not shown: the sidebar
+   already says where you are. Whatever else sits in the header moves to the right. */
+.main h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page-head {
+  justify-content: flex-end;
+}
+.page-head:has(> :not(h1)) {
+  margin-bottom: 1rem;
+}
+
+/* Games: Analyse all + Load games in the list's header. */
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.head-actions .button {
+  margin-bottom: 0;
+}
+.load-status {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 0.9rem;
+}
+.popover.menu {
+  width: 300px;
+  padding: 0.4rem;
+}
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: rgb(129 182 76 / 0.12);
+}
+.menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.menu-foot {
+  margin: 0.3rem 0 0;
+  padding: 0.55rem 0.75rem 0.35rem;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+
+/* Dialog for pasting PGN. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: start center;
+  padding: 10vh 1rem 1rem;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.15s var(--ease) both;
+}
+.modal {
+  width: min(720px, 100%);
+}
+.modal > .card {
+  margin: 0;
+  animation: rise 0.2s var(--ease) both;
+}
+.modal .icon-button {
+  background: transparent;
+  color: var(--muted);
+}
+.modal .icon-button:hover {
+  color: var(--text);
+}
+.page-head:has(> .segmented) {
+  justify-content: space-between;
+}
+.page-head > .segmented {
+  margin-bottom: 0;
+}

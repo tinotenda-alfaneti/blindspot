@@ -26,13 +26,13 @@ export function TrainingPage() {
     <section>
       <div className="page-head">
         <h1>Training</h1>
+        <TrainTabs />
         <span className="muted session-line">
           Today: {data.session.reviews} review{data.session.reviews === 1 ? '' : 's'} ·{' '}
           {data.session.newLeft} new
           {data.session.backlog > 0 && <> · {data.session.backlog} waiting for later days</>}
         </span>
       </div>
-      <TrainTabs />
       {data.exercise ? (
         // Keyed by exercise so each one starts with fresh state and timer.
         <Exercise

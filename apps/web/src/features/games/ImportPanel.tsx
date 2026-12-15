@@ -1,11 +1,13 @@
 import { useState, type ChangeEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ImportResponse } from '@chesslab/api-contracts';
+import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
 
 const MAX_BYTES = 1_000_000;
 
-export function ImportPanel() {
+/** Paste or choose PGN. Shown in a dialog from Load games; `onClose` adds a Close button. */
+export function ImportPanel({ onClose }: { onClose?: () => void } = {}) {
   const [pgn, setPgn] = useState('');
   const [fileError, setFileError] = useState<string | null>(null);
   const qc = useQueryClient();
@@ -31,13 +33,21 @@ export function ImportPanel() {
 
   return (
     <div className="card">
-      <h2>Import games</h2>
+      <div className="card-head">
+        <h2>Paste PGN</h2>
+        {onClose && (
+          <button type="button" className="icon-button" aria-label="Close" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
       <p className="muted">
         Paste PGN from Lichess or Chess.com, or choose a .pgn file. Several games at once are fine.
       </p>
       <textarea
         aria-label="PGN"
-        rows={8}
+        rows={10}
+        autoFocus
         value={pgn}
         onChange={(e) => setPgn(e.target.value)}
         placeholder={'[Event "Rated rapid game"]\n...\n\n1. e4 e5 2. Nf3 ...'}

@@ -20,6 +20,7 @@ const paths: Record<string, string> = {
   last: 'M6 6l6 6-6 6M17 6v12',
   back: 'M15 6l-6 6 6 6',
   bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   check: 'M4 12l5 5L20 6',
   clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',

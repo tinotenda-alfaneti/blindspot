@@ -3,8 +3,7 @@ import { timeClass } from '@chesslab/chess-domain';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
 import { nameOf, outcomeFor } from '../../lib/format';
-import { ImportPanel } from './ImportPanel';
-import { SyncPanel } from './SyncPanel';
+import { LoadGames } from './LoadGames';
 
 const statusLabel: Record<string, string> = {
   queued: 'Queued',
@@ -34,19 +33,20 @@ export function GamesPage() {
   return (
     <section>
       <h1>Games</h1>
-      <SyncPanel />
-      <ImportPanel />
       <div className="card">
         <div className="card-head">
           <h2>Your games {data && <span className="muted">({data.total})</span>}</h2>
-          <button
-            className="button secondary"
-            disabled={analyseAll.isPending}
-            onClick={() => analyseAll.mutate()}
-            title="Runs Stockfish on this computer for every stored game in the time classes chosen in Settings"
-          >
-            Analyse all
-          </button>
+          <div className="head-actions">
+            <button
+              className="button secondary"
+              disabled={analyseAll.isPending}
+              onClick={() => analyseAll.mutate()}
+              title="Runs Stockfish on this computer for every stored game in the time classes chosen in Settings"
+            >
+              Analyse all
+            </button>
+            <LoadGames />
+          </div>
         </div>
         {analyseAll.data && (
           <p className="muted">
@@ -59,7 +59,7 @@ export function GamesPage() {
         {isPending && <p className="muted">Loading…</p>}
         {isError && <p className="error">{error.message}</p>}
         {data && data.games.length === 0 && (
-          <p className="muted">No games yet. Import some above.</p>
+          <p className="muted">No games yet. Use Load games to bring some in.</p>
         )}
         {data && data.games.length > 0 && (
           <table className="table">
