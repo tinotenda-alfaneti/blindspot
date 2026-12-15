@@ -7,4 +7,5 @@ cd "$STACK/repo"
 git fetch --quiet origin main
 git reset --quiet --hard origin/main
 docker compose -f deployments/pi/compose.yml --env-file "$STACK/.env" up -d --pull always --remove-orphans --quiet-pull
-docker image prune -f > /dev/null
+# Only images unused for a day: a younger one may be another stack's pull in progress.
+docker image prune -f --filter until=24h > /dev/null
