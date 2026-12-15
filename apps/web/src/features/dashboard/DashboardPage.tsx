@@ -41,7 +41,7 @@ export function DashboardPage() {
               ) : (
                 <p className="muted">
                   {o.games.analysed < 3
-                    ? 'Analyse at least 3 games and ChessLab will point out your most common problem.'
+                    ? 'Analyse at least 3 games and Blindspot will point out your most common problem.'
                     : `No single problem stands out in your recent games. ${o.training.due > 0 ? 'Work through your due exercises.' : 'No exercises are due right now.'}`}{' '}
                   <Link to="/games">Go to games</Link>
                 </p>

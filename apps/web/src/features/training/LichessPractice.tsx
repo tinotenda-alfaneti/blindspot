@@ -4,7 +4,7 @@ import { categoryLabel } from '../../lib/labels';
 
 /**
  * Lichess puzzle themes for the mistakes your recent games show. These are plain links: you open
- * them yourself, and ChessLab never contacts Lichess.
+ * them yourself, and Blindspot never contacts Lichess.
  */
 export function LichessPractice() {
   const { data } = useQuery({ queryKey: ['training', 'lichess'], queryFn: api.lichessPractice });

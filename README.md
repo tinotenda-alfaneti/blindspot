@@ -1,4 +1,6 @@
-# ChessLab
+# Blindspot
+
+**Find what you keep missing in your games.**
 
 A self-hosted chess improvement platform. It turns your own games into a personal training programme: it imports games, analyses them with Stockfish, converts your mistakes into exercises, schedules reviews, and tracks whether recurring mistakes actually become less frequent.
 

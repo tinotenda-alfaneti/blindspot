@@ -1,6 +1,8 @@
 # Progress
 
 **Current stage:** All 13 stages built.
+- [x] Renamed to Blindspot (D16): eye-and-checker icon, favicon, tab title, Home text, README.
+
 **Next step:** The user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
 ## Stage checklist

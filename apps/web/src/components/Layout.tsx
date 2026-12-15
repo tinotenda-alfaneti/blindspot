@@ -12,8 +12,6 @@ interface NavItem {
 }
 
 // Four pages, one loop: play, review the game, train on your own mistakes, check the trend.
-// Other pages (plan, puzzles, play-outs, repertoire, study, resources) still exist by URL,
-// but are hidden until they prove they're needed.
 const groups: { title: string | null; items: NavItem[] }[] = [
   {
     title: null,
@@ -28,10 +26,15 @@ const groups: { title: string | null; items: NavItem[] }[] = [
 
 function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="ChessLab home">
+    <Link
+      to="/"
+      className="brand"
+      aria-label="Blindspot home"
+      title="Find what you keep missing in your games."
+    >
       <BrandMark />
       <span>
-        Chess<em>Lab</em>
+        Blind<em>spot</em>
       </span>
     </Link>
   );

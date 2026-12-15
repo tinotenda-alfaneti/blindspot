@@ -55,8 +55,17 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 export function BrandMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M6 3h2.5v2h2V3h3v2h2V3H18v5l-2 2v6l2 2v3H6v-3l2-2v-6L6 8z" />
+      {/* Blindspot: an eye whose pupil is a chessboard. */}
+      <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+        <path
+          d="M4 24c5-9 12-14 20-14s15 5 20 14c-5 9-12 14-20 14S9 33 4 24z"
+          stroke="currentColor"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <rect x="16" y="16" width="16" height="16" rx="2.5" fill="currentColor" />
+        <rect x="16" y="16" width="8" height="8" fill="#6f9e3f" />
+        <rect x="24" y="24" width="8" height="8" fill="#6f9e3f" />
       </svg>
     </span>
   );
