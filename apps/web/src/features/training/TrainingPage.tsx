@@ -176,19 +176,14 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   return (
     <div className="exercise">
       <div className="exercise-head">
+        {/* Neutral on purpose: no hint of what kind of problem it is, as in a real game.
+            The mistake type is shown in the feedback afterwards. */}
         <p className="chips">
-          <span className="chip">{categoryLabel(exercise.category)}</span>
           <span className="chip">{exercise.seenBefore ? 'Review' : 'New'}</span>
-          {focusRank >= 0 && focusRank < RANK.length && (
-            <span className="chip focus-chip" title="From your recent analysed games">
-              Your {RANK[focusRank]} weakness
-            </span>
-          )}
         </p>
-        <h2>{exercise.prompt}</h2>
+        <h2>{exercise.sideToMove === 'white' ? 'White' : 'Black'} to move. What would you play?</h2>
         <p className="muted">
-          {exercise.sideToMove === 'white' ? 'White' : 'Black'} to move · from{' '}
-          <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
+          From <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
         </p>
         {!outcome && (
           <div className="row">
@@ -221,6 +216,8 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
       />
       {result && outcome && (
         <Feedback
+          category={exercise.category}
+          focusRank={focusRank}
           fen={exercise.fen}
           orientation={exercise.sideToMove}
           result={result}
@@ -245,6 +242,8 @@ function feedbackTitle(outcome: Outcome, helped: boolean, grade: AttemptResponse
 }
 
 function Feedback({
+  category,
+  focusRank,
   fen,
   orientation,
   result,
@@ -254,6 +253,8 @@ function Feedback({
   setStep,
   onNext,
 }: {
+  category: string;
+  focusRank: number;
   fen: string;
   orientation: 'white' | 'black';
   result: AttemptResponse;
@@ -267,6 +268,14 @@ function Feedback({
   return (
     <div className={`card feedback-${solved && !helped ? 'best' : 'incorrect'}`} role="status">
       <h2>{feedbackTitle(outcome, helped, result.grade)}</h2>
+      <p className="chips">
+        <span className="chip">{categoryLabel(category)}</span>
+        {focusRank >= 0 && focusRank < RANK.length && (
+          <span className="chip focus-chip" title="From your recent analysed games">
+            Your {RANK[focusRank]} weakness
+          </span>
+        )}
+      </p>
       <p>
         Best was <strong>{result.bestSan}</strong>
         {result.acceptableSan.length > 0 && <> (also fine: {result.acceptableSan.join(', ')})</>}.

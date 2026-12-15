@@ -99,8 +99,11 @@ describe('TrainingPage', () => {
       session: { reviews: 1, newLeft: 2, backlog: 40, newPerDay: 10, focus: ['missed_mate'] },
     });
     renderPage();
-    expect(await screen.findByText(exercise.prompt)).toBeTruthy();
-    expect(screen.getByText('Your biggest weakness')).toBeTruthy();
+    // The prompt is neutral: nothing gives away the kind of problem before it is solved.
+    expect(await screen.findByText('White to move. What would you play?')).toBeTruthy();
+    expect(screen.queryByText(exercise.prompt)).toBeNull();
+    expect(screen.queryByText('Missed mate')).toBeNull();
+    expect(screen.queryByText('Your biggest weakness')).toBeNull();
     expect(screen.queryByText(/waiting for later days/)).toBeNull();
     expect(screen.getByText('me vs rival - 011226')).toBeTruthy();
     fireEvent.click(screen.getByText('play d2d3'));
@@ -118,6 +121,8 @@ describe('TrainingPage', () => {
     fireEvent.click(screen.getByText('Show solution'));
     expect(await screen.findByText('Here is the solution.')).toBeTruthy();
     expect(screen.getByText(/forced mate in one/)).toBeTruthy();
+    expect(screen.getByText('Missed mate')).toBeTruthy();
+    expect(screen.getByText('Your biggest weakness')).toBeTruthy();
     const post = calls.find((c) => c.url.endsWith('/training/attempts'));
     expect(post?.body).toMatchObject({
       exerciseId: exercise.id,

@@ -117,3 +117,7 @@ Removed: the CCTV scorecard and letter badges from game review; the Progress Rat
 ## Games analysis marks; Training board fixes (15 Dec)
 
 Games: the Analysed column shows a green tick (done), a pulsing dot (queued or running), or a red cross (not analysed or failed). The cross opens a ConfirmDialog (components/ConfirmDialog.tsx, portal) before queueing Stockfish. Board coordinates are placed in percentages inside the edge squares (chessground's pixel offsets drifted and stuck out above the board). Training is one centred column: topic, buttons, board, then feedback below. The board is sized so the exercise fits the window (checked at 1366×768: no scrolling). 254 tests pass.
+
+## Neutral exercise prompt (15 Dec)
+
+Exercises show only "White/Black to move. What would you play?", the game, and a New/Review chip. The mistake type and "your Nth weakness" appear in the feedback after solving, because a real game never says what kind of problem it is. The stored per-exercise prompt is no longer shown. 254 tests pass.
