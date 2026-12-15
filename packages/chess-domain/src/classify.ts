@@ -14,7 +14,7 @@ import { parseUciMove } from './uci.js';
  * Version of the mistake rules below. Bump it when they change: the worker re-reviews
  * stored analyses from their saved engine lines (no new engine run).
  */
-export const CLASSIFIER_VERSION = 3;
+export const CLASSIFIER_VERSION = 4;
 
 export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
 

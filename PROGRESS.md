@@ -133,3 +133,6 @@ Training fix: the reset icon now shows the puzzle position. Before, it showed wh
 Font: Lexend (variable, bundled via @fontsource, OFL) replaces the system font (15 Dec).
 
 Cleanup (15 Dec): deleted the hidden features (CCTV, repertoire, learn/pathways, plan, puzzles, play-out, study) in web, API, contracts and chess-domain, plus content/. Migration 0015 drops their 11 tables, including the 1.26 GB puzzle copy (DB 1274 MB to 17 MB). The clock route moved to analytics/time.ts; self-review stays. 181 tests pass.
+
+Home: the Train button shows only when exercises are due (15 Dec).
+Exercises: clearly findable only (15 Dec). The next accepted-or-worse engine line must be at least 15 win-% worse than the best (otherwise no single answer). Find-the-win types must reach mate in 3 or at least +2 material within 3 own moves. CLASSIFIER_VERSION 4 re-filtered stored analyses: active cards 148 to 48; attempts kept.

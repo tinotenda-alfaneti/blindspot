@@ -99,23 +99,14 @@ describe.skipIf(!url || !enginePath)('analyseGame (postgres + stockfish)', () =>
     ]);
     expect(mistakes.find((m) => m.ply === 3)?.explanation).toContain('forced mate in one: Qh4#');
 
-    // The blunder becomes an exercise from the position before 2. g4, due for training now.
+    // Almost any move but 2. g4 was safe, so there is no single answer to find: the
+    // mistake is kept for the game review, but it makes no exercise.
     const ex = await db
       .selectFrom('exercises')
-      .innerJoin('trainingCards', 'trainingCards.exerciseId', 'exercises.id')
-      .selectAll()
-      .where('exercises.gameId', '=', game.id)
+      .select('id')
+      .where('gameId', '=', game.id)
       .execute();
-    expect(ex).toHaveLength(1);
-    expect(ex[0]).toMatchObject({ ply: 3, sideToMove: 'white', category: 'allowed_mate' });
-    expect(ex[0]!.acceptableUci).not.toContain('g2g4');
-    expect(ex[0]!.dueAt.getTime()).toBeLessThanOrEqual(Date.now());
-
-    // Re-reviewing keeps the same exercise (no duplicates).
-    await analyseGame(analysis.id, dbAnalysisStore(db), engine);
-    expect(
-      await db.selectFrom('exercises').select('id').where('gameId', '=', game.id).execute(),
-    ).toEqual([{ id: ex[0]!.id }]);
+    expect(ex).toEqual([]);
   });
 });
 
@@ -173,7 +164,17 @@ describe.skipIf(!url)('reviewOutdated (postgres, stored evals only)', () => {
     await db
       .insertInto('positionEvals')
       .values([
-        { analysisId: analysis.id, ply: 0, depth: 18, nodes: 1, lines: line(['e1d2'], 0) },
+        // Kd2 is the one safe move; h3 walks into the fork (a clear answer).
+        {
+          analysisId: analysis.id,
+          ply: 0,
+          depth: 18,
+          nodes: 1,
+          lines: JSON.stringify([
+            { pv: ['e1d2'], cp: 0, mate: null },
+            { pv: ['h2h3', 'b4c2', 'e1d2', 'c2a1'], cp: -500, mate: null },
+          ]),
+        },
         {
           analysisId: analysis.id,
           ply: 1,

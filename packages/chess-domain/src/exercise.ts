@@ -1,5 +1,5 @@
 import type { MistakeCategory, Severity } from './classify.js';
-import { lineWin, sanLine } from './classify.js';
+import { lineMaterialSwing, lineWin, sanLine } from './classify.js';
 import type { EngineLine } from './engine.js';
 import { positionFromFen, type Side } from './position.js';
 import { parseUciMove } from './uci.js';
@@ -26,6 +26,42 @@ export interface ExerciseDraft {
 /** Engine alternatives within this many win-% points of the best move are also correct. */
 export const ACCEPTABLE_WIN_MARGIN = 5;
 export const MIN_EXERCISE_DEPTH = 12;
+
+/**
+ * Clearly findable only. The best move must stand out: the best engine alternative that is
+ * not accepted is at least this many win-% points worse (otherwise there is no one answer).
+ */
+export const MIN_CLEAR_GAP = 15;
+/** "Find the win" exercises must pay off within this many plies (three of your moves)... */
+export const PAYOFF_PLIES = 5;
+/** ...by mate, or by winning at least this much material (pawns, after recaptures). */
+export const MIN_PAYOFF = 2;
+/** Longest mate counted as a visible payoff. */
+export const MAX_VISIBLE_MATE = 3;
+
+/** Categories where you had a win to find; the others are about not losing something. */
+const FIND_THE_WIN = new Set([
+  'missed_mate',
+  'missed_capture',
+  'missed_tactic',
+  'missed_win',
+  'endgame_technique',
+]);
+
+/** Mate for `side` within MAX_VISIBLE_MATE moves on this line. */
+const quickMate = (l: EngineLine, side: Side) =>
+  l.mate !== null &&
+  l.mate !== 0 &&
+  (side === 'white' ? l.mate : -l.mate) > 0 &&
+  Math.abs(l.mate) <= MAX_VISIBLE_MATE;
+
+/** Mate soon, or material won (net of recaptures) by one of your next three moves. */
+function paysOff(fen: string, best: EngineLine, side: Side): boolean {
+  if (quickMate(best, side)) return true;
+  for (let plies = 1; plies <= PAYOFF_PLIES; plies += 2)
+    if (lineMaterialSwing(fen, best.pv, side, plies) >= MIN_PAYOFF) return true;
+  return false;
+}
 
 const PROMPTS: Record<string, string> = {
   missed_mate: 'There is a forced checkmate. Find the first move.',
@@ -59,7 +95,8 @@ const DIFFICULTY: Record<string, 1 | 2 | 3> = {
 
 /**
  * Turn a mistake into a "find the best move" exercise, or return null when the
- * position would make a poor exercise (unreliable analysis, already decided, illegal).
+ * position would make a poor exercise (unreliable analysis, already decided, illegal,
+ * no single clear answer, or a win too deep to see).
  */
 export function buildExercise(
   m: ExerciseSource,
@@ -86,6 +123,17 @@ export function buildExercise(
     .filter((l) => l.pv[0] && bestWin - lineWin(l, side) < ACCEPTABLE_WIN_MARGIN)
     .map((l) => l.pv[0]!)
     .filter((uci) => parseUciMove(pos, uci));
+
+  // One clear answer: some engine alternative must be clearly worse. A mate is clear anyway.
+  if (!quickMate(best, side)) {
+    const accepted = new Set(acceptableUci);
+    const rejected = beforeLines.filter((l) => l.pv[0] && !accepted.has(l.pv[0]));
+    if (rejected.length === 0) return null;
+    const nextBest = Math.max(...rejected.map((l) => lineWin(l, side)));
+    if (bestWin - nextBest < MIN_CLEAR_GAP) return null;
+  }
+  // A win you can see: the line must pay off soon, not in an engine-only way.
+  if (FIND_THE_WIN.has(m.category) && !paysOff(m.fenBefore, best, side)) return null;
 
   const solutionLine = sanLine(m.fenBefore, best.pv, 6);
   return {

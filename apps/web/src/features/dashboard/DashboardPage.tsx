@@ -44,9 +44,12 @@ export function DashboardPage() {
                 </p>
               )}
             </div>
-            <Link className="button big" to="/training">
-              <Icon name="bolt" /> {o.training.due > 0 ? `Train · ${o.training.due} due` : 'Train'}
-            </Link>
+            {/* Only when there is something to train: no empty button. */}
+            {o.training.due > 0 && (
+              <Link className="button big" to="/training">
+                <Icon name="bolt" /> Train · {o.training.due} due
+              </Link>
+            )}
           </div>
 
           {o.lastGame && <LastGameCard g={o.lastGame} />}
