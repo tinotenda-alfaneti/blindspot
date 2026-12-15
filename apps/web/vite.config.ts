@@ -12,6 +12,6 @@ export default defineConfig({
   test: {
     name: 'web',
     environment: 'jsdom',
-    setupFiles: [fileURLToPath(new URL('./src/test-setup.ts', import.meta.url))],
+    setupFiles: [fileURLToPath(new URL('./test/setup.ts', import.meta.url))],
   },
 });

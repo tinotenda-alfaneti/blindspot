@@ -6,6 +6,8 @@
 
 - [x] Full rename to Blindspot: `@blindspot/*` packages, Postgres user/DBs `blindspot` and `blindspot_test`, Compose project `blindspot` (dev data moved by dump and restore; old `chesslab_pgdata` volume kept as a backup). Stricter type-aware ESLint rules (floating and misused promises, exhaustive switches, type imports, eqeqeq); `packages/db` declares kysely and pg; `npm run check`.
 
+- [x] All tests moved into per-package `test/` folders mirroring `src/`; old `chesslab_pgdata` volume deleted.
+
 **Next step:** The user tries the four-page app (Home, Games, Training, Progress) and says what's missing or what to remove. Don't add pages unasked.
 
 ## Stage checklist

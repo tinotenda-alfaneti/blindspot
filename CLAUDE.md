@@ -15,6 +15,7 @@ While working:
 Rules:
 
 - Free to run: no paid APIs and no AI layer. Explanations come only from engine and board evidence.
+- Tests live in each package's `test/` folder, mirroring `src/` (`src/x/y.ts` → `test/x/y.test.ts`); integration tests are `*.integration.test.ts`.
 - Use chessops for all chess rules; `packages/chess-domain` must stay pure (no I/O).
 - Evals are stored from White's point of view, with cp and mate kept separate. Moves are UCI internally and SAN in the UI.
 - Single local user (Lichess `th3atarist`, Chess.com `theAtarist263`), no auth.
