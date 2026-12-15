@@ -283,8 +283,13 @@ function Feedback({
       </p>
       <p>{result.explanation}</p>
       <p className="line">
-        <button className={step === 0 ? 'active' : ''} onClick={() => setStep(0)}>
-          start
+        <button
+          className={step === 0 ? 'active reset' : 'reset'}
+          onClick={() => setStep(0)}
+          aria-label="Back to the puzzle position"
+          title="Back to the puzzle position"
+        >
+          <Icon name="reload" size={14} />
         </button>
         {result.solutionLine.map((san, i) => (
           <button key={i} className={step === i + 1 ? 'active' : ''} onClick={() => setStep(i + 1)}>
@@ -292,7 +297,7 @@ function Feedback({
           </button>
         ))}{' '}
         <PlayLineButton
-          label="Play line"
+          label="Play"
           line={{
             fen,
             san: result.solutionLine,

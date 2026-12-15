@@ -36,7 +36,9 @@ const isMate = (pos: Chess) => pos.isCheckmate();
  * otherwise at the later of (a) the earliest player move where the line's material
  * gain is complete and (b) the end of an unbroken run of forcing player moves (checks
  * and captures) from the start, so sacrifices are followed through to the point.
- * When neither applies (a quiet best move), only the first move is asked.
+ * A quiet first move is asked through the first check or capture that follows (its
+ * point, e.g. the fork it sets up), within the next two player moves. Only when there
+ * is none is the first move alone asked.
  */
 export function puzzleLine(fen: string, solution: string[]): PuzzleMove[] {
   const pos = positionFromFen(fen);
@@ -65,6 +67,16 @@ export function puzzleLine(fen: string, solution: string[]): PuzzleMove[] {
   for (let i = 0; i < moves.length; i += 2) {
     if (!/[x+#]/.test(moves[i]!.san)) break;
     end = Math.max(end, i + 1);
+  }
+  // Quiet first move: follow it to the first check or capture it prepares.
+  const forcing = (i: number) => /[x+#]/.test(moves[i]?.san ?? '');
+  if (end === 1 && moves.length > 0 && !forcing(0)) {
+    for (let i = 2; i < Math.min(moves.length, 5); i += 2) {
+      if (forcing(i)) {
+        end = i + 1;
+        break;
+      }
+    }
   }
   return moves.slice(0, Math.max(1, end));
 }

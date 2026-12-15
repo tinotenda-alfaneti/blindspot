@@ -20,6 +20,16 @@ describe('puzzleLine', () => {
     expect(puzzleLine(start, ['e4', 'e5', 'Nf3']).map((m) => m.san)).toEqual(['e4']);
   });
 
+  it('follows a quiet move through to the capture it sets up', () => {
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const line = puzzleLine(start, ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3']);
+    expect(line.map((m) => m.san)).toEqual(['e4', 'd5', 'exd5']);
+    // From a real game: Be6 prepares the fork dxc3.
+    const fen = 'r3kbnr/pppq2pp/2n2p2/4p3/3pP1b1/1P1P1N1P/PBPNBPP1/R2QK2R b KQkq - 0 8';
+    const real = puzzleLine(fen, ['Be6', 'c3', 'dxc3', 'Bxc3', 'Bb4', 'Bb2']);
+    expect(real.map((m) => m.san)).toEqual(['Be6', 'c3', 'dxc3']);
+  });
+
   it('follows a forcing sacrifice through to the fork', () => {
     // Nd6+ gives up the knight; the fork on the next move is the point.
     const fen = 'r1b1k3/4pp2/8/8/2N5/8/8/4K3 w - - 0 1';

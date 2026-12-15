@@ -2393,3 +2393,9 @@ h1,
 .exercise > .card {
   margin-top: 1rem;
 }
+
+.line button.reset {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}

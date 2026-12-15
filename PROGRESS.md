@@ -125,3 +125,5 @@ Exercises show only "White/Black to move. What would you play?", the game, and a
 Games: the Analyse all button was removed (all games already analysed). Games are now analysed one at a time with the red cross (15 Dec).
 
 Games: the Opening column is now First move (SAN at ply 1). The API returns `firstMove` on GameSummary (a subselect on positions), with a test (15 Dec).
+
+Training: a quiet first move is now asked through the first check or capture it prepares, within two player moves (e.g. Be6 then dxc3). "start" is now a reload icon and "Play line" is now "Play" (15 Dec).
