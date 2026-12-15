@@ -72,7 +72,6 @@ function AnalysisCell({ game }: { game: GameSummary }) {
 }
 
 export function GamesPage() {
-  const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['games'],
     queryFn: () => api.games(),
@@ -84,10 +83,6 @@ export function GamesPage() {
         ? 5000
         : false,
   });
-  const analyseAll = useMutation({
-    mutationFn: api.analyseAll,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['games'] }),
-  });
 
   return (
     <section>
@@ -96,25 +91,9 @@ export function GamesPage() {
         <div className="card-head">
           <h2>Your games {data && <span className="muted">({data.total})</span>}</h2>
           <div className="head-actions">
-            <button
-              className="button secondary"
-              disabled={analyseAll.isPending}
-              onClick={() => analyseAll.mutate()}
-              title="Runs Stockfish on this computer for every stored game in the time classes chosen in Settings"
-            >
-              Analyse all
-            </button>
             <LoadGames />
           </div>
         </div>
-        {analyseAll.data && (
-          <p className="muted">
-            {analyseAll.data.queued > 0
-              ? `Queued ${analyseAll.data.queued} game${analyseAll.data.queued === 1 ? '' : 's'} for analysis.`
-              : 'Every game in your chosen time classes is already analysed or queued.'}
-          </p>
-        )}
-        {analyseAll.isError && <p className="error">{analyseAll.error.message}</p>}
         {isPending && <p className="muted">Loading…</p>}
         {isError && <p className="error">{error.message}</p>}
         {data && data.games.length === 0 && (
