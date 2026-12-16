@@ -63,9 +63,11 @@ export function lineExchange(
   san: string[],
   capturer: Side,
   maxPlies = 6,
+  /** Whose point of view the count takes (default: the side to move in `fen`). */
+  player?: Side,
 ): ExchangeCount | null {
   const pos = positionFromFen(fen);
-  const player = pos.turn;
+  const viewer = player ?? pos.turn;
   // Square of the previous move when it was a capture: taking back there is a trade, not a win.
   let lastCapture: number | null = null;
   for (const s of san.slice(0, maxPlies)) {
@@ -73,7 +75,7 @@ export function lineExchange(
     if (!move) return null;
     const isCapture = 'from' in move && pos.board.has(move.to);
     if (pos.turn === capturer && isCapture && move.to !== lastCapture) {
-      const count = countAt(pos, move.to, capturer, player, s);
+      const count = countAt(pos, move.to, capturer, viewer, s);
       if (count && count.net >= 1) return count;
     }
     lastCapture = isCapture ? move.to : null;

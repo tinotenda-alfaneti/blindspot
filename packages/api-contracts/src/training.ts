@@ -5,8 +5,13 @@ export const Grade = z.enum(['best', 'acceptable', 'incorrect']);
 export type Grade = z.infer<typeof Grade>;
 
 /** An exercise as shown before answering: no solution. */
+/** 'move': find the best move. 'threat': find what the opponent threatens (play their move). */
+export const ExerciseKind = z.enum(['move', 'threat']);
+export type ExerciseKind = z.infer<typeof ExerciseKind>;
+
 export const ExerciseDto = z.object({
   id: z.string(),
+  kind: ExerciseKind,
   fen: z.string(),
   sideToMove: Side,
   prompt: z.string(),
@@ -27,6 +32,7 @@ export type ExerciseDto = z.infer<typeof ExerciseDto>;
 /** One exercise in the full list on the Training page. */
 export const ExerciseListItem = z.object({
   id: z.string(),
+  kind: ExerciseKind,
   category: z.string(),
   /** The tactic by name, when the board shows one. */
   tactic: z.string().nullable(),

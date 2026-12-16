@@ -18,3 +18,4 @@ export * from './lichess-themes.js';
 export * from './critical.js';
 export * from './patterns.js';
 export * from './motifs.js';
+export * from './threat.js';

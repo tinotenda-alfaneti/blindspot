@@ -190,6 +190,57 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect(missing.statusCode).toBe(404);
   });
 
+  it("serves a threat exercise: the player plays the opponent's threat", async () => {
+    // Black to move after the player's turn was passed: the b6 bishop takes the loose knight.
+    const fen = '4k3/8/1b6/8/3N4/8/7P/7K b - - 0 1';
+    const game = await db.selectFrom('games').select('id').executeTakeFirstOrThrow();
+    const threat = await db
+      .insertInto('exercises')
+      .values({
+        userId: LOCAL_USER_ID,
+        gameId: game.id,
+        mistakeId: null,
+        ply: 6,
+        kind: 'threat',
+        sideToMove: 'black',
+        fen,
+        positionKey: fen,
+        category: 'their_threat',
+        prompt: 'Before you move: what is your opponent threatening? Play their move.',
+        bestUci: 'b6d4',
+        bestSan: 'Bxd4',
+        acceptableUci: JSON.stringify(['b6d4']),
+        solutionLine: JSON.stringify(['Bxd4']),
+        explanation: 'Bxd4 wins your knight on d4.',
+        difficulty: 1,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('trainingCards')
+      .values({ exerciseId: threat.id, userId: LOCAL_USER_ID })
+      .execute();
+
+    const one = (await app.inject(`/api/v1/training/exercises/${threat.id}`)).json();
+    expect(one).toMatchObject({ kind: 'threat', sideToMove: 'black' });
+    const hint = (await app.inject(`/api/v1/training/exercises/${threat.id}/hint?level=1`)).json();
+    expect(hint.scan[1]).toEqual({
+      letter: 'Captures',
+      text: 'they have 1 capture, 1 winning material',
+    });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/training/attempts',
+      payload: { exerciseId: threat.id, moveUci: 'b6d4', timeMs: 3000 },
+    });
+    expect(res.json()).toMatchObject({
+      grade: 'best',
+      yourMove: { kind: 'best', text: 'Bxd4: yes, that is their threat.' },
+      exchanges: { game: null, best: { square: 'd4', piece: 'knight', side: 'lose', net: 3 } },
+    });
+  });
+
   it('rejects illegal moves and unknown exercises', async () => {
     const illegal = await attempt('h5h8');
     expect(illegal.statusCode).toBe(400);

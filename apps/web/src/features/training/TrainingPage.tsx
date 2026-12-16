@@ -235,7 +235,8 @@ function ExerciseList({ onOpen }: { onOpen: (id: string) => void }) {
                   <span className="ex-game">
                     <strong>{e.gameName}</strong>
                     <span className="muted small">
-                      Move {e.moveNumber}, {e.sideToMove === 'white' ? 'White' : 'Black'} to move
+                      Move {e.moveNumber},{' '}
+                      {e.kind === 'threat' ? 'their threat' : `${colorName(e.sideToMove)} to move`}
                     </span>
                   </span>
                   <span className="ex-type">
@@ -414,6 +415,9 @@ function Exercise({
     ? [last.uci.slice(0, 2), last.uci.slice(2, 4)]
     : null;
   const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
+  // In a threat exercise the player moves for the opponent, but the board stays on their side.
+  const threat = exercise.kind === 'threat';
+  const playerSide = threat ? other(exercise.sideToMove) : exercise.sideToMove;
 
   return (
     <div className="exercise" ref={root}>
@@ -423,7 +427,13 @@ function Exercise({
         <p className="chips">
           <span className="chip">{exercise.seenBefore ? 'Review' : 'New'}</span>
         </p>
-        <h2>{exercise.sideToMove === 'white' ? 'White' : 'Black'} to move. What would you play?</h2>
+        {threat ? (
+          <h2>
+            Before your move: what does {colorName(exercise.sideToMove)} threaten? Play their move.
+          </h2>
+        ) : (
+          <h2>{colorName(exercise.sideToMove)} to move. What would you play?</h2>
+        )}
         <p className="muted">
           From <Link to={`/games/${exercise.gameId}`}>{exercise.gameName}</Link>
         </p>
@@ -475,7 +485,7 @@ function Exercise({
       </div>
       <Board
         fen={fen}
-        orientation={exercise.sideToMove}
+        orientation={playerSide}
         interactive={!outcome && !busy && yourTurn}
         lastMove={lastMove}
         hint={outcome ? null : hint}
@@ -484,9 +494,10 @@ function Exercise({
       {result && outcome && (
         <Feedback
           category={exercise.category}
+          threat={threat}
           focusRank={focusRank}
           fen={exercise.fen}
-          orientation={exercise.sideToMove}
+          orientation={playerSide}
           result={result}
           outcome={outcome}
           helped={retries > 0 || hints > 0}
@@ -542,6 +553,9 @@ function useFitBoard() {
   return root;
 }
 
+const colorName = (s: 'white' | 'black') => (s === 'white' ? 'White' : 'Black');
+const other = (s: 'white' | 'black') => (s === 'white' ? 'black' : 'white');
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function feedbackTitle(outcome: Outcome, helped: boolean, grade: AttemptResponse['grade']) {
@@ -553,6 +567,7 @@ function feedbackTitle(outcome: Outcome, helped: boolean, grade: AttemptResponse
 
 function Feedback({
   category,
+  threat,
   focusRank,
   fen,
   orientation,
@@ -565,6 +580,7 @@ function Feedback({
   nextText,
 }: {
   category: string;
+  threat: boolean;
   focusRank: number;
   fen: string;
   orientation: 'white' | 'black';
@@ -598,13 +614,23 @@ function Feedback({
           <strong>Your move.</strong> {result.yourMove.text}
         </p>
       )}
-      <p>
-        Best was <strong>{result.bestSan}</strong>
-        {result.acceptableSan.length > 0 && <> (also fine: {result.acceptableSan.join(', ')})</>}.
-        {result.gameMoveSan && <> In the game you played {result.gameMoveSan}.</>}
-      </p>
+      {threat ? (
+        <p>
+          Their threat: <strong>{result.bestSan}</strong>
+          {result.acceptableSan.length > 0 && (
+            <> (they also had: {result.acceptableSan.join(', ')})</>
+          )}
+          .
+        </p>
+      ) : (
+        <p>
+          Best was <strong>{result.bestSan}</strong>
+          {result.acceptableSan.length > 0 && <> (also fine: {result.acceptableSan.join(', ')})</>}.
+          {result.gameMoveSan && <> In the game you played {result.gameMoveSan}.</>}
+        </p>
+      )}
       <p>{result.explanation}</p>
-      <ExchangeCounts result={result} />
+      <ExchangeCounts result={result} threat={threat} />
       <p className="line">
         <button
           className={step === 0 ? 'active reset' : 'reset'}
@@ -642,7 +668,7 @@ function Feedback({
 }
 
 /** The exchange counts that decide the position: attackers and defenders, square by square. */
-function ExchangeCounts({ result }: { result: AttemptResponse }) {
+function ExchangeCounts({ result, threat }: { result: AttemptResponse; threat: boolean }) {
   const rows: { label: string; c: ExchangeDto }[] = [];
   const { game, best } = result.exchanges;
   if (game)
@@ -651,7 +677,13 @@ function ExchangeCounts({ result }: { result: AttemptResponse }) {
   // A slip that repeats the game move is the same count as the game row.
   if (slip && !(game && game.square === slip.square))
     rows.push({ label: `After your ${result.yourMove!.san}`, c: slip });
-  if (best) rows.push({ label: `Best line, before ${best.capture ?? result.bestSan}`, c: best });
+  if (best) {
+    const before = best.capture ?? result.bestSan;
+    rows.push({
+      label: threat ? `Their threat, ${before}` : `Best line, before ${before}`,
+      c: best,
+    });
+  }
   if (rows.length === 0) return null;
   return (
     <div className="exchanges">

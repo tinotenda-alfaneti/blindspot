@@ -124,6 +124,8 @@ export interface ExercisesTable {
   gameId: string;
   mistakeId: string | null;
   ply: number;
+  /** 'move': find the best move. 'threat': find what the opponent threatens. */
+  kind: ColumnType<'move' | 'threat', 'move' | 'threat' | undefined, 'move' | 'threat'>;
   sideToMove: 'white' | 'black';
   fen: string;
   positionKey: string;

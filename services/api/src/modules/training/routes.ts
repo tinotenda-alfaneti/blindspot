@@ -20,6 +20,7 @@ import {
   lineExchange,
   moveVerdict,
   verdictText,
+  threatScanLines,
   type ExchangeCount,
 } from '@blindspot/chess-domain';
 import {
@@ -91,6 +92,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
     return {
       exercises: rows.map((r) => ({
         id: r.id,
+        kind: r.kind,
         category: r.category,
         tactic: motifLabel(r.motif),
         gameId: r.gameId,
@@ -119,14 +121,20 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
   const puzzleFor = async (id: string) => {
     const ex = await exerciseForAttempt(db, LOCAL_USER_ID, id);
     if (!ex) throw notFound('Exercise');
-    return { fen: ex.fen, solution: ex.solutionLine, acceptableUci: ex.acceptableUci };
+    return {
+      kind: ex.kind,
+      fen: ex.fen,
+      solution: ex.solutionLine,
+      acceptableUci: ex.acceptableUci,
+    };
   };
 
   // Checks a step of the sequence. Nothing is recorded; the attempt is stored at the end.
   app.post('/training/exercises/:id/check', async (req): Promise<PuzzleCheckResponse> => {
     const { id } = validate(IdParams, req.params);
     const { moves } = validate(PuzzleCheckRequest, req.body);
-    const step = checkPuzzle(await puzzleFor(id), moves);
+    const { kind: _kind, ...spec } = await puzzleFor(id);
+    const step = checkPuzzle(spec, moves);
     if (step.status === 'illegal')
       throw new HttpError(400, 'ILLEGAL_MOVE', 'That move is not legal in this position');
     return step;
@@ -135,8 +143,14 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
   app.get('/training/exercises/:id/hint', async (req): Promise<PuzzleHintResponse> => {
     const { id } = validate(IdParams, req.params);
     const { done, level } = validate(HintQuery, req.query);
-    const step = puzzleHintStep(await puzzleFor(id), done, level as HintLevel);
-    return { ...step, scan: step.scan && cctvScanLines(step.scan) };
+    const { kind, ...spec } = await puzzleFor(id);
+    const step = puzzleHintStep(spec, done, level as HintLevel);
+    // A threat exercise is solved from the opponent's side: the scan counts their moves.
+    if (!step.scan) return { ...step, scan: null };
+    return {
+      ...step,
+      scan: kind === 'threat' ? threatScanLines(spec.fen) : cctvScanLines(step.scan),
+    };
   });
 
   app.post('/training/attempts', async (req): Promise<AttemptResponse> => {
@@ -198,16 +212,32 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       explanation: ex.explanation,
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
       tactic: motifLabel(ex.motif),
-      yourMove: yourMove(ex, body.moveUci, graded.grade),
-      exchanges: {
-        game:
-          ex.playedSan && ex.replyLine
-            ? exchangeDto(
-                lineExchange(ex.fen, [ex.playedSan, ...ex.replyLine], opponent(ex.sideToMove)),
-              )
-            : null,
-        best: exchangeDto(lineExchange(ex.fen, ex.solutionLine, ex.sideToMove)),
-      },
+      yourMove:
+        ex.kind === 'threat'
+          ? threatMove(graded.moveSan, body.moveUci, graded.grade)
+          : yourMove(ex, body.moveUci, graded.grade),
+      exchanges:
+        ex.kind === 'threat'
+          ? {
+              game: null,
+              // The count on the piece they threaten, from the player's side.
+              best: exchangeDto(
+                lineExchange(ex.fen, ex.solutionLine, ex.sideToMove, 1, opponent(ex.sideToMove)),
+              ),
+            }
+          : {
+              game:
+                ex.playedSan && ex.replyLine
+                  ? exchangeDto(
+                      lineExchange(
+                        ex.fen,
+                        [ex.playedSan, ...ex.replyLine],
+                        opponent(ex.sideToMove),
+                      ),
+                    )
+                  : null,
+              best: exchangeDto(lineExchange(ex.fen, ex.solutionLine, ex.sideToMove)),
+            },
       nextDueAt: next.dueAt.toISOString(),
       intervalDays: next.intervalDays,
     };
@@ -276,12 +306,30 @@ function yourMove(
   };
 }
 
+/** The verdict on a try at a threat exercise: it is their threat, or it isn't. */
+function threatMove(
+  san: string,
+  moveUci: string | null,
+  grade: 'best' | 'acceptable' | 'incorrect',
+): AttemptResponse['yourMove'] {
+  if (!moveUci) return null;
+  if (grade !== 'incorrect')
+    return { kind: 'best', san, text: `${san}: yes, that is their threat.`, exchange: null };
+  return {
+    kind: 'misses',
+    san,
+    text: `${san}: that doesn't win anything for them. Look at what your pieces leave loose.`,
+    exchange: null,
+  };
+}
+
 type ExerciseRow = NonNullable<Awaited<ReturnType<typeof exerciseWithAttempts>>>;
 
 /** An exercise as shown before answering: no solution. */
 function exerciseDto(ex: ExerciseRow): ExerciseDto {
   return {
     id: ex.id,
+    kind: ex.kind,
     fen: ex.fen,
     sideToMove: ex.sideToMove,
     prompt: ex.prompt,

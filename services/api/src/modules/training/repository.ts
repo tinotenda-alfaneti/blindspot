@@ -3,6 +3,7 @@ import type { DB } from '@blindspot/db';
 
 const exerciseColumns = [
   'exercises.id',
+  'exercises.kind',
   'exercises.fen',
   'exercises.sideToMove',
   'exercises.prompt',
@@ -110,6 +111,7 @@ export async function listExercises(db: DB, userId: string) {
   return exercisesWithCards(db, userId)
     .select([
       'exercises.id',
+      'exercises.kind',
       'exercises.category',
       'exercises.gameId',
       'exercises.ply',

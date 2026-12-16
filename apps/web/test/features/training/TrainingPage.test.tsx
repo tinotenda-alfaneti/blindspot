@@ -10,13 +10,20 @@ vi.mock('../../../src/components/Board', () => ({
     onMove,
     interactive,
     hint,
+    orientation,
   }: {
+    orientation?: string;
     fen?: string;
     onMove?: (uci: string) => void;
     interactive?: boolean;
     hint?: string | null;
   }) => (
-    <div data-hint={hint ?? ''} data-fen={fen ?? ''} data-testid="board">
+    <div
+      data-hint={hint ?? ''}
+      data-fen={fen ?? ''}
+      data-orientation={orientation ?? ''}
+      data-testid="board"
+    >
       {['d2d3', 'c4f7', 'h5e5'].map((u) => (
         <button key={u} disabled={!interactive} onClick={() => onMove?.(u)}>
           play {u}
@@ -28,6 +35,7 @@ vi.mock('../../../src/components/Board', () => ({
 
 const exercise = {
   id: '11111111-1111-1111-1111-111111111111',
+  kind: 'move',
   fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 2 3',
   sideToMove: 'white',
   prompt: 'There is a forced checkmate. Find the first move.',
@@ -54,6 +62,7 @@ function mockApi(next: unknown) {
             exercises: [
               {
                 id: exercise.id,
+                kind: 'move',
                 category: 'missed_mate',
                 tactic: null,
                 gameId: 'g1',
@@ -69,6 +78,7 @@ function mockApi(next: unknown) {
               },
               {
                 id: '22222222-2222-2222-2222-222222222222',
+                kind: 'move',
                 category: 'hanging_piece',
                 tactic: null,
                 gameId: 'g2',
@@ -249,6 +259,30 @@ describe('TrainingPage', () => {
     expect(screen.getByTestId('board').dataset.fen).not.toBe(exercise.fen);
     fireEvent.click(screen.getByRole('button', { name: 'Back to the puzzle position' }));
     expect(screen.getByTestId('board').dataset.fen).toBe(exercise.fen);
+  });
+
+  it('asks for their threat on a threat exercise, with the board on your side', async () => {
+    mockApi({
+      exercise: {
+        ...exercise,
+        kind: 'threat',
+        category: 'their_threat',
+        fen: '4k3/8/1b6/8/3N4/8/7P/7K b - - 0 1',
+        sideToMove: 'black',
+        movesToFind: 1,
+      },
+      dueCount: 1,
+      nextDueAt: null,
+      session: { reviews: 0, newLeft: 1, backlog: 0, newPerDay: 10, focus: [] },
+    });
+    renderPage();
+    expect(
+      await screen.findByText('Before your move: what does Black threaten? Play their move.'),
+    ).toBeTruthy();
+    expect(screen.getByTestId('board').dataset.orientation).toBe('white');
+    fireEvent.click(screen.getByText('Show solution'));
+    expect(await screen.findByText(/Their threat:/)).toBeTruthy();
+    expect(screen.queryByText(/Best was/)).toBeNull();
   });
 
   it('shows an empty state when nothing is due', async () => {

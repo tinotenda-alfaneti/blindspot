@@ -173,3 +173,11 @@ Training: all exercises (16 Dec). Training has two tabs, Today and All exercises
 Training list type filter (16 Dec): the native select is now a small menu like Load games (button with chevron, a count per type, scrollable past 320 px). useDismiss moved to lib/useDismiss.ts. Phones: form fields use 16 px text, because iPhone Safari zooms the page in when a field under 16 px gets focus and stays zoomed (the user saw the header grow after picking a type).
 
 Phone top bar fix (16 Dec): on phones the app grid (min-height 100vh, one column) had no row sizes, so a page shorter than the screen (a filtered exercise list of one) shared the spare height with the top bar, which grew to ~246 px (seen on the user's Android phone; not zoom). Now grid-template-rows: auto minmax(0, 1fr). Checked at 393×760: the top bar stays 54 px on the filtered list, Home, Progress and Settings. The earlier iOS-zoom guess (16 px fields) stays: harmless and correct for iPhones.
+
+## Find their threat (Heisman's first question)
+
+- [x] New exercise kind 'threat' (migration 0017: `exercises.kind`, unique on game, ply, kind). Built from a mistake where the threat was already on the board before the player's move (turn passed: a mate in one, or a capture netting at least the rating's minMaterial after recaptures) and the opponent's best reply was that threat. The board shows the opponent to move, oriented from the player's side; the player plays the threat. Scan hint counts their checks and captures; feedback says "Their threat" with the count on the piece. Ranks in the daily queue by its mistake's category. CLASSIFIER_VERSION 9. Real data: 7 from 228 mistakes. 244 tests pass.
+- [x] CI pulls postgres, buildkit and the base images from the ECR Public mirror (Docker Hub refused the runners).
+- Research reports (kept out of git): `reports/Evidence based chess training.md`, `reports/Grandmaster coaching advice for improvers.md`. Both point next to expanding review intervals, then a two-sided safety step in the hints.
+
+**Next step:** threat exercises are built and checked but not yet committed or pushed (waiting for approval). Candidate next builds from the reports: expanding review intervals (replacing every-day reviews), then a "beginner's eyes" safety step before the verdict.

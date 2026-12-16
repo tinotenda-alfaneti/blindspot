@@ -9,6 +9,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   missed_win: 'Missed win',
   allowed_tactic: 'Allowed tactic',
   missed_trade: 'Missed trade',
+  their_threat: 'Their threat',
   endgame_technique: 'Endgame technique',
   king_safety: 'King safety',
   unclassified: 'Positional',

@@ -80,9 +80,12 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
       .selectFrom('exercises')
       .innerJoin('trainingCards', 'trainingCards.exerciseId', 'exercises.id')
       .innerJoin('games', 'games.id', 'exercises.gameId')
+      .leftJoin('mistakes', 'mistakes.id', 'exercises.mistakeId')
       .select([
         'exercises.id',
         'exercises.category',
+        // A threat exercise ranks by the mistake it came from (e.g. a hanging piece).
+        'mistakes.category as mistakeCategory',
         'exercises.difficulty',
         'trainingCards.dueAt',
         'games.playedAt',
@@ -112,7 +115,7 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
   return planSession(
     cards.map((c) => ({
       id: c.id,
-      category: c.category,
+      category: c.mistakeCategory ?? c.category,
       difficulty: c.difficulty,
       dueAt: new Date(c.dueAt),
       attempts: Number(c.attempts ?? 0),
