@@ -23,6 +23,7 @@ const paths: Record<string, string> = {
   reload: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   check: 'M4 12l5 5L20 6',
+  chevron: 'M6 9l6 6 6-6',
   clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   plan: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14l2 2 4-4',

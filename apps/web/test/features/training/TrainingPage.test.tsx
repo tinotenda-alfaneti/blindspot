@@ -67,6 +67,21 @@ function mockApi(next: unknown) {
                 lastAttemptAt: new Date().toISOString(),
                 dueAt: new Date(Date.now() + 86_400_000).toISOString(),
               },
+              {
+                id: '22222222-2222-2222-2222-222222222222',
+                category: 'hanging_piece',
+                tactic: null,
+                gameId: 'g2',
+                gameName: 'rival vs me - 021226',
+                playedAt: null,
+                moveNumber: 10,
+                sideToMove: 'black',
+                attempts: 0,
+                correct: 0,
+                lastGrade: null,
+                lastAttemptAt: null,
+                dueAt: new Date().toISOString(),
+              },
             ],
           }),
         );
@@ -272,6 +287,16 @@ describe('TrainingPage', () => {
     expect(screen.getByText(/3\/4 solved/)).toBeTruthy();
     expect(screen.getByText(/last missed/)).toBeTruthy();
     expect(screen.getByText(/^Next /)).toBeTruthy();
+    expect(screen.getByText('Move 10, Black to move')).toBeTruthy();
+
+    // The type filter is a small menu, with a count per type.
+    fireEvent.click(screen.getByRole('button', { name: 'All types' }));
+    const hanging = screen.getByRole('menuitemradio', { name: /^Hanging piece/ });
+    fireEvent.click(hanging);
+    expect(screen.queryByText('Move 3, White to move')).toBeNull();
+    expect(screen.getByText('Move 10, Black to move')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hanging piece' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /^All types/ }));
 
     fireEvent.click(screen.getByText('me vs rival - 011226'));
     expect(await screen.findByText('White to move. What would you play?')).toBeTruthy();

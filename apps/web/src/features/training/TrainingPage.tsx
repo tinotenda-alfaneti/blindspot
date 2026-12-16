@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { fenAfterUci, replaySan } from '@blindspot/chess-domain';
@@ -13,6 +13,7 @@ import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
 import { api } from '../../lib/api';
+import { useDismiss } from '../../lib/useDismiss';
 import { formatDate } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 
@@ -124,6 +125,64 @@ function ChosenExercise({ id, onBack }: { id: string; onBack: () => void }) {
   );
 }
 
+/** The type filter: a small menu like Load games, scrollable when there are many types. */
+function TypeFilter({
+  types,
+  counts,
+  value,
+  onChange,
+}: {
+  types: string[];
+  /** Category of every exercise, to show how many each type has. */
+  counts: string[];
+  value: string;
+  onChange: (t: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, box);
+  const options: [string, string, number][] = [
+    ['', 'All types', counts.length],
+    ...types.map((t): [string, string, number] => [
+      t,
+      categoryLabel(t),
+      counts.filter((c) => c === t).length,
+    ]),
+  ];
+  return (
+    <div className="popover-anchor" ref={box}>
+      <button
+        className="button secondary type-filter"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {value ? categoryLabel(value) : 'All types'} <Icon name="chevron" size={14} />
+      </button>
+      {open && (
+        <div className="popover card menu type-menu" role="menu" aria-label="Exercise type">
+          {options.map(([t, label, n]) => (
+            <button
+              key={t || 'all'}
+              role="menuitemradio"
+              aria-checked={value === t}
+              className={value === t ? 'menu-item active' : 'menu-item'}
+              onClick={() => {
+                onChange(t);
+                setOpen(false);
+              }}
+            >
+              <span>{label}</span>
+              <span className="muted">{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** "New", "Due today" or the next review date. */
 function nextLabel(e: ExerciseListItem, now: number): { text: string; tone: string } {
   if (e.attempts === 0) return { text: 'New', tone: 'new' };
@@ -154,14 +213,12 @@ function ExerciseList({ onOpen }: { onOpen: (id: string) => void }) {
           All exercises <span className="muted">({shown.length})</span>
         </h2>
         {types.length > 1 && (
-          <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">All types</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {categoryLabel(t)}
-              </option>
-            ))}
-          </select>
+          <TypeFilter
+            types={types}
+            counts={data.exercises.map((e) => e.category)}
+            value={type}
+            onChange={setType}
+          />
         )}
       </div>
       {shown.length === 0 ? (

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { SyncResponse, SyncSource } from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
 import { api } from '../../lib/api';
+import { useDismiss } from '../../lib/useDismiss';
 import { ImportPanel } from './ImportPanel';
 import { AnalyseNew } from './AnalyseNew';
 
@@ -25,23 +26,6 @@ export function syncSummary(r: SyncResponse): string {
   if (r.failed) parts.push(`${r.failed} could not be read`);
   if (r.queuedForAnalysis) parts.push(`${r.queuedForAnalysis} queued for analysis`);
   return `${parts.join(', ')}.`;
-}
-
-/** Close a popup on a click outside `ref` or on Escape. */
-function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) close();
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, close, ref]);
 }
 
 /**

@@ -2647,3 +2647,52 @@ textarea {
     order: 2;
   }
 }
+
+/* Training list: the type filter, a small menu like Load games. */
+.button.type-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: calc(0.4rem - 1px) calc(0.8rem - 1px);
+  font-size: 0.85rem;
+}
+.type-filter[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.type-filter svg {
+  transition: transform 0.2s var(--ease);
+}
+.popover.type-menu {
+  width: 230px;
+  max-height: min(320px, 60vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.type-menu .menu-item {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.88rem;
+}
+.type-menu .menu-item.active {
+  background: rgb(129 182 76 / 0.16);
+  color: #fff;
+  font-weight: 600;
+}
+.card-head > .popover-anchor {
+  margin-left: auto;
+}
+
+/* iPhone Safari zooms the whole page in when a field with text under 16px gets focus, and
+   stays zoomed (the header and everything else look too big). Phones get 16px fields. */
+@media (max-width: 600px) {
+  textarea,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    font-size: 16px;
+  }
+}
