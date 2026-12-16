@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { fenAfterUci, replaySan } from '@blindspot/chess-domain';
 import type {
   AttemptResponse,
   ExchangeDto,
   ExerciseDto,
+  ExerciseListItem,
   PuzzleHintResponse,
 } from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
@@ -16,6 +17,47 @@ import { formatDate } from '../../lib/format';
 import { categoryLabel } from '../../lib/labels';
 
 export function TrainingPage() {
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('exercise');
+  const view = openId || params.get('view') === 'all' ? 'all' : 'today';
+  const showList = () => setParams({ view: 'all' });
+
+  return (
+    <section>
+      <div className="page-head">
+        <h1>Training</h1>
+        <div className="segmented" role="tablist" aria-label="Training">
+          <button
+            role="tab"
+            aria-selected={view === 'today'}
+            className={view === 'today' ? 'active' : ''}
+            onClick={() => setParams({})}
+          >
+            Today
+          </button>
+          <button
+            role="tab"
+            aria-selected={view === 'all'}
+            className={view === 'all' ? 'active' : ''}
+            onClick={showList}
+          >
+            All exercises
+          </button>
+        </div>
+      </div>
+      {openId ? (
+        <ChosenExercise id={openId} onBack={showList} />
+      ) : view === 'all' ? (
+        <ExerciseList onOpen={(id) => setParams({ exercise: id })} />
+      ) : (
+        <TodaySession />
+      )}
+    </section>
+  );
+}
+
+/** Today's session: due reviews first, then today's new exercises. */
+function TodaySession() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['training', 'next'],
     queryFn: api.trainingNext,
@@ -25,46 +67,149 @@ export function TrainingPage() {
   if (isPending) return <p className="muted">Loading…</p>;
   if (isError) return <p className="error">{error.message}</p>;
 
-  return (
-    <section>
-      <div className="page-head">
-        <h1>Training</h1>
+  return data.exercise ? (
+    // Keyed by exercise so each one starts with fresh state and timer.
+    <Exercise
+      key={data.exercise.id}
+      exercise={data.exercise}
+      focusRank={data.session.focus.indexOf(data.exercise.category)}
+    />
+  ) : (
+    <div className="card empty">
+      <div className="empty-icon">
+        <Icon name="check" size={28} />
       </div>
-      {data.exercise ? (
-        // Keyed by exercise so each one starts with fresh state and timer.
-        <Exercise
-          key={data.exercise.id}
-          exercise={data.exercise}
-          focusRank={data.session.focus.indexOf(data.exercise.category)}
-        />
+      <h2>{data.session.backlog > 0 ? "Today's session is done" : 'All caught up'}</h2>
+      {data.session.backlog > 0 ? (
+        <p>
+          Good work. {Math.min(data.session.newPerDay, data.session.backlog)} new exercises come in
+          tomorrow, starting with your biggest weaknesses. Want more each day? Change the daily
+          number in <Link to="/settings">Settings</Link>.
+        </p>
       ) : (
-        <div className="card empty">
-          <div className="empty-icon">
-            <Icon name="check" size={28} />
-          </div>
-          <h2>{data.session.backlog > 0 ? "Today's session is done" : 'All caught up'}</h2>
-          {data.session.backlog > 0 ? (
-            <p>
-              Good work. {Math.min(data.session.newPerDay, data.session.backlog)} new exercises come
-              in tomorrow, starting with your biggest weaknesses. Want more each day? Change the
-              daily number in <Link to="/settings">Settings</Link>.
-            </p>
-          ) : (
-            <p>No exercises are due right now.</p>
-          )}
-          <p className="muted">
-            {data.nextDueAt
-              ? `Next review: ${formatDate(data.nextDueAt)}.`
-              : 'Exercises are created from mistakes in your analysed games.'}{' '}
-            {data.session.backlog === 0 && (
-              <>
-                <Link to="/games">Import or analyse games</Link> to get more.
-              </>
-            )}
-          </p>
-        </div>
+        <p>No exercises are due right now.</p>
       )}
-    </section>
+      <p className="muted">
+        {data.nextDueAt
+          ? `Next review: ${formatDate(data.nextDueAt)}.`
+          : 'Exercises are created from mistakes in your analysed games.'}{' '}
+        {data.session.backlog === 0 && (
+          <>
+            <Link to="/games">Import or analyse games</Link> to get more.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** One exercise picked from the list, practised now; Next goes back to the list. */
+function ChosenExercise({ id, onBack }: { id: string; onBack: () => void }) {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ['training', 'exercise', id],
+    queryFn: () => api.trainingExercise(id),
+    refetchOnWindowFocus: false,
+  });
+  if (isPending) return <p className="muted">Loading…</p>;
+  if (isError) return <p className="error">{error.message}</p>;
+  return (
+    <>
+      <p className="back-link">
+        <button className="link-button" onClick={onBack}>
+          ← All exercises
+        </button>
+      </p>
+      <Exercise key={data.id} exercise={data} focusRank={-1} onNext={onBack} />
+    </>
+  );
+}
+
+/** "New", "Due today" or the next review date. */
+function nextLabel(e: ExerciseListItem, now: number): { text: string; tone: string } {
+  if (e.attempts === 0) return { text: 'New', tone: 'new' };
+  if (new Date(e.dueAt).getTime() <= now) return { text: 'Due today', tone: 'due' };
+  return { text: `Next ${formatDate(e.dueAt)}`, tone: 'later' };
+}
+
+/** Every exercise in training, newest game first, filterable by type. */
+function ExerciseList({ onOpen }: { onOpen: (id: string) => void }) {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ['training', 'exercises'],
+    queryFn: api.trainingExercises,
+  });
+  const [type, setType] = useState('');
+  const [now] = useState(() => Date.now());
+  if (isPending) return <p className="muted">Loading…</p>;
+  if (isError) return <p className="error">{error.message}</p>;
+
+  const types = [...new Set(data.exercises.map((e) => e.category))].sort((a, b) =>
+    categoryLabel(a).localeCompare(categoryLabel(b)),
+  );
+  const shown = type ? data.exercises.filter((e) => e.category === type) : data.exercises;
+
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h2>
+          All exercises <span className="muted">({shown.length})</span>
+        </h2>
+        {types.length > 1 && (
+          <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="">All types</option>
+            {types.map((t) => (
+              <option key={t} value={t}>
+                {categoryLabel(t)}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {shown.length === 0 ? (
+        <p className="muted">
+          No exercises yet. They are made from mistakes in your analysed games.
+        </p>
+      ) : (
+        <ul className="exercise-list">
+          {shown.map((e) => {
+            const next = nextLabel(e, now);
+            return (
+              <li key={e.id}>
+                <button className="exercise-row" onClick={() => onOpen(e.id)}>
+                  <span className="ex-game">
+                    <strong>{e.gameName}</strong>
+                    <span className="muted small">
+                      Move {e.moveNumber}, {e.sideToMove === 'white' ? 'White' : 'Black'} to move
+                    </span>
+                  </span>
+                  <span className="ex-type">
+                    <span className="chip">{categoryLabel(e.category)}</span>
+                    {e.tactic && <span className="chip tactic-chip">{e.tactic}</span>}
+                  </span>
+                  <span className="ex-record">
+                    {e.attempts === 0 ? (
+                      <span className="muted">Not tried</span>
+                    ) : (
+                      <>
+                        {e.correct}/{e.attempts} solved
+                        {e.lastGrade && (
+                          <span
+                            className={`last-grade ${e.lastGrade === 'incorrect' ? 'bad' : 'good'}`}
+                            title="Last attempt"
+                          >
+                            {e.lastGrade === 'incorrect' ? ' · last missed' : ' · last solved'}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </span>
+                  <span className={`ex-next ${next.tone}`}>{next.text}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -78,7 +223,16 @@ interface Shown {
 
 const RANK = ['biggest', 'second biggest', 'third biggest'];
 
-function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: number }) {
+function Exercise({
+  exercise,
+  focusRank,
+  onNext,
+}: {
+  exercise: ExerciseDto;
+  focusRank: number;
+  /** After the feedback: by default the next exercise of today's session. */
+  onNext?: () => void;
+}) {
   const qc = useQueryClient();
   const [started] = useState(() => Date.now());
   // Correct player moves so far, and every move on the board (player + replies).
@@ -107,9 +261,16 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const [step, setStep] = useState<number | null>(null);
   const attempt = useMutation({
     mutationFn: api.submitAttempt,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: ['training', 'exercises'] });
+      // A chosen exercise is rescheduled too, so today's session may change. (In the session
+      // itself, Next refreshes it: refreshing now would replace the feedback.)
+      if (onNext) void qc.invalidateQueries({ queryKey: ['training', 'next'] });
+    },
   });
   const result = attempt.data;
+  const root = useFitBoard();
 
   const currentFen = shown.at(-1)?.fen ?? exercise.fen;
   const solution = useMemo(
@@ -198,7 +359,7 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
 
   return (
-    <div className={!outcome && (scan || hintSan) ? 'exercise has-hint' : 'exercise'}>
+    <div className="exercise" ref={root}>
       <div className="exercise-head">
         {/* Neutral on purpose: no hint of what kind of problem it is, as in a real game.
             The mistake type is shown in the feedback afterwards. */}
@@ -274,7 +435,8 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
           helped={retries > 0 || hints > 0}
           step={step}
           setStep={setStep}
-          onNext={() => void qc.invalidateQueries({ queryKey: ['training', 'next'] })}
+          onNext={onNext ?? (() => void qc.invalidateQueries({ queryKey: ['training', 'next'] }))}
+          nextText={onNext ? 'Back to the list' : 'Next exercise'}
         />
       )}
     </div>
@@ -283,6 +445,45 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
 
 /** The hint button names the next step: the scan, then the piece, then the move. */
 const HINT_LABELS = ['Hint: scan', 'Hint: piece', 'Hint: move'];
+
+/** Smallest board worth showing; below this the page scrolls instead. */
+const MIN_BOARD = 240;
+
+/**
+ * Size the board (--board on the exercise) to the space left in the window below everything
+ * above it: the tabs, the question and any hint. Re-measures when that content or the window
+ * changes size, so a long hint on a small phone shrinks the board instead of pushing it off
+ * screen.
+ */
+function useFitBoard() {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    const head = el?.querySelector<HTMLElement>('.exercise-head');
+    const board = el?.querySelector<HTMLElement>('.board-wrap');
+    if (!el || !head || !board) return;
+    const fit = () => {
+      // The visible height: on phones this leaves out the browser's address bar.
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      const top = board.getBoundingClientRect().top + window.scrollY;
+      const room = Math.floor(height - top - 16);
+      const size = Math.max(MIN_BOARD, Math.min(600, el.clientWidth, room));
+      el.style.setProperty('--board', `${size}px`);
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    ro?.observe(head);
+    ro?.observe(el);
+    window.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
+  }, []);
+  return root;
+}
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -304,6 +505,7 @@ function Feedback({
   step,
   setStep,
   onNext,
+  nextText,
 }: {
   category: string;
   focusRank: number;
@@ -315,6 +517,7 @@ function Feedback({
   step: number | null;
   setStep: (n: number) => void;
   onNext: () => void;
+  nextText: string;
 }) {
   const solved = outcome.kind === 'solved';
   return (
@@ -371,7 +574,7 @@ function Feedback({
       </p>
       <div className="row">
         <button className="button" onClick={onNext} autoFocus>
-          Next exercise
+          {nextText}
         </button>
         <span className="muted">
           Next review in {result.intervalDays} day{result.intervalDays === 1 ? '' : 's'}.

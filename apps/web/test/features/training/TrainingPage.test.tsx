@@ -48,6 +48,30 @@ function mockApi(next: unknown) {
     vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (url.endsWith('/training/next')) return new Response(JSON.stringify(next));
+      if (url.endsWith('/training/exercises'))
+        return new Response(
+          JSON.stringify({
+            exercises: [
+              {
+                id: exercise.id,
+                category: 'missed_mate',
+                tactic: null,
+                gameId: 'g1',
+                gameName: 'me vs rival - 011226',
+                playedAt: null,
+                moveNumber: 3,
+                sideToMove: 'white',
+                attempts: 4,
+                correct: 3,
+                lastGrade: 'incorrect',
+                lastAttemptAt: new Date().toISOString(),
+                dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+              },
+            ],
+          }),
+        );
+      if (url.endsWith(`/training/exercises/${exercise.id}`))
+        return new Response(JSON.stringify({ ...exercise, seenBefore: true }));
       if (url.includes('/hint')) {
         const level = Number(new URL(url, 'http://x').searchParams.get('level'));
         return new Response(
@@ -233,5 +257,27 @@ describe('TrainingPage', () => {
     renderPage();
     expect(await screen.findByText("Today's session is done")).toBeTruthy();
     expect(screen.getByText(/10 new exercises come in tomorrow/)).toBeTruthy();
+  });
+
+  it('lists all exercises and opens one from the list', async () => {
+    const calls = mockApi({
+      exercise: null,
+      dueCount: 0,
+      nextDueAt: null,
+      session: { reviews: 0, newLeft: 0, backlog: 0, newPerDay: 10, focus: [] },
+    });
+    renderPage();
+    fireEvent.click(await screen.findByRole('tab', { name: 'All exercises' }));
+    expect(await screen.findByText('Move 3, White to move')).toBeTruthy();
+    expect(screen.getByText(/3\/4 solved/)).toBeTruthy();
+    expect(screen.getByText(/last missed/)).toBeTruthy();
+    expect(screen.getByText(/^Next /)).toBeTruthy();
+
+    fireEvent.click(screen.getByText('me vs rival - 011226'));
+    expect(await screen.findByText('White to move. What would you play?')).toBeTruthy();
+    expect(screen.getByText('Review')).toBeTruthy();
+    expect(calls.some((c) => c.url.endsWith(`/training/exercises/${exercise.id}`))).toBe(true);
+    fireEvent.click(screen.getByText('← All exercises'));
+    expect(await screen.findByText('Move 3, White to move')).toBeTruthy();
   });
 });

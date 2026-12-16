@@ -24,6 +24,30 @@ export const ExerciseDto = z.object({
 });
 export type ExerciseDto = z.infer<typeof ExerciseDto>;
 
+/** One exercise in the full list on the Training page. */
+export const ExerciseListItem = z.object({
+  id: z.string(),
+  category: z.string(),
+  /** The tactic by name, when the board shows one. */
+  tactic: z.string().nullable(),
+  gameId: z.string(),
+  gameName: z.string(),
+  playedAt: z.string().nullable(),
+  /** Full move number and side, e.g. 23 and white. */
+  moveNumber: z.number().int(),
+  sideToMove: Side,
+  attempts: z.number().int(),
+  /** Attempts graded best or acceptable. */
+  correct: z.number().int(),
+  lastGrade: z.enum(['best', 'acceptable', 'incorrect']).nullable(),
+  lastAttemptAt: z.string().nullable(),
+  dueAt: z.string(),
+});
+export type ExerciseListItem = z.infer<typeof ExerciseListItem>;
+
+export const ExerciseListResponse = z.object({ exercises: z.array(ExerciseListItem) });
+export type ExerciseListResponse = z.infer<typeof ExerciseListResponse>;
+
 export const NextExerciseResponse = z.object({
   exercise: ExerciseDto.nullable(),
   /** Exercises left in today's session (reviews + today's new ones). */

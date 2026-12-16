@@ -14,6 +14,8 @@ import {
   HealthResponse,
   ImportResponse,
   NextExerciseResponse,
+  ExerciseDto,
+  ExerciseListResponse,
   LichessPracticeResponse,
   ReadinessResponse,
   Settings,
@@ -70,6 +72,8 @@ export const api = {
   analyse: (id: string) => request(`/games/${id}/analyse`, AnalyseResponse, { method: 'POST' }),
   analysis: (id: string) => request(`/games/${id}/analysis`, AnalysisResponse),
   trainingNext: () => request('/training/next', NextExerciseResponse),
+  trainingExercises: () => request('/training/exercises', ExerciseListResponse),
+  trainingExercise: (id: string) => request(`/training/exercises/${id}`, ExerciseDto),
   lichessPractice: () => request('/training/lichess', LichessPracticeResponse),
   submitAttempt: (a: AttemptRequest) =>
     request('/training/attempts', AttemptResponse, json('POST', a)),

@@ -2433,16 +2433,17 @@ h1,
   line-height: 1;
 }
 
-/* Training: one centred column (topic, buttons, board, then feedback), with the board sized
-   so the whole exercise fits in the window. */
+/* Training: one centred column (topic, buttons, board, then feedback). The board is sized
+   by the exercise view (--board, in px) to the space left below the header and any hint, so
+   the whole exercise fits in the window; this is the size before it measures. */
 .exercise {
-  --board: min(600px, calc(100vh - 15.5rem), 100%);
-  width: var(--board);
-  min-width: min(320px, 100%);
+  --board: min(600px, 100%);
+  width: min(600px, 100%);
   margin: 0 auto;
 }
 .exercise .board-wrap {
-  width: 100%;
+  width: var(--board);
+  margin: 0 auto;
 }
 .exercise > .card {
   margin-top: 1rem;
@@ -2540,32 +2541,109 @@ textarea {
   border: none;
   line-height: 1.35;
 }
-/* The scan sits above the board: shrink the board so the exercise still fits the window. */
-.exercise.has-hint {
-  --board: min(600px, calc(100vh - 22rem), 100%);
-}
-/* Phones: size by the visible height (dvh leaves out the browser's address bar), and leave
-   room for the hint, which sits above the board. */
-@supports (height: 100dvh) {
-  .exercise {
-    --board: min(600px, calc(100dvh - 15.5rem), 100%);
-  }
-  .exercise.has-hint {
-    --board: min(600px, calc(100dvh - 22rem), 100%);
-  }
-}
 @media (max-width: 600px) {
   .cctv-hint {
     font-size: 0.85rem;
     padding: 0.45rem 0.7rem;
   }
-  .exercise.has-hint {
-    --board: min(100%, calc(100vh - 31rem));
-    min-width: 0;
+}
+
+/* Training: the list of all exercises. */
+.back-link {
+  margin: 0 0 0.6rem;
+}
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+.exercise-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.exercise-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.7rem 0.5rem;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.exercise-list li:last-child .exercise-row {
+  border-bottom: none;
+}
+.exercise-row:hover,
+.exercise-row:focus-visible {
+  background: rgb(129 182 76 / 0.08);
+}
+.ex-game {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.ex-game strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.ex-record {
+  font-size: 0.9rem;
+}
+.last-grade.good {
+  color: var(--accent);
+}
+.last-grade.bad {
+  color: var(--bad);
+}
+.ex-next {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ex-next.due {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ex-next.new {
+  color: #8fb8f0;
+  font-weight: 600;
+}
+/* Phones: game and date on the first line, type and record below. */
+@media (max-width: 600px) {
+  .exercise-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  @supports (height: 100dvh) {
-    .exercise.has-hint {
-      --board: min(100%, calc(100dvh - 31rem));
-    }
+  .ex-type {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .ex-record {
+    grid-column: 1 / -1;
+    order: 4;
+  }
+  .ex-next {
+    order: 2;
   }
 }

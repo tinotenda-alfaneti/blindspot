@@ -104,3 +104,38 @@ export async function history(db: DB, userId: string, limit: number) {
     .limit(limit)
     .execute();
 }
+
+/** Every exercise in training (it has a card), with its attempt record, newest game first. */
+export async function listExercises(db: DB, userId: string) {
+  return exercisesWithCards(db, userId)
+    .select([
+      'exercises.id',
+      'exercises.category',
+      'exercises.gameId',
+      'exercises.ply',
+      'exercises.sideToMove',
+      'games.white',
+      'games.black',
+      'games.playedAt',
+      'games.playerColor',
+      'trainingCards.dueAt',
+      sql<string | null>`mistakes.evidence->>'motif'`.as('motif'),
+      sql<string>`(select count(*) from exercise_attempts a where a.exercise_id = exercises.id)`.as(
+        'attempts',
+      ),
+      sql<string>`(select count(*) from exercise_attempts a where a.exercise_id = exercises.id and a.grade <> 'incorrect')`.as(
+        'correct',
+      ),
+      sql<
+        string | null
+      >`(select a.grade from exercise_attempts a where a.exercise_id = exercises.id order by a.created_at desc limit 1)`.as(
+        'lastGrade',
+      ),
+      sql<Date | null>`(select max(a.created_at) from exercise_attempts a where a.exercise_id = exercises.id)`.as(
+        'lastAttemptAt',
+      ),
+    ])
+    .orderBy(sql`games.played_at desc nulls last`)
+    .orderBy('exercises.ply')
+    .execute();
+}

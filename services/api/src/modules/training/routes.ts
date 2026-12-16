@@ -32,6 +32,9 @@ import {
   type NextExerciseResponse,
   type LichessPracticeResponse,
   type ExchangeDto,
+  type ExerciseDto,
+  type ExerciseListItem,
+  type ExerciseListResponse,
 } from '@blindspot/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { HttpError, notFound, validate } from '../../http.js';
@@ -41,6 +44,7 @@ import {
   exerciseForAttempt,
   gameMoveSan,
   history,
+  listExercises,
 } from './repository.js';
 import { loadSession, recentGameIds } from './queue.js';
 import { getSettings } from '../settings/repository.js';
@@ -66,22 +70,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
     const first = session.order[0];
     const ex = first ? await exerciseWithAttempts(db, LOCAL_USER_ID, first.id) : undefined;
     return {
-      exercise: ex
-        ? {
-            id: ex.id,
-            fen: ex.fen,
-            sideToMove: ex.sideToMove,
-            prompt: ex.prompt,
-            category: ex.category,
-            difficulty: ex.difficulty,
-            gameId: ex.gameId,
-            ply: ex.ply,
-            gameName: gameName(ex.white, ex.black, ex.playedAt, ex.playerColor),
-            playedAt: ex.playedAt?.toISOString() ?? null,
-            seenBefore: Number(ex.attempts ?? 0) > 0,
-            movesToFind: playerMoveCount(puzzleLine(ex.fen, ex.solutionLine)),
-          }
-        : null,
+      exercise: ex ? exerciseDto(ex) : null,
       dueCount: session.order.length,
       // When today's session is done, the next thing due is tomorrow's new exercises
       // (if any are waiting) or the next scheduled review.
@@ -94,6 +83,37 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
         focus: session.focus.slice(0, 3),
       },
     };
+  });
+
+  // Every exercise in training, for the list on the Training page.
+  app.get('/training/exercises', async (): Promise<ExerciseListResponse> => {
+    const rows = await listExercises(db, LOCAL_USER_ID);
+    return {
+      exercises: rows.map((r) => ({
+        id: r.id,
+        category: r.category,
+        tactic: motifLabel(r.motif),
+        gameId: r.gameId,
+        gameName: gameName(r.white, r.black, r.playedAt, r.playerColor),
+        playedAt: r.playedAt?.toISOString() ?? null,
+        // The exercise position is before the move at `ply` (ply 1 = White's first move).
+        moveNumber: Math.ceil(r.ply / 2),
+        sideToMove: r.sideToMove,
+        attempts: Number(r.attempts),
+        correct: Number(r.correct),
+        lastGrade: (r.lastGrade as ExerciseListItem['lastGrade']) ?? null,
+        lastAttemptAt: r.lastAttemptAt ? new Date(r.lastAttemptAt).toISOString() : null,
+        dueAt: r.dueAt.toISOString(),
+      })),
+    };
+  });
+
+  // One exercise chosen from the list, to practise now (no solution in it).
+  app.get('/training/exercises/:id', async (req): Promise<ExerciseDto> => {
+    const { id } = validate(IdParams, req.params);
+    const ex = await exerciseWithAttempts(db, LOCAL_USER_ID, id);
+    if (!ex) throw notFound('Exercise');
+    return exerciseDto(ex);
   });
 
   const puzzleFor = async (id: string) => {
@@ -253,5 +273,25 @@ function yourMove(
     san: v.san,
     text: verdictText(v, ex.severity),
     exchange: exchangeDto(v.exchange ?? null),
+  };
+}
+
+type ExerciseRow = NonNullable<Awaited<ReturnType<typeof exerciseWithAttempts>>>;
+
+/** An exercise as shown before answering: no solution. */
+function exerciseDto(ex: ExerciseRow): ExerciseDto {
+  return {
+    id: ex.id,
+    fen: ex.fen,
+    sideToMove: ex.sideToMove,
+    prompt: ex.prompt,
+    category: ex.category,
+    difficulty: ex.difficulty,
+    gameId: ex.gameId,
+    ply: ex.ply,
+    gameName: gameName(ex.white, ex.black, ex.playedAt, ex.playerColor),
+    playedAt: ex.playedAt?.toISOString() ?? null,
+    seenBefore: Number(ex.attempts ?? 0) > 0,
+    movesToFind: playerMoveCount(puzzleLine(ex.fen, ex.solutionLine)),
   };
 }

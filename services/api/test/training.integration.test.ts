@@ -159,6 +159,37 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect(noMove.statusCode).toBe(400);
   });
 
+  it('lists every exercise with its record, and opens one without its solution', async () => {
+    const list = async () => (await app.inject('/api/v1/training/exercises')).json();
+    expect((await list()).exercises).toEqual([
+      expect.objectContaining({
+        id: exerciseId,
+        category: 'missed_mate',
+        gameName: 'Me vs rival',
+        moveNumber: 3,
+        sideToMove: 'white',
+        attempts: 0,
+        correct: 0,
+        lastGrade: null,
+      }),
+    ]);
+    await attempt('d2d3');
+    await attempt('h5f7');
+    expect((await list()).exercises[0]).toMatchObject({
+      attempts: 2,
+      correct: 1,
+      lastGrade: 'best',
+    });
+
+    const one = await app.inject(`/api/v1/training/exercises/${exerciseId}`);
+    expect(one.json()).toMatchObject({ id: exerciseId, fen: FEN, seenBefore: true });
+    expect(one.body).not.toContain('Qxf7');
+    const missing = await app.inject(
+      '/api/v1/training/exercises/00000000-0000-0000-0000-00000000dead',
+    );
+    expect(missing.statusCode).toBe(404);
+  });
+
   it('rejects illegal moves and unknown exercises', async () => {
     const illegal = await attempt('h5h8');
     expect(illegal.statusCode).toBe(400);
