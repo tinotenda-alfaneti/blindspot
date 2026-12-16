@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPuzzle, playerMoveCount, puzzleHint, puzzleLine } from '../src/puzzle.js';
+import { checkPuzzle, playerMoveCount, puzzleHintStep, puzzleLine } from '../src/puzzle.js';
 
 const FORK = 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1';
 const fork = {
@@ -81,8 +81,8 @@ describe('checkPuzzle', () => {
   });
 
   it('hints the piece to move next', () => {
-    expect(puzzleHint(fork, 0)).toBe('b5');
-    expect(puzzleHint(fork, 1)).toBe('c7');
-    expect(puzzleHint(fork, 2)).toBeNull();
+    expect(puzzleHintStep(fork, 0, 2).square).toBe('b5');
+    expect(puzzleHintStep(fork, 1, 2).square).toBe('c7');
+    expect(puzzleHintStep(fork, 2, 2).square).toBeNull();
   });
 });

@@ -4,7 +4,9 @@ import {
   checkPuzzle,
   gradeAttempt,
   playerMoveCount,
-  puzzleHint,
+  puzzleHintStep,
+  cctvScanLines,
+  type HintLevel,
   puzzleLine,
   sanLine,
   scheduleNext,
@@ -14,6 +16,11 @@ import {
   lichessPractice,
   lichessThemeUrl,
   themeLabel,
+  exchangeText,
+  lineExchange,
+  moveVerdict,
+  verdictText,
+  type ExchangeCount,
 } from '@blindspot/chess-domain';
 import {
   AttemptRequest,
@@ -24,6 +31,7 @@ import {
   type HistoryResponse,
   type NextExerciseResponse,
   type LichessPracticeResponse,
+  type ExchangeDto,
 } from '@blindspot/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { HttpError, notFound, validate } from '../../http.js';
@@ -38,7 +46,13 @@ import { loadSession, recentGameIds } from './queue.js';
 import { getSettings } from '../settings/repository.js';
 
 const IdParams = z.object({ id: z.guid() });
-const HintQuery = z.object({ done: z.coerce.number().int().min(0).max(20).default(0) });
+const HintQuery = z.object({
+  done: z.coerce.number().int().min(0).max(20).default(0),
+  level: z.coerce.number().int().min(1).max(3).default(1),
+});
+
+const exchangeDto = (c: ExchangeCount | null): ExchangeDto | null =>
+  c && { ...c, text: exchangeText(c) };
 
 const HistoryQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(50) });
 
@@ -100,8 +114,9 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
 
   app.get('/training/exercises/:id/hint', async (req): Promise<PuzzleHintResponse> => {
     const { id } = validate(IdParams, req.params);
-    const { done } = validate(HintQuery, req.query);
-    return { square: puzzleHint(await puzzleFor(id), done) };
+    const { done, level } = validate(HintQuery, req.query);
+    const step = puzzleHintStep(await puzzleFor(id), done, level as HintLevel);
+    return { ...step, scan: step.scan && cctvScanLines(step.scan) };
   });
 
   app.post('/training/attempts', async (req): Promise<AttemptResponse> => {
@@ -163,6 +178,16 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       explanation: ex.explanation,
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
       tactic: motifLabel(ex.motif),
+      yourMove: yourMove(ex, body.moveUci, graded.grade),
+      exchanges: {
+        game:
+          ex.playedSan && ex.replyLine
+            ? exchangeDto(
+                lineExchange(ex.fen, [ex.playedSan, ...ex.replyLine], opponent(ex.sideToMove)),
+              )
+            : null,
+        best: exchangeDto(lineExchange(ex.fen, ex.solutionLine, ex.sideToMove)),
+      },
       nextDueAt: next.dueAt.toISOString(),
       intervalDays: next.intervalDays,
     };
@@ -205,4 +230,28 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
     const rows = await history(db, LOCAL_USER_ID, limit);
     return { attempts: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) };
   });
+}
+
+const opponent = (s: 'white' | 'black') => (s === 'white' ? 'black' : 'white');
+
+/** The verdict on the player's first try (board only), with its text. */
+function yourMove(
+  ex: {
+    fen: string;
+    bestUci: string;
+    playedUci: string | null;
+    severity: string | null;
+  },
+  moveUci: string | null,
+  grade: 'best' | 'acceptable' | 'incorrect',
+): AttemptResponse['yourMove'] {
+  if (!moveUci) return null;
+  const v = moveVerdict(ex.fen, moveUci, grade, ex.bestUci, ex.playedUci);
+  if (!v) return null;
+  return {
+    kind: v.kind,
+    san: v.san,
+    text: verdictText(v, ex.severity),
+    exchange: exchangeDto(v.exchange ?? null),
+  };
 }

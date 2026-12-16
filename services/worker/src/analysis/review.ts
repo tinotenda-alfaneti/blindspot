@@ -1,6 +1,7 @@
 import {
   buildExercise,
   CLASSIFIER_VERSION,
+  playerRating,
   positionFromFen,
   positionKey,
   reviewGame,
@@ -16,7 +17,7 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
   const analysis = await db
     .selectFrom('analyses')
     .innerJoin('games', 'games.id', 'analyses.gameId')
-    .select(['analyses.gameId', 'analyses.userId', 'games.playerColor'])
+    .select(['analyses.gameId', 'analyses.userId', 'games.playerColor', 'games.headers'])
     .where('analyses.id', '=', analysisId)
     .executeTakeFirst();
   // Without knowing which side the player had, we can't say whose mistakes they are.
@@ -42,6 +43,7 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
   const mistakes = reviewGame(positions, evals, analysis.playerColor);
 
   const depths = new Map(evalRows.map((e) => [e.ply, e.depth]));
+  const rating = playerRating(analysis.headers, analysis.playerColor);
 
   await db.transaction().execute(async (trx) => {
     // The newest analysis of a game replaces the mistakes of earlier ones.
@@ -78,7 +80,12 @@ export async function storeReview(db: DB, analysisId: string): Promise<number> {
 
     for (const m of mistakes) {
       const before = evals.get(m.ply - 1);
-      const draft = before && buildExercise(m, before.lines, depths.get(m.ply - 1) ?? 0);
+      const draft =
+        before &&
+        buildExercise(m, before.lines, depths.get(m.ply - 1) ?? 0, {
+          afterLines: evals.get(m.ply)?.lines,
+          rating,
+        });
       if (!draft) continue;
       // Upsert by (game, ply): re-analysing a game refreshes the exercise but keeps its history.
       const ex = await trx

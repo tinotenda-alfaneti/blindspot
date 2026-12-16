@@ -88,17 +88,6 @@ export const AnalyticsOverview = z.object({
     days: z.array(z.object({ date: z.string(), attempts: z.number().int() })),
     streak: z.number().int(),
   }),
-  /** Your newest game in scope, for the play-one, review-one habit. */
-  lastGame: z
-    .object({
-      gameId: z.string(),
-      gameName: z.string(),
-      result: z.string(),
-      analysed: z.boolean(),
-      /** Mistakes and blunders in it. */
-      mistakes: z.number().int(),
-    })
-    .nullable(),
   insight: z
     .object({
       category: z.string(),

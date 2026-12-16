@@ -8,6 +8,8 @@ export * from './classify.js';
 export * from './explain.js';
 export * from './review.js';
 export * from './exercise.js';
+export * from './feedback.js';
+export * from './scan.js';
 export * from './training.js';
 export * from './phase.js';
 export * from './pieces.js';

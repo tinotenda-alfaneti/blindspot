@@ -287,21 +287,6 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
   }
 
   const gameById = new Map(games.map((g) => [g.id, g]));
-  // The newest game, for the play-one, review-one habit.
-  const newest = [...games].sort((a, b) => b.date.getTime() - a.date.getTime())[0];
-  let lastGame: AnalyticsOverview['lastGame'] = null;
-  if (newest) {
-    const ms = inGame(newest.id).filter(SERIOUS);
-    const p = points(newest);
-    lastGame = {
-      gameId: newest.id,
-      gameName: newest.name,
-      result: p === null ? 'unknown' : p === 1 ? 'win' : p === 0 ? 'loss' : 'draw',
-      analysed: analysedIds.has(newest.id),
-      mistakes: ms.length,
-    };
-  }
-
   const recentMistakes = [...gm]
     .filter(SERIOUS)
     .sort(
@@ -368,7 +353,6 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
       normalRate: per100(normalMistakes, normalMoves),
     },
     consistency: { days, streak },
-    lastGame,
     insight,
     recentMistakes,
   };

@@ -1,7 +1,8 @@
 import type { Chess } from 'chessops/chess';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import { lineMaterialSwing } from './classify.js';
-import { positionFromFen, type Side } from './position.js';
+import { fenOf, positionFromFen, type Side } from './position.js';
+import { cctvScan, type CctvScan } from './scan.js';
 import { parseUciMove, toUci } from './uci.js';
 
 /**
@@ -118,10 +119,37 @@ export function checkPuzzle(spec: PuzzleSpec, playerMoves: string[]): PuzzleStep
   return { status: 'wrong' };
 }
 
-/** Square of the piece the player should move next, after `done` correct moves. */
-export function puzzleHint(spec: PuzzleSpec, done: number): string | null {
+export type HintLevel = 1 | 2 | 3;
+
+export interface PuzzleHintStep {
+  level: HintLevel;
+  /** Level 1: the CCTV scan of the position to solve. */
+  scan: CctvScan | null;
+  /** Level 2 and up: the square of the piece to move. */
+  square: string | null;
+  /** Level 3: the move itself. */
+  san: string | null;
+}
+
+/**
+ * Hints in steps for the player's next move, after `done` correct moves: first the CCTV
+ * scan (what to look at), then the piece, then the move.
+ */
+export function puzzleHintStep(spec: PuzzleSpec, done: number, level: HintLevel): PuzzleHintStep {
   const line = puzzleLine(spec.fen, spec.solution);
-  return line[2 * done]?.uci.slice(0, 2) ?? null;
+  const next = line[2 * done];
+  const pos = positionFromFen(spec.fen);
+  for (const m of line.slice(0, 2 * done)) {
+    const move = parseUciMove(pos, m.uci);
+    if (!move) break;
+    pos.play(move);
+  }
+  return {
+    level,
+    scan: level === 1 ? cctvScan(fenOf(pos)) : null,
+    square: level >= 2 ? (next?.uci.slice(0, 2) ?? null) : null,
+    san: level === 3 ? (next?.san ?? null) : null,
+  };
 }
 
 /** SAN for a UCI move in a position (null if illegal). */

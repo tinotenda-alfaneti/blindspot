@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { AnalyticsOverview } from '@blindspot/api-contracts';
 import { Link } from 'react-router';
 import { api } from '../../lib/api';
@@ -55,7 +55,6 @@ export function DashboardPage() {
             )}
           </div>
 
-          {o.lastGame && <LastGameCard g={o.lastGame} />}
           <LichessPractice />
 
           <div className="grid">
@@ -140,55 +139,5 @@ function Tile({
     </Link>
   ) : (
     <div className="card tile">{body}</div>
-  );
-}
-
-/** Play one, review one: the newest game, how many mistakes it had, and a way in. */
-function LastGameCard({ g }: { g: NonNullable<AnalyticsOverview['lastGame']> }) {
-  const qc = useQueryClient();
-  const analyse = useMutation({
-    mutationFn: () => api.analyse(g.gameId),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['dashboard'] }),
-  });
-  const mistakes = g.mistakes;
-  return (
-    <div className="card last-game">
-      <div className="card-head">
-        <h2>Your last game</h2>
-        <span className="muted">
-          {g.gameName} · {g.result === 'unknown' ? 'result unknown' : g.result}
-        </span>
-      </div>
-      {g.analysed ? (
-        <>
-          <p>
-            {mistakes === 0
-              ? 'No mistakes or blunders. Still worth a quick look at the moments that felt hard.'
-              : `${mistakes} mistake${mistakes === 1 ? '' : 's'} or blunder${mistakes === 1 ? '' : 's'}. Find them yourself first, then compare with the engine.`}
-          </p>
-          <Link className="button" to={`/games/${g.gameId}`}>
-            Review it
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="muted">Not analysed yet. Analyse it, then review it.</p>
-          {analyse.isSuccess ? (
-            <p>
-              Analysis queued. <Link to={`/games/${g.gameId}`}>Watch it run</Link>
-            </p>
-          ) : (
-            <button
-              className="button"
-              onClick={() => analyse.mutate()}
-              disabled={analyse.isPending}
-            >
-              Analyse it
-            </button>
-          )}
-          {analyse.isError && <p className="error">{analyse.error.message}</p>}
-        </>
-      )}
-    </div>
   );
 }

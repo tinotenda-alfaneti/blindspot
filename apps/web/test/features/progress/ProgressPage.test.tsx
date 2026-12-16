@@ -109,7 +109,6 @@ const overview = {
     { letter: 'threats', recent: 0.3, previous: 0.3, total: 6 },
     { letter: 'vulnerabilities', recent: 1.2, previous: 1.5, total: 27 },
   ],
-  lastGame: null,
   insight: null,
   recentMistakes: [],
 };

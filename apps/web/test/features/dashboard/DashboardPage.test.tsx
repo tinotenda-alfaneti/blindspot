@@ -17,7 +17,6 @@ vi.mock('../../../src/lib/api', () => ({
 const base = (due: number, pattern: unknown) => ({
   games: { total: 12, analysed: 12, pendingAnalyses: 0 },
   training: { exercises: 48, due, attempts: 22, accuracy: 0.45 },
-  lastGame: null,
   insight: { category: 'allowed_tactic', gamesWith: 5, ofGames: 10, due, pattern },
 });
 

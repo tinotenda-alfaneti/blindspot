@@ -25,6 +25,11 @@ const exerciseColumns = [
   'trainingCards.dueAt',
   // The named tactic, if the mistake's evidence has one (see chess-domain motifs).
   sql<string | null>`mistakes.evidence->>'motif'`.as('motif'),
+  // The original mistake, for the board-only feedback (exchange counts, move verdict).
+  'mistakes.playedUci',
+  'mistakes.playedSan',
+  'mistakes.severity',
+  'mistakes.replyLine',
 ] as const;
 
 function exercisesWithCards(db: DB, userId: string) {

@@ -62,6 +62,22 @@ export const AttemptRequest = z.object({
 });
 export type AttemptRequest = z.infer<typeof AttemptRequest>;
 
+/** Attackers and defenders on the square where material changes hands (board count). */
+export const ExchangeDto = z.object({
+  square: z.string(),
+  piece: z.string(),
+  /** 'win': the player wins the piece; 'lose': the player loses it. */
+  side: z.enum(['win', 'lose']),
+  attackers: z.array(z.string()),
+  defenders: z.array(z.string()),
+  /** Points the capturing side nets after recaptures. */
+  net: z.number(),
+  /** SAN of the capture the count is made before, if it comes from a line. */
+  capture: z.string().nullable(),
+  text: z.string(),
+});
+export type ExchangeDto = z.infer<typeof ExchangeDto>;
+
 export const AttemptResponse = z.object({
   grade: Grade,
   playedSan: z.string(),
@@ -73,6 +89,18 @@ export const AttemptResponse = z.object({
   gameMoveSan: z.string().nullable(),
   /** The tactic by name ("Pin", "Discovered attack"), when the board shows one. */
   tactic: z.string().nullable(),
+  /** A verdict on the player's first try, from the board. Null when they gave up without moving. */
+  yourMove: z
+    .object({
+      kind: z.enum(['best', 'good', 'allows_mate', 'slip', 'misses']),
+      san: z.string(),
+      text: z.string(),
+      /** For a slip: the count on the piece it leaves to be taken. */
+      exchange: ExchangeDto.nullable(),
+    })
+    .nullable(),
+  /** The counts that decide the position: what the game move allowed, what the best line wins. */
+  exchanges: z.object({ game: ExchangeDto.nullable(), best: ExchangeDto.nullable() }),
   nextDueAt: z.string(),
   intervalDays: z.number(),
 });
@@ -94,7 +122,16 @@ export const PuzzleCheckResponse = z.discriminatedUnion('status', [
 ]);
 export type PuzzleCheckResponse = z.infer<typeof PuzzleCheckResponse>;
 
-export const PuzzleHintResponse = z.object({ square: z.string().nullable() });
+/** Hints in steps: 1 the CCTV scan of the position, 2 the piece to move, 3 the move. */
+export const PuzzleHintResponse = z.object({
+  level: z.number().int().min(1).max(3),
+  /** Level 1: one line per CCTV letter (Checks, Captures, Threats, Vulnerabilities). */
+  scan: z.array(z.object({ letter: z.string(), text: z.string() })).nullable(),
+  /** Level 2 and up: the square of the piece to move. */
+  square: z.string().nullable(),
+  /** Level 3: the move, in SAN. */
+  san: z.string().nullable(),
+});
 export type PuzzleHintResponse = z.infer<typeof PuzzleHintResponse>;
 
 export const HistoryItem = z.object({

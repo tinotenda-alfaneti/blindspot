@@ -48,7 +48,25 @@ function mockApi(next: unknown) {
     vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (url.endsWith('/training/next')) return new Response(JSON.stringify(next));
-      if (url.includes('/hint')) return new Response(JSON.stringify({ square: 'h5' }));
+      if (url.includes('/hint')) {
+        const level = Number(new URL(url, 'http://x').searchParams.get('level'));
+        return new Response(
+          JSON.stringify({
+            level,
+            scan:
+              level === 1
+                ? [
+                    { letter: 'Checks', text: '1 check' },
+                    { letter: 'Captures', text: '2 captures, 1 winning material' },
+                    { letter: 'Threats', text: 'nothing of yours is loose' },
+                    { letter: 'Vulnerabilities', text: 'what does your move leave undefended?' },
+                  ]
+                : null,
+            square: level >= 2 ? 'h5' : null,
+            san: level === 3 ? 'Qxf7#' : null,
+          }),
+        );
+      }
       if (url.endsWith('/check')) {
         const moves = (JSON.parse(String(init!.body)) as { moves: string[] }).moves;
         const last = moves.at(-1);
@@ -70,6 +88,25 @@ function mockApi(next: unknown) {
           explanation: 'You had a forced mate in one: Qxf7#.',
           gameMoveSan: 'Nf3',
           tactic: 'Pin',
+          yourMove: {
+            kind: 'misses',
+            san: 'd3',
+            text: 'd3: nothing hangs after it, but it misses what the position offers.',
+            exchange: null,
+          },
+          exchanges: {
+            game: null,
+            best: {
+              square: 'f7',
+              piece: 'pawn',
+              side: 'win',
+              attackers: ['bishop', 'queen'],
+              defenders: ['king'],
+              net: 1,
+              capture: 'Qxf7#',
+              text: 'f7: their pawn, attacked by bishop, queen (2), defended by king (1). You win 1 point.',
+            },
+          },
           nextDueAt: new Date().toISOString(),
           intervalDays: 1,
         }),
@@ -115,21 +152,33 @@ describe('TrainingPage', () => {
     expect(screen.queryByText(/forced mate in one/)).toBeNull();
     expect(calls.some((c) => c.url.endsWith('/training/attempts'))).toBe(false);
 
-    await waitFor(() => expect(screen.getByText<HTMLButtonElement>('Hint').disabled).toBe(false));
-    fireEvent.click(screen.getByText('Hint'));
+    // Hints come in steps: the CCTV scan first (no piece shown), then the piece.
+    await waitFor(() =>
+      expect(screen.getByText<HTMLButtonElement>('Hint: scan').disabled).toBe(false),
+    );
+    fireEvent.click(screen.getByText('Hint: scan'));
+    expect(await screen.findByText('2 captures, 1 winning material')).toBeTruthy();
+    expect(screen.getByTestId('board').dataset.hint).toBe('');
+    fireEvent.click(await screen.findByText('Hint: piece'));
     await waitFor(() => expect(screen.getByTestId('board').dataset.hint).toBe('h5'));
+    expect(screen.getByText('Hint: move')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Show solution'));
     expect(await screen.findByText('Here is the solution.')).toBeTruthy();
     expect(screen.getByText(/forced mate in one/)).toBeTruthy();
     expect(screen.getByText('Missed mate')).toBeTruthy();
     expect(screen.getByText('Your biggest weakness')).toBeTruthy();
+    // A verdict on the first try, and the exchange count, both from the board.
+    expect(screen.getByText(/d3: nothing hangs after it/)).toBeTruthy();
+    expect(screen.getByText('Count it')).toBeTruthy();
+    expect(screen.getByText(/Best line, before Qxf7#/)).toBeTruthy();
+    expect(screen.getByText(/attacked by bishop, queen \(2\), defended by king/)).toBeTruthy();
     const post = calls.find((c) => c.url.endsWith('/training/attempts'));
     expect(post?.body).toMatchObject({
       exerciseId: exercise.id,
       moveUci: 'd2d3',
       retries: 1,
-      hints: 1,
+      hints: 2,
       revealed: true,
     });
   });

@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { fenAfterUci, replaySan } from '@blindspot/chess-domain';
-import type { AttemptResponse, ExerciseDto } from '@blindspot/api-contracts';
+import type {
+  AttemptResponse,
+  ExchangeDto,
+  ExerciseDto,
+  PuzzleHintResponse,
+} from '@blindspot/api-contracts';
 import { Icon } from '../../components/Icon';
 import { PlayLineButton } from '../../components/LinePlayer';
 import { Board } from '../../components/Board';
@@ -84,6 +89,16 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const [retries, setRetries] = useState(0);
   const [hints, setHints] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
+  // Hints come in steps for each move to find: 1 the CCTV scan, 2 the piece, 3 the move.
+  const [hintLevel, setHintLevel] = useState(0);
+  const [scan, setScan] = useState<PuzzleHintResponse['scan']>(null);
+  const [hintSan, setHintSan] = useState<string | null>(null);
+  const clearHints = () => {
+    setHint(null);
+    setHintLevel(0);
+    setScan(null);
+    setHintSan(null);
+  };
   const [message, setMessage] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
@@ -125,7 +140,7 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
     setError(null);
     try {
       const check = await api.puzzleCheck(exercise.id, [...mine, uci]);
-      setHint(null);
+      // A wrong move keeps the hints given so far; a correct one moves on to a new step.
       if (check.status === 'wrong') {
         setRetries((r) => r + 1);
         setMessage({ tone: 'bad', text: 'Not the move. Try again.' });
@@ -134,6 +149,7 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
         return;
       }
       setPending(null);
+      clearHints();
       const played = [...shown, { uci, fen: after }];
       setMine((m) => [...m, uci]);
       if (check.status === 'solved') {
@@ -156,9 +172,13 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   }
 
   async function onHint() {
-    const r = await api.puzzleHint(exercise.id, mine.length);
+    const level = Math.min(3, hintLevel + 1);
+    const r = await api.puzzleHint(exercise.id, mine.length, level);
     setHints((h) => h + 1);
+    setHintLevel(level);
+    if (r.scan) setScan(r.scan);
     setHint(r.square);
+    setHintSan(r.san);
   }
 
   // Board: the solving position (with any move being checked), or the solution when stepping.
@@ -178,7 +198,7 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
   const yourTurn = fen.split(' ')[1] === (exercise.sideToMove === 'white' ? 'w' : 'b');
 
   return (
-    <div className="exercise">
+    <div className={!outcome && (scan || hintSan) ? 'exercise has-hint' : 'exercise'}>
       <div className="exercise-head">
         {/* Neutral on purpose: no hint of what kind of problem it is, as in a real game.
             The mistake type is shown in the feedback afterwards. */}
@@ -191,8 +211,12 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
         </p>
         {!outcome && (
           <div className="row">
-            <button className="button secondary" onClick={() => void onHint()} disabled={busy}>
-              Hint
+            <button
+              className="button secondary"
+              onClick={() => void onHint()}
+              disabled={busy || hintLevel >= 3}
+            >
+              {HINT_LABELS[hintLevel] ?? 'Hint'}
             </button>
             <button
               className="button secondary"
@@ -207,6 +231,27 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
               </span>
             )}
           </div>
+        )}
+        {!outcome && scan && (
+          <div className="cctv-hint" role="note" aria-label="CCTV scan">
+            <ul className="plain">
+              {scan.map((l) => (
+                <li key={l.letter}>
+                  <strong>{l.letter}:</strong> {l.text}
+                </li>
+              ))}
+            </ul>
+            {hintSan && (
+              <p>
+                The move: <strong>{hintSan}</strong>
+              </p>
+            )}
+          </div>
+        )}
+        {!outcome && !scan && hintSan && (
+          <p className="cctv-hint">
+            The move: <strong>{hintSan}</strong>
+          </p>
         )}
         {(error || attempt.isError) && <p className="error">{error ?? attempt.error?.message}</p>}
       </div>
@@ -235,6 +280,9 @@ function Exercise({ exercise, focusRank }: { exercise: ExerciseDto; focusRank: n
     </div>
   );
 }
+
+/** The hint button names the next step: the scan, then the piece, then the move. */
+const HINT_LABELS = ['Hint: scan', 'Hint: piece', 'Hint: move'];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -285,12 +333,18 @@ function Feedback({
           </span>
         )}
       </p>
+      {result.yourMove && result.yourMove.kind !== 'best' && (
+        <p className={`verdict verdict-${result.yourMove.kind}`}>
+          <strong>Your move.</strong> {result.yourMove.text}
+        </p>
+      )}
       <p>
         Best was <strong>{result.bestSan}</strong>
         {result.acceptableSan.length > 0 && <> (also fine: {result.acceptableSan.join(', ')})</>}.
         {result.gameMoveSan && <> In the game you played {result.gameMoveSan}.</>}
       </p>
       <p>{result.explanation}</p>
+      <ExchangeCounts result={result} />
       <p className="line">
         <button
           className={step === 0 ? 'active reset' : 'reset'}
@@ -323,6 +377,32 @@ function Feedback({
           Next review in {result.intervalDays} day{result.intervalDays === 1 ? '' : 's'}.
         </span>
       </div>
+    </div>
+  );
+}
+
+/** The exchange counts that decide the position: attackers and defenders, square by square. */
+function ExchangeCounts({ result }: { result: AttemptResponse }) {
+  const rows: { label: string; c: ExchangeDto }[] = [];
+  const { game, best } = result.exchanges;
+  if (game)
+    rows.push({ label: `In the game, after ${result.gameMoveSan ?? 'your move'}`, c: game });
+  const slip = result.yourMove?.exchange;
+  // A slip that repeats the game move is the same count as the game row.
+  if (slip && !(game && game.square === slip.square))
+    rows.push({ label: `After your ${result.yourMove!.san}`, c: slip });
+  if (best) rows.push({ label: `Best line, before ${best.capture ?? result.bestSan}`, c: best });
+  if (rows.length === 0) return null;
+  return (
+    <div className="exchanges">
+      <h3>Count it</h3>
+      <ul className="plain">
+        {rows.map(({ label, c }) => (
+          <li key={label} className={`exchange-${c.side}`}>
+            <span className="muted">{label}:</span> {c.text}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

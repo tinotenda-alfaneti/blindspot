@@ -191,25 +191,6 @@ describe('computeOverview', () => {
     expect(o.openings.map((x) => x.name)).toEqual(['Sicilian Defense', 'Italian Game']);
   });
 
-  it('counts the serious mistakes in the last game', () => {
-    const o = computeOverview(
-      input({
-        mistakes: [
-          mistake('g12', 'hanging_piece', { bestSan: 'Nf3' }),
-          mistake('g12', 'missed_tactic', { bestSan: 'Nd5+' }),
-          mistake('g12', 'endgame_technique', { bestSan: 'Kd4' }),
-          mistake('g11', 'missed_capture', { bestSan: 'Bxf7' }),
-          mistake('g1', 'allowed_tactic', { bestSan: 'h3' }),
-        ],
-      }),
-    );
-    expect(o.lastGame).toMatchObject({
-      gameId: 'g12',
-      analysed: true,
-      mistakes: 3,
-    });
-  });
-
   it('shows which piece the mistakes were made with, per move with it, and which piece was missed', () => {
     const o = computeOverview(
       input({

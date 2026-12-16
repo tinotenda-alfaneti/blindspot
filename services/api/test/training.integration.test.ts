@@ -85,6 +85,14 @@ describe.skipIf(!url)('training API (postgres)', () => {
   it('grades a wrong answer, schedules tomorrow, and records history', async () => {
     const res = (await attempt('d2d3')).json();
     expect(res).toMatchObject({ grade: 'incorrect', bestSan: 'Qxf7#', intervalDays: 1 });
+    // From the board: d3 leaves nothing hanging, but misses the mate.
+    expect(res.yourMove).toEqual({
+      kind: 'misses',
+      san: 'd3',
+      text: 'd3: nothing hangs after it, but it misses what the position offers.',
+      exchange: null,
+    });
+    expect(res.exchanges).toEqual({ game: null, best: null });
     await attempt('h5f7');
     const hist = (await app.inject('/api/v1/training/history')).json();
     expect(
@@ -108,8 +116,21 @@ describe.skipIf(!url)('training API (postgres)', () => {
     expect((await check(['d2d3'])).json()).toEqual({ status: 'wrong' });
     expect((await check(['h5f7'])).json()).toEqual({ status: 'solved', alternative: false });
     expect((await check(['h5h8'])).statusCode).toBe(400);
-    const hint = (await app.inject(`/api/v1/training/exercises/${exerciseId}/hint?done=0`)).json();
-    expect(hint).toEqual({ square: 'h5' });
+    const hint = (level: number) =>
+      app
+        .inject(`/api/v1/training/exercises/${exerciseId}/hint?done=0&level=${level}`)
+        .then((r) => r.json());
+    // First the CCTV scan (no piece, no move), then the piece, then the move.
+    const scan = await hint(1);
+    expect(scan).toMatchObject({ level: 1, square: null, san: null });
+    expect(scan.scan.map((l: { letter: string }) => l.letter)).toEqual([
+      'Checks',
+      'Captures',
+      'Threats',
+      'Vulnerabilities',
+    ]);
+    expect(await hint(2)).toEqual({ level: 2, scan: null, square: 'h5', san: null });
+    expect(await hint(3)).toEqual({ level: 3, scan: null, square: 'h5', san: 'Qxf7#' });
     const next = (await app.inject('/api/v1/training/next')).json();
     expect(next.exercise.movesToFind).toBe(1);
     expect(next.dueCount).toBe(1);

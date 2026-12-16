@@ -75,8 +75,8 @@ export const api = {
     request('/training/attempts', AttemptResponse, json('POST', a)),
   puzzleCheck: (id: string, moves: string[]) =>
     request(`/training/exercises/${id}/check`, PuzzleCheckResponse, json('POST', { moves })),
-  puzzleHint: (id: string, done: number) =>
-    request(`/training/exercises/${id}/hint?done=${done}`, PuzzleHintResponse),
+  puzzleHint: (id: string, done: number, level: number) =>
+    request(`/training/exercises/${id}/hint?done=${done}&level=${level}`, PuzzleHintResponse),
   trainingHistory: (limit = 50) => request(`/training/history?limit=${limit}`, HistoryResponse),
   overview: () => request('/analytics/overview', AnalyticsOverview),
   settings: () => request('/settings', Settings),

@@ -1805,13 +1805,6 @@ cg-board square.hint {
 .scorecard .chip.link {
   cursor: pointer;
 }
-.last-game .chips {
-  margin: 0.6rem 0 0.9rem;
-}
-.last-game .chip.miss {
-  background: rgb(224 130 61 / 0.2);
-  color: #f0b07a;
-}
 .nowrap {
   white-space: nowrap;
 }
@@ -2247,6 +2240,11 @@ h1,
 .head-actions .button {
   margin-bottom: 0;
 }
+/* When the card header wraps (phones), keep the actions on the right: the menu opens
+   leftwards from the button, so a button on the left would push it off the screen. */
+.card-head .head-actions {
+  margin-left: auto;
+}
 .load-status {
   flex-basis: 100%;
   text-align: right;
@@ -2255,6 +2253,10 @@ h1,
 .popover.menu {
   width: 300px;
   padding: 0.4rem;
+}
+/* Never wider than the screen, whatever the panel's set width. */
+.popover {
+  max-width: calc(100vw - 2rem);
 }
 .menu-item {
   display: flex;
@@ -2300,6 +2302,15 @@ h1,
 }
 .modal {
   width: min(720px, 100%);
+}
+/* Phones: start the dialog near the top and let it scroll when the keyboard is up. */
+.modal-backdrop {
+  overflow-y: auto;
+}
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
 }
 .modal > .card {
   margin: 0;
@@ -2476,4 +2487,85 @@ textarea {
   background: rgb(129 182 76 / 0.22);
   color: #c4e59f;
   font-weight: 600;
+}
+
+/* Exercise feedback: the verdict on your first move and the exchange counts. */
+.verdict-slip strong,
+.verdict-allows_mate strong {
+  color: var(--bad);
+}
+.verdict-good strong {
+  color: var(--accent);
+}
+.exchanges {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.04);
+}
+.exchanges h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+.exchanges li {
+  display: block;
+  padding: 0.15rem 0 0.15rem 0.6rem;
+  border-left: 3px solid var(--accent);
+  margin: 0.3rem 0;
+  font-size: 0.92rem;
+}
+.exchanges li.exchange-lose {
+  border-left-color: var(--bad);
+}
+
+/* Stepped hints: the CCTV scan of the position. */
+.cctv-hint {
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent);
+  background: rgb(129 182 76 / 0.08);
+  font-size: 0.92rem;
+}
+.cctv-hint p {
+  margin: 0.35rem 0 0;
+}
+/* One tight line per letter: the scan must leave room for the board on a phone. */
+.cctv-hint ul {
+  margin: 0;
+}
+.cctv-hint li {
+  display: block;
+  padding: 0.1rem 0;
+  border: none;
+  line-height: 1.35;
+}
+/* The scan sits above the board: shrink the board so the exercise still fits the window. */
+.exercise.has-hint {
+  --board: min(600px, calc(100vh - 22rem), 100%);
+}
+/* Phones: size by the visible height (dvh leaves out the browser's address bar), and leave
+   room for the hint, which sits above the board. */
+@supports (height: 100dvh) {
+  .exercise {
+    --board: min(600px, calc(100dvh - 15.5rem), 100%);
+  }
+  .exercise.has-hint {
+    --board: min(600px, calc(100dvh - 22rem), 100%);
+  }
+}
+@media (max-width: 600px) {
+  .cctv-hint {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.7rem;
+  }
+  .exercise.has-hint {
+    --board: min(100%, calc(100vh - 31rem));
+    min-width: 0;
+  }
+  @supports (height: 100dvh) {
+    .exercise.has-hint {
+      --board: min(100%, calc(100dvh - 31rem));
+    }
+  }
 }
