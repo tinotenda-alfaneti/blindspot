@@ -10,6 +10,7 @@ import { settingsRoutes } from './modules/settings/routes.js';
 import { trainingRoutes } from './modules/training/routes.js';
 import { analyticsRoutes } from './modules/analytics/routes.js';
 import { timeRoutes } from './modules/analytics/time.js';
+import { insightsRoutes } from './modules/analytics/insights.js';
 import { syncRoutes } from './modules/sync/routes.js';
 import { reviewRoutes } from './modules/review/routes.js';
 import type { FetchLike } from './modules/sync/clients.js';
@@ -66,6 +67,7 @@ export async function buildApp(deps: AppDeps) {
         await v1.register(analyticsRoutes, { db: deps.db });
         await v1.register(reviewRoutes, { db: deps.db });
         await v1.register(timeRoutes, { db: deps.db });
+        await v1.register(insightsRoutes, { db: deps.db });
         await v1.register(syncRoutes, {
           db: deps.db,
           fetch: deps.fetch ?? ((url, init) => fetch(url, init)),

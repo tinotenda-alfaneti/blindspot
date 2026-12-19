@@ -359,7 +359,7 @@ export function computeOverview(input: AnalyticsInput): AnalyticsOverview {
 }
 
 /** "18. f3" for White's move at ply 35, "18… Nf6" for Black's at ply 36. */
-const moveLabel = (ply: number, san: string) =>
+export const moveLabel = (ply: number, san: string) =>
   `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '…'} ${san}`;
 
 /**

@@ -140,8 +140,7 @@ describe('ProgressPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Training' }));
     expect(screen.getByText('Day streak')).toBeTruthy();
     expect(screen.queryByText('Mistakes by type')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
-    expect(screen.getByText('Openings')).toBeTruthy();
-    expect(screen.getByText('Endgame score')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Games' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Insights' })).toBeTruthy();
   });
 });

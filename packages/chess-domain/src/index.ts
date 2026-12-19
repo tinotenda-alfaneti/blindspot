@@ -19,3 +19,5 @@ export * from './critical.js';
 export * from './patterns.js';
 export * from './motifs.js';
 export * from './threat.js';
+export * from './insights.js';
+export * from './opening-book.js';

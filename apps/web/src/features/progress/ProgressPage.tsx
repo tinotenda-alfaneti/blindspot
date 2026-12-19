@@ -6,6 +6,7 @@ import { BarList } from '../../components/charts/TrendChart';
 import { CountUp, Sparkline } from '../../components/motion';
 import { api } from '../../lib/api';
 import { categoryLabel } from '../../lib/labels';
+import { InsightsTab } from './InsightsTab';
 import { ProgressSettings } from './ProgressSettings';
 
 type TrendKey = 'blunders' | 'missedTactics' | 'missedThreats' | 'hangingPieces';
@@ -30,13 +31,13 @@ export function ProgressPage() {
   return <Progress o={data} />;
 }
 
-type Tab = 'mistakes' | 'pieces' | 'time' | 'training' | 'games';
+type Tab = 'mistakes' | 'insights' | 'pieces' | 'time' | 'training';
 const TABS: [Tab, string][] = [
   ['mistakes', 'Mistakes'],
+  ['insights', 'Insights'],
   ['pieces', 'Pieces'],
   ['time', 'Clock'],
   ['training', 'Training'],
-  ['games', 'Games'],
 ];
 
 function Progress({ o }: { o: AnalyticsOverview }) {
@@ -71,9 +72,9 @@ function Progress({ o }: { o: AnalyticsOverview }) {
       <div className="tab-panel" key={tab} role="tabpanel">
         {tab === 'mistakes' && <MistakesTab o={o} />}
         {tab === 'pieces' && <PiecesTab o={o} />}
-        {tab === 'time' && <TimeTab />}
+        {tab === 'insights' && <InsightsTab />}
+        {tab === 'time' && <TimeTab o={o} />}
         {tab === 'training' && <TrainingTab o={o} />}
-        {tab === 'games' && <GamesTab o={o} />}
       </div>
     </section>
   );
@@ -377,64 +378,26 @@ function TrainingTab({ o }: { o: AnalyticsOverview }) {
   );
 }
 
-function GamesTab({ o }: { o: AnalyticsOverview }) {
+/** Mistake rate with little time left against the rest of the game. */
+function LowClock({ o }: { o: AnalyticsOverview }) {
   return (
-    <>
-      <div className="grid three">
-        <Figure
-          label="Endgame score"
-          value={o.endgame.games ? o.endgame.score : null}
-          format={pctOf}
-          note={
-            o.endgame.games
-              ? `${o.endgame.games} endgame${o.endgame.games === 1 ? '' : 's'} · ${num(o.endgame.mistakesPerGame)} mistakes each`
-              : 'No endgames reached yet'
-          }
-        />
-        <Figure
-          label="Mistakes / 100 moves, low clock"
-          value={o.timePressure.lowClockMoves ? o.timePressure.lowClockRate : null}
-          format={(v) => v.toFixed(1)}
-          note={
-            o.timePressure.lowClockMoves
-              ? `${o.timePressure.lowClockMoves} moves under 10% of your clock`
-              : 'No moves under 10% of your clock yet'
-          }
-        />
-        <Figure
-          label="Mistakes / 100 moves, otherwise"
-          value={o.timePressure.normalRate}
-          format={(v) => v.toFixed(1)}
-        />
-      </div>
-      <div className="card">
-        <h2>Openings</h2>
-        {o.openings.length === 0 ? (
-          <p className="muted">No analysed games yet.</p>
-        ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Opening</th>
-                <th>Games</th>
-                <th>Score</th>
-                <th>Early mistakes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {o.openings.map((op) => (
-                <tr key={op.name}>
-                  <td>{op.name}</td>
-                  <td>{op.games}</td>
-                  <td>{pct(op.score)}</td>
-                  <td>{num(op.earlyMistakes)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </>
+    <div className="grid two">
+      <Figure
+        label="Mistakes / 100 moves, low clock"
+        value={o.timePressure.lowClockMoves ? o.timePressure.lowClockRate : null}
+        format={(v) => v.toFixed(1)}
+        note={
+          o.timePressure.lowClockMoves
+            ? `${o.timePressure.lowClockMoves} moves under 10% of your clock`
+            : 'No moves under 10% of your clock yet'
+        }
+      />
+      <Figure
+        label="Mistakes / 100 moves, otherwise"
+        value={o.timePressure.normalRate}
+        format={(v) => v.toFixed(1)}
+      />
+    </div>
   );
 }
 
@@ -463,20 +426,24 @@ function Figure({
 const secs = (ms: number | null) => (ms === null ? '—' : `${Math.round(ms / 1000)} s`);
 
 /** Is time spent where it matters? Critical moments vs the rest, from the PGN clocks. */
-function TimeTab() {
+function TimeTab({ o }: { o: AnalyticsOverview }) {
   const q = useQuery({ queryKey: ['analytics', 'time'], queryFn: api.timeUse });
   if (q.isPending) return <p className="muted">Loading…</p>;
   if (q.isError) return <p className="error">{q.error.message}</p>;
   const t = q.data;
   if (t.games === 0)
     return (
-      <div className="card">
-        <p className="muted">No analysed games with clock times yet.</p>
-      </div>
+      <>
+        <LowClock o={o} />
+        <div className="card">
+          <p className="muted">No analysed games with clock times yet.</p>
+        </div>
+      </>
     );
   const ratio = t.avgCriticalMs && t.avgOtherMs ? t.avgCriticalMs / t.avgOtherMs : null;
   return (
     <>
+      <LowClock o={o} />
       <div className="card">
         <h2>Where your time goes</h2>
         <p className="takeaway">

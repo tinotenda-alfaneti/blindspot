@@ -326,4 +326,14 @@ describe.skipIf(!url)('analytics API (postgres)', () => {
     const { AnalyticsOverview } = await import('@blindspot/api-contracts');
     expect(() => AnalyticsOverview.parse(res.json())).not.toThrow();
   });
+
+  it('returns insights that match the response contract', async () => {
+    await migrateToLatest(db as never);
+    const app = await buildApp({ db });
+    const res = await app.inject('/api/v1/analytics/insights');
+    expect(res.statusCode).toBe(200);
+    const { InsightsResponse } = await import('@blindspot/api-contracts');
+    const body = InsightsResponse.parse(res.json());
+    expect(body.strategy.map((s) => s.structure)).toEqual(['all', 'open', 'semi_open', 'closed']);
+  });
 });

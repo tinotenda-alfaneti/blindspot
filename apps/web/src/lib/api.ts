@@ -25,6 +25,7 @@ import {
   SelfReviewResponse,
   type SelfReviewMarkDto,
   TimeResponse,
+  InsightsResponse,
 } from '@blindspot/api-contracts';
 
 export class ApiError extends Error {
@@ -95,4 +96,5 @@ export const api = {
     request(`/games/${gameId}/review/submit`, SelfReviewResponse, json('POST', { marks })),
 
   timeUse: () => request('/analytics/time', TimeResponse),
+  insights: () => request('/analytics/insights', InsightsResponse),
 };

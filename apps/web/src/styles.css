@@ -1930,6 +1930,31 @@ cg-board square.hint {
   background: var(--surface-2);
 }
 
+/* ---------- Progress: Insights ---------- */
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Phones: the four phase tiles sit two by two instead of four deep. */
+@media (max-width: 600px) {
+  .kpis.insight-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.insight-table td:first-child {
+  width: 50%;
+}
+.insight-table .delta {
+  white-space: nowrap;
+}
+.insight-examples td {
+  background: var(--surface-2);
+}
+.insight-example-list li {
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
 /* ==========================================================================
    Gloss layer. Lighting only: ambient glow, glass sidebar, a specular rim and
    top sheen on cards, gel buttons, glossy active states. No layout changes, so

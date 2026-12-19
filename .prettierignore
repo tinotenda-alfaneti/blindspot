@@ -6,3 +6,4 @@ docs/product
 docs/PLAN.md
 content
 reports
+services/api/src/modules/analytics/openings-data.ts
