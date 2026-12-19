@@ -142,6 +142,23 @@ function withoutBom(text: string): string {
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 }
 
+/** Notes by ply as stored on a game ({"12": "text"}). */
+export type GameNotes = Record<string, string>;
+
+/** A game's notes: the stored ones (e.g. from a study), else the comments in its own PGN. */
+export function gameNotes(stored: GameNotes | null, pgn: string): GameNotes {
+  return stored ?? Object.fromEntries(pgnComments(pgn));
+}
+
+/**
+ * The player's note on an exercise for their move at `ply`: a comment on the position before
+ * it (after the opponent's move) and on the move itself, joined.
+ */
+export function noteForPly(notes: GameNotes, ply: number): string | null {
+  const parts = [notes[String(ply - 1)], notes[String(ply)]].filter((t): t is string => !!t);
+  return parts.length ? parts.join(' / ') : null;
+}
+
 /**
  * The text comments on the mainline (the player's own notes), by ply. Engine and clock
  * commands such as [%clk] and [%eval] are stripped; comments left empty are skipped.

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { compareMarks, pgnComments } from '@blindspot/chess-domain';
+import { compareMarks, gameNotes } from '@blindspot/chess-domain';
 import { SaveSelfReviewRequest, type SelfReviewResponse } from '@blindspot/api-contracts';
 import { LOCAL_USER_ID, type DB } from '@blindspot/db';
 import { notFound, validate } from '../../http.js';
@@ -21,7 +21,10 @@ export async function reviewRoutes(app: FastifyInstance, { db }: { db: DB }) {
       gameId,
       marks,
       submittedAt: row?.submittedAt ? new Date(row.submittedAt).toISOString() : null,
-      pgnNotes: [...pgnComments(data.pgn).entries()].map(([ply, note]) => ({ ply, note })),
+      pgnNotes: Object.entries(gameNotes(data.notes, data.pgn)).map(([ply, note]) => ({
+        ply: Number(ply),
+        note,
+      })),
       analysed: data.analysed,
       comparison: showEngine
         ? compareMarks(

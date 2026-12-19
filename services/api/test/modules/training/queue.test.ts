@@ -33,6 +33,20 @@ describe('planSession', () => {
     expect(plan.reviews).toBe(2);
   });
 
+  it('puts the positions the player commented on first among new ones, any time control', () => {
+    const plan = planSession(
+      [
+        card('focus', { category: 'allowed_tactic' }),
+        card('noted', { category: 'missed_trade', noted: true }),
+        card('noted-blitz', { timeControl: '180+0', noted: true }),
+        card('blitz', { timeControl: '180+0' }),
+      ],
+      opts,
+    );
+    // Among commented ones, the usual order: biggest weakness first.
+    expect(plan.order.map((c) => c.id)).toEqual(['noted-blitz', 'noted', 'focus']);
+  });
+
   it('caps new exercises per day and keeps the rest as backlog', () => {
     const cards = Array.from({ length: 8 }, (_, i) => card(`n${i}`));
     const plan = planSession(cards, opts);

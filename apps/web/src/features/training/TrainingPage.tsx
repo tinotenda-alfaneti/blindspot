@@ -240,6 +240,11 @@ function ExerciseList({ onOpen }: { onOpen: (id: string) => void }) {
                     </span>
                   </span>
                   <span className="ex-type">
+                    {e.noted && (
+                      <span className="chip focus-chip" title="You commented on this position">
+                        Your note
+                      </span>
+                    )}
                     <span className="chip">{categoryLabel(e.category)}</span>
                     {e.tactic && <span className="chip tactic-chip">{e.tactic}</span>}
                   </span>
@@ -630,6 +635,11 @@ function Feedback({
         </p>
       )}
       <p>{result.explanation}</p>
+      {result.yourNote && (
+        <blockquote className="your-note">
+          <strong>Your note:</strong> {result.yourNote}
+        </blockquote>
+      )}
       <ExchangeCounts result={result} threat={threat} />
       <p className="line">
         <button

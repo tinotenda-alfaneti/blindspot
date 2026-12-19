@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseGame, parseGames, splitPgn, type ParsedGame } from '../src/pgn.js';
+import {
+  gameNotes,
+  noteForPly,
+  parseGame,
+  parseGames,
+  splitPgn,
+  type ParsedGame,
+} from '../src/pgn.js';
 
 function ok(pgn: string): ParsedGame {
   const r = parseGame(pgn);
@@ -117,5 +124,19 @@ describe('pgnComments', () => {
       [2, 'I expected this'],
       [3, 'Here I should have checked Bb5'],
     ]);
+  });
+});
+
+describe('noteForPly', () => {
+  it('joins the note before the move and on the move', () => {
+    const notes = { '3': 'he hits f7', '4': 'I missed it', '9': 'later' };
+    expect(noteForPly(notes, 4)).toBe('he hits f7 / I missed it');
+    expect(noteForPly(notes, 10)).toBe('later');
+    expect(noteForPly(notes, 7)).toBeNull();
+  });
+
+  it("falls back to the PGN's own comments when none are stored", () => {
+    expect(gameNotes(null, '1. e4 { centre } e5 *')).toEqual({ '1': 'centre' });
+    expect(gameNotes({ '2': 'x' }, '1. e4 { centre } e5 *')).toEqual({ '2': 'x' });
   });
 });

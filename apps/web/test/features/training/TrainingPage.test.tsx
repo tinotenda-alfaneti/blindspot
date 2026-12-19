@@ -75,6 +75,7 @@ function mockApi(next: unknown) {
                 lastGrade: 'incorrect',
                 lastAttemptAt: new Date().toISOString(),
                 dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+                noted: true,
               },
               {
                 id: '22222222-2222-2222-2222-222222222222',
@@ -91,6 +92,7 @@ function mockApi(next: unknown) {
                 lastGrade: null,
                 lastAttemptAt: null,
                 dueAt: new Date().toISOString(),
+                noted: false,
               },
             ],
           }),
@@ -137,6 +139,7 @@ function mockApi(next: unknown) {
           explanation: 'You had a forced mate in one: Qxf7#.',
           gameMoveSan: 'Nf3',
           tactic: 'Pin',
+          yourNote: 'I panicked here and missed Qxf7.',
           yourMove: {
             kind: 'misses',
             san: 'd3',
@@ -220,6 +223,7 @@ describe('TrainingPage', () => {
     // A verdict on the first try, and the exchange count, both from the board.
     expect(screen.getByText(/d3: nothing hangs after it/)).toBeTruthy();
     expect(screen.getByText('Count it')).toBeTruthy();
+    expect(screen.getByText('I panicked here and missed Qxf7.')).toBeTruthy();
     expect(screen.getByText(/Best line, before Qxf7#/)).toBeTruthy();
     expect(screen.getByText(/attacked by bishop, queen \(2\), defended by king/)).toBeTruthy();
     const post = calls.find((c) => c.url.endsWith('/training/attempts'));
@@ -318,6 +322,7 @@ describe('TrainingPage', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('tab', { name: 'All exercises' }));
     expect(await screen.findByText('Move 3, White to move')).toBeTruthy();
+    expect(screen.getAllByText('Your note')).toHaveLength(1);
     expect(screen.getByText(/3\/4 solved/)).toBeTruthy();
     expect(screen.getByText(/last missed/)).toBeTruthy();
     expect(screen.getByText(/^Next /)).toBeTruthy();

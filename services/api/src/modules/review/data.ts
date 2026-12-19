@@ -12,6 +12,8 @@ import type { DB } from '@blindspot/db';
 export interface GameCoachData {
   gameId: string;
   pgn: string;
+  /** The player's stored notes by ply (null: use the PGN's comments). */
+  notes: Record<string, string> | null;
   player: Side | null;
   analysed: boolean;
   critical: CriticalMoment[];
@@ -29,7 +31,7 @@ export async function gameCoachData(
 ): Promise<GameCoachData | null> {
   const game = await db
     .selectFrom('games')
-    .select(['id', 'pgn', 'playerColor', 'timeControl', 'startFen', 'plies'])
+    .select(['id', 'pgn', 'notes', 'playerColor', 'timeControl', 'startFen', 'plies'])
     .where('id', '=', gameId)
     .where('userId', '=', userId)
     .executeTakeFirst();
@@ -64,6 +66,7 @@ export async function gameCoachData(
     return {
       gameId,
       pgn: game.pgn,
+      notes: game.notes,
       player,
       analysed: !!analysis,
       critical: [],
@@ -97,6 +100,7 @@ export async function gameCoachData(
   return {
     gameId,
     pgn: game.pgn,
+    notes: game.notes,
     player,
     analysed: true,
     critical,

@@ -20,6 +20,8 @@ const exerciseColumns = [
   'games.black',
   'games.playerColor',
   'games.playedAt',
+  'games.notes',
+  'games.pgn',
   'trainingCards.intervalDays',
   'trainingCards.reps',
   'trainingCards.lapses',
@@ -120,6 +122,8 @@ export async function listExercises(db: DB, userId: string) {
       'games.black',
       'games.playedAt',
       'games.playerColor',
+      'games.notes',
+      'games.pgn',
       'trainingCards.dueAt',
       sql<string | null>`mistakes.evidence->>'motif'`.as('motif'),
       sql<string>`(select count(*) from exercise_attempts a where a.exercise_id = exercises.id)`.as(

@@ -4,8 +4,10 @@ import {
   gameMeta,
   parseGames,
   pgnComments,
+  type ParsedGame,
   type PlayerIdentity,
 } from '@blindspot/chess-domain';
+import { sql } from 'kysely';
 import type { ImportResponse } from '@blindspot/api-contracts';
 import type { DB } from '@blindspot/db';
 import { insertGame } from './repository.js';
@@ -63,6 +65,23 @@ export async function importPgn(
     const g = r.game;
     const meta = gameMeta(g, me);
     const hash = createHash('sha256').update(gameIdentity(g)).digest('hex');
+    const index = out.results.length;
+    // A copy with the player's own notes (e.g. a chapter of their study) adds the notes to
+    // the stored game, found by its identity or else by the same moves.
+    const notes = Object.fromEntries(pgnComments(g.pgn));
+    const hasNotes = Object.keys(notes).length > 0;
+    const existing = hasNotes ? await sameGame(db, userId, hash, g) : null;
+    if (existing) {
+      out.duplicates++;
+      const changed = await setNotes(db, existing, notes);
+      out.results.push({
+        index,
+        status: changed ? 'annotated' : 'duplicate',
+        gameId: existing,
+        label: label(g.headers),
+      });
+      continue;
+    }
     const id = await insertGame(
       db,
       {
@@ -81,38 +100,68 @@ export async function importPgn(
         playerColor: meta.playerColor,
         startFen: g.startFen,
         plies: meta.plies,
+        notes: hasNotes ? JSON.stringify(notes) : null,
       },
       g.positions,
     );
-    const index = out.results.length;
     if (id) {
       out.imported++;
       out.results.push({ index, status: 'imported', gameId: id, label: label(g.headers) });
     } else {
       out.duplicates++;
-      // A copy with the player's own notes (e.g. from a study) adds them to the stored game.
-      const added = await addAnnotations(db, userId, hash, g.pgn);
-      out.results.push({
-        index,
-        status: added ? 'annotated' : 'duplicate',
-        gameId: added ?? undefined,
-        label: label(g.headers),
-      });
+      out.results.push({ index, status: 'duplicate', label: label(g.headers) });
     }
   }
   return out;
 }
 
-/** Replace a stored game's PGN with an annotated copy of the same game, if it had no notes. */
-async function addAnnotations(db: DB, userId: string, hash: string, pgn: string) {
-  if (pgnComments(pgn).size === 0) return null;
-  const existing = await db
+/**
+ * The stored game this one is a copy of: same identity (players, date, moves), or else the
+ * exact same moves from the same start (a study chapter often has other headers).
+ */
+async function sameGame(db: DB, userId: string, hash: string, g: ParsedGame) {
+  const byHash = await db
     .selectFrom('games')
-    .select(['id', 'pgn'])
+    .select('id')
     .where('userId', '=', userId)
     .where('hash', '=', hash)
     .executeTakeFirst();
-  if (!existing || pgnComments(existing.pgn).size > 0) return null;
-  await db.updateTable('games').set({ pgn }).where('id', '=', existing.id).execute();
-  return existing.id;
+  if (byHash) return byHash.id;
+  const moves = g.positions
+    .slice(1)
+    .map((p) => p.moveUci)
+    .join(' ');
+  const byMoves = await db
+    .selectFrom('games')
+    .select('id')
+    .where('userId', '=', userId)
+    .where('startFen', '=', g.startFen)
+    .where('plies', '=', g.positions.length - 1)
+    .where(
+      (eb) =>
+        eb
+          .selectFrom('positions')
+          .select(sql<string>`string_agg(move_uci, ' ' order by ply)`.as('moves'))
+          .whereRef('positions.gameId', '=', 'games.id'),
+      '=',
+      moves,
+    )
+    .executeTakeFirst();
+  return byMoves?.id ?? null;
+}
+
+/** Store the notes on a game, replacing older ones. Returns false when nothing changed. */
+async function setNotes(db: DB, gameId: string, notes: Record<string, string>) {
+  const row = await db
+    .selectFrom('games')
+    .select('notes')
+    .where('id', '=', gameId)
+    .executeTakeFirst();
+  if (JSON.stringify(row?.notes ?? null) === JSON.stringify(notes)) return false;
+  await db
+    .updateTable('games')
+    .set({ notes: JSON.stringify(notes) })
+    .where('id', '=', gameId)
+    .execute();
+  return true;
 }

@@ -39,6 +39,8 @@ export interface GamesTable {
   playerColor: 'white' | 'black' | null;
   startFen: string;
   plies: number;
+  /** The player's own notes by ply ("12": "text"), e.g. from their study; null = none given. */
+  notes: ColumnType<Record<string, string> | null, string | null | undefined, string | null>;
   importedAt: Generated<Date>;
 }
 

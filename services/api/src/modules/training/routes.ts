@@ -21,6 +21,8 @@ import {
   moveVerdict,
   verdictText,
   threatScanLines,
+  gameNotes,
+  noteForPly,
   type ExchangeCount,
 } from '@blindspot/chess-domain';
 import {
@@ -106,6 +108,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
         lastGrade: (r.lastGrade as ExerciseListItem['lastGrade']) ?? null,
         lastAttemptAt: r.lastAttemptAt ? new Date(r.lastAttemptAt).toISOString() : null,
         dueAt: r.dueAt.toISOString(),
+        noted: noteForPly(gameNotes(r.notes, r.pgn), r.ply) !== null,
       })),
     };
   });
@@ -212,6 +215,7 @@ export async function trainingRoutes(app: FastifyInstance, { db }: { db: DB }) {
       explanation: ex.explanation,
       gameMoveSan: await gameMoveSan(db, ex.gameId, ex.ply),
       tactic: motifLabel(ex.motif),
+      yourNote: noteForPly(gameNotes(ex.notes, ex.pgn), ex.ply),
       yourMove:
         ex.kind === 'threat'
           ? threatMove(graded.moveSan, body.moveUci, graded.grade)

@@ -48,6 +48,8 @@ export const ExerciseListItem = z.object({
   lastGrade: z.enum(['best', 'acceptable', 'incorrect']).nullable(),
   lastAttemptAt: z.string().nullable(),
   dueAt: z.string(),
+  /** The player commented on this position (e.g. in their study). */
+  noted: z.boolean(),
 });
 export type ExerciseListItem = z.infer<typeof ExerciseListItem>;
 
@@ -119,6 +121,8 @@ export const AttemptResponse = z.object({
   gameMoveSan: z.string().nullable(),
   /** The tactic by name ("Pin", "Discovered attack"), when the board shows one. */
   tactic: z.string().nullable(),
+  /** The player's own note on this position (e.g. from their study), if any. */
+  yourNote: z.string().nullable(),
   /** A verdict on the player's first try, from the board. Null when they gave up without moving. */
   yourMove: z
     .object({

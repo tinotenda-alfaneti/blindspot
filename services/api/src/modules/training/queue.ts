@@ -1,5 +1,10 @@
 import { sql } from 'kysely';
-import { countsForTimeClasses, DEFAULT_TIME_CLASSES } from '@blindspot/chess-domain';
+import {
+  countsForTimeClasses,
+  DEFAULT_TIME_CLASSES,
+  gameNotes,
+  noteForPly,
+} from '@blindspot/chess-domain';
 import type { DB } from '@blindspot/db';
 import { getSettings } from '../settings/repository.js';
 
@@ -17,6 +22,8 @@ export interface QueueCard {
   attempts: number;
   playedAt: Date | null;
   timeControl: string | null;
+  /** The player commented on this position (e.g. in their study): it comes first. */
+  noted?: boolean;
 }
 
 export interface SessionPlan {
@@ -49,9 +56,12 @@ export function planSession(
     .filter((c) => c.attempts > 0)
     .sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime() || a.difficulty - b.difficulty);
   const fresh = cards
-    .filter((c) => c.attempts === 0 && countsForTimeClasses(c.timeControl, opts.timeClasses))
+    .filter(
+      (c) => c.attempts === 0 && (c.noted || countsForTimeClasses(c.timeControl, opts.timeClasses)),
+    )
     .sort(
       (a, b) =>
+        Number(!!b.noted) - Number(!!a.noted) ||
         rank(a.category) - rank(b.category) ||
         (b.playedAt?.getTime() ?? 0) - (a.playedAt?.getTime() ?? 0) ||
         a.difficulty - b.difficulty,
@@ -87,9 +97,13 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
         // A threat exercise ranks by the mistake it came from (e.g. a hanging piece).
         'mistakes.category as mistakeCategory',
         'exercises.difficulty',
+        'exercises.ply',
+        'exercises.gameId',
         'trainingCards.dueAt',
         'games.playedAt',
         'games.timeControl',
+        'games.notes',
+        'games.pgn',
         (eb) =>
           eb
             .selectFrom('exerciseAttempts')
@@ -111,6 +125,13 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
   ]);
 
   const focus = tally.map((t) => t.category);
+  // The player's notes, read once per game.
+  const notesByGame = new Map<string, ReturnType<typeof gameNotes>>();
+  const notesOf = (c: (typeof cards)[number]) => {
+    let n = notesByGame.get(c.gameId);
+    if (!n) notesByGame.set(c.gameId, (n = gameNotes(c.notes, c.pgn)));
+    return n;
+  };
 
   return planSession(
     cards.map((c) => ({
@@ -121,6 +142,7 @@ export async function loadSession(db: DB, userId: string, now: Date): Promise<Se
       attempts: Number(c.attempts ?? 0),
       playedAt: c.playedAt ? new Date(c.playedAt) : null,
       timeControl: c.timeControl,
+      noted: noteForPly(notesOf(c), c.ply) !== null,
     })),
     {
       focus,

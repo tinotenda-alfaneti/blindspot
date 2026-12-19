@@ -180,4 +180,8 @@ Phone top bar fix (16 Dec): on phones the app grid (min-height 100vh, one column
 - [x] CI pulls postgres, buildkit and the base images from the ECR Public mirror (Docker Hub refused the runners).
 - Research reports (kept out of git): `reports/Evidence based chess training.md`, `reports/Grandmaster coaching advice for improvers.md`. Both point next to expanding review intervals, then a two-sided safety step in the hints.
 
-**Next step:** threat exercises are built and checked but not yet committed or pushed (waiting for approval). Candidate next builds from the reports: expanding review intervals (replacing every-day reviews), then a "beginner's eyes" safety step before the verdict.
+## Study notes drive the exercises
+
+- [x] The player's own notes (e.g. their Lichess study, downloaded as PGN and loaded like games) are stored in `games.notes` (migration 0018), not by replacing the PGN, so clocks stay. A chapter attaches to the stored game by identity or else by the exact same moves (study headers differ), so no duplicate game. Re-importing edited notes replaces them. Exercises at a commented position (note after the opponent's move or on the player's move) come first among new ones, even outside the chosen time classes; the note shows after answering and as a "Your note" chip in the list. User's call: comments only reorder, they don't create exercises without a concrete stake (D18 stands). 248 tests pass.
+
+**Next step:** study notes committed. Candidate next builds from the reports: expanding review intervals (replacing every-day reviews), then a "beginner's eyes" safety step before the verdict.
